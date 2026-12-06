@@ -1,0 +1,794 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:pt="jakarta.faces.passthrough"
+    xmlns:app="jakarta.faces.composite/components" template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="nuevoProducto" />
+    <ui:param name="menuSubmenu" value="catalogo" />
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{catalogoBean.prepararFormulario}" />
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Registro de Productos | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+<link rel="stylesheet"
+          href="#{request.contextPath}/css/socios.css" />
+    <style>
+        /* Espaciado general del formulario de productos */
+        #formProductos {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        /* Más aire en el panel y entre el formulario y la foto */
+        .panel-productos {
+            padding: 34px 40px;
+        }
+
+        .panel-productos .contenido-form {
+            gap: 48px;
+        }
+
+        .panel-productos .titulo-modulo {
+            margin-bottom: 26px;
+        }
+
+        /* Subtítulos de cada bloque de campos */
+        #formProductos .grupo-titulo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 18px 0 -2px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #E6EBF3;
+            color: #2864F0;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+        }
+
+        #formProductos .grupo-titulo:first-child {
+            margin-top: 0;
+        }
+
+        /* Separación entre columnas del mismo renglón */
+        #formProductos .fila {
+            display: grid;
+            gap: 26px 32px;
+            margin: 0;
+        }
+
+        #formProductos .fila:not(.fila-tres) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        #formProductos .fila-tres {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        /* Separación entre etiqueta y campo */
+        #formProductos .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+            margin: 0;
+        }
+
+        #formProductos .campo label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            line-height: 1.4;
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #17233C;
+        }
+
+        #formProductos .campo label i {
+            color: #2864F0;
+            font-size: 12px;
+        }
+
+        /* Altura y comodidad de los controles */
+        #formProductos input,
+        #formProductos select {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+
+        /* Campos calculados o bloqueados */
+        #formProductos input[readonly],
+        #formProductos input:disabled {
+            background: #F0F3F8;
+            color: #475569;
+        }
+
+        #formProductos .ayuda-campo {
+            font-size: 11px;
+            color: #7B8798;
+        }
+
+        /* Evitar que los campos completos se reduzcan */
+        #formProductos .campo-full {
+            width: 100%;
+        }
+
+        /* Adaptación para pantallas pequeñas */
+        @media (max-width: 700px) {
+            #formProductos .fila,
+            #formProductos .fila-tres {
+                grid-template-columns: 1fr !important;
+            }
+
+            .panel-productos {
+                padding: 18px;
+            }
+
+            .panel-productos .contenido-form {
+                gap: 24px;
+            }
+        }
+
+        /* Nuevo, Grabar, Actualizar y Salir en una sola fila horizontal */
+        .botones-productos {
+            margin-top: 38px;
+            margin-bottom: 4px;
+            padding-top: 28px;
+            gap: 18px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .botones-productos .btn-form {
+            min-height: 44px;
+        }
+
+        .botones-productos .btn-form {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        /* Un commandLink deshabilitado se dibuja como SPAN */
+        .botones-productos span.btn-form {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 620px) {
+            .botones-productos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        .foto-producto-avatar {
+            border-radius: 12px !important;
+            background-color: #f1f5f9 !important;
+            border: 2px dashed #cbd5e1 !important;
+            color: #94a3b8;
+        }
+
+        .foto-producto-avatar img { object-fit: contain !important; background: #fff; }
+
+        .imagen-botones { display: flex; gap: 6px; justify-content: center; }
+        .btn-quitar-imagen { background: #fee2e2 !important; color: #b42318 !important; }
+        .btn-quitar-imagen:hover { background: #fecaca !important; }
+
+        .imagen-url { margin-top: 12px; text-align: left; }
+        .imagen-url label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .imagen-url input {
+            width: 100%; box-sizing: border-box; padding: 8px 9px; font-size: 12px;
+            border: 1px solid #cbd5e1; border-radius: 7px; background: #fff;
+        }
+        .imagen-url input:focus { outline: none; border-color: #275ef5; box-shadow: 0 0 0 2px rgba(39,94,245,.12); }
+
+        .mensajes-productos {
+            list-style: none;
+            margin: 0 0 16px;
+            padding: 0;
+            font-size: 13px;
+        }
+
+        .mensajes-productos li {
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+
+        .mensajes-productos .msj-info { background: #ECFDF3; color: #067647; border: 1px solid #A6E3BD; }
+        .mensajes-productos .msj-error { background: #FFF1F1; color: #B42318; border: 1px solid #F3B4B4; }
+
+        .aviso-edicion {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin: 0 0 16px;
+            padding: 10px 12px;
+            border: 1px solid #C7D7FE;
+            border-radius: 8px;
+            background: #EAF0FF;
+            color: #10234D;
+            font-size: 13px;
+        }
+
+        .aviso-edicion i { color: #2864F0; }
+    </style>
+    </ui:define>
+    <ui:define name="content">
+<!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+        <section class="panel panel-productos">
+
+            <div class="titulo-modulo">
+                <i class="fa-solid fa-box-open"></i>
+                <h1>Registro de Productos</h1>
+            </div>
+
+            <h:messages globalOnly="true" layout="list" styleClass="mensajes-productos"
+                        infoClass="msj-info" errorClass="msj-error" />
+
+            <h:panelGroup layout="block" styleClass="aviso-edicion" rendered="#{catalogoBean.edicion}">
+                <i class="fa-solid fa-pen-to-square"></i>
+                Editando el producto <strong>#{catalogoBean.producto.producto_ID}</strong>
+                — #{catalogoBean.producto.nombreProducto}.
+                Pulse <strong>Nuevo (F2)</strong> para registrar otro producto.
+            </h:panelGroup>
+
+            <h:form id="frmProducto" prependId="false" enctype="multipart/form-data">
+
+            <!-- FORMULARIO Y FOTO -->
+            <div class="contenido-form">
+
+                <div class="form-socios" id="formProductos">
+
+                    <div class="grupo-titulo"><i class="fa-solid fa-circle-info"></i> Datos generales</div>
+
+                    <!-- CODIGO, ESTADO Y TIPO -->
+                    <div class="fila fila-tres">
+                        <div class="campo">
+                            <label for="codigoProducto">
+                                <i class="fa-solid fa-hashtag"></i>
+                                Código
+                            </label>
+                            <h:inputText id="codigoProducto" value="#{catalogoBean.producto.producto_ID}"
+                                         readonly="true" pt:title="Se genera automáticamente" />
+                        </div>
+
+                        <div class="campo">
+                            <label for="estadoProducto">
+                                <i class="fa-solid fa-circle-check"></i>
+                                Estado
+                            </label>
+                            <h:selectOneMenu id="estadoProducto" value="#{catalogoBean.producto.estadoProducto}">
+                                <f:selectItem itemLabel="Activo" itemValue="Activo" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="Inactivo" />
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="campo">
+                            <label for="tipoProducto">
+                                <i class="fa-solid fa-shapes"></i>
+                                Tipo de producto
+                            </label>
+                            <h:selectOneMenu id="tipoProducto" value="#{catalogoBean.producto.tipoProd}">
+                                <f:selectItem itemLabel="VENTA" itemValue="V" />
+                                <f:selectItem itemLabel="SERVICIO" itemValue="S" />
+                            </h:selectOneMenu>
+                        </div>
+                    </div>
+
+                    <!-- DESCRIPCION -->
+                    <div class="campo campo-full">
+                        <label for="descripcionProducto">
+                            <i class="fa-solid fa-align-left"></i>
+                            Descripción
+                        </label>
+                        <h:inputText id="descripcionProducto" value="#{catalogoBean.producto.descripcion}"
+                                     maxlength="100" pt:placeholder="Ej. Proteína Whey 2lb Chocolate" />
+                    </div>
+
+                    <!-- NOMBRE -->
+                    <div class="campo campo-full">
+                        <label for="nombreProducto">
+                            <i class="fa-solid fa-box"></i>
+                            Nombre del Producto
+                        </label>
+                        <h:inputText id="nombreProducto" value="#{catalogoBean.producto.nombreProducto}"
+                                     maxlength="50" pt:placeholder="Si lo deja vacío se usa la descripción" />
+                    </div>
+
+                    <div class="grupo-titulo"><i class="fa-solid fa-layer-group"></i> Clasificación</div>
+
+                    <!-- CATEGORIA, MARCA Y TIPO DE BIEN -->
+                    <div class="fila fila-tres">
+                        <div class="campo">
+                            <label for="categoriaProducto">
+                                <i class="fa-solid fa-tags"></i>
+                                Categoría de Producto
+                            </label>
+                            <h:selectOneMenu id="categoriaProducto" value="#{catalogoBean.producto.categoria_ID}">
+                                <f:selectItem itemLabel="-- Seleccione --" itemValue="0" />
+                                <f:selectItems value="#{catalogoBean.listaCategorias}" var="c"
+                                               itemValue="#{c.categoria_ID}" itemLabel="#{c.nombre}" />
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="campo">
+                            <label for="marcaProducto">
+                                <i class="fa-solid fa-copyright"></i>
+                                Marca de Producto
+                            </label>
+                            <h:selectOneMenu id="marcaProducto" value="#{catalogoBean.producto.marcaProducto_ID}">
+                                <f:selectItem itemLabel="-- Seleccione --" itemValue="0" />
+                                <f:selectItems value="#{catalogoBean.listaMarcas}" var="m"
+                                               itemValue="#{m.marca_ID}" itemLabel="#{m.nombre}" />
+                            </h:selectOneMenu>
+                        </div>
+
+                        <!-- TIPO DE BIEN (CatalogoFACADE.ListaTipoBien = sp_ListaTipo_Bien) -->
+                        <div class="campo">
+                            <label for="tipoBien">
+                                <i class="fa-solid fa-boxes-packing"></i>
+                                Tipo de Bien
+                            </label>
+                            <h:selectOneMenu id="tipoBien" value="#{catalogoBean.producto.tipoBien_ID}">
+                                <f:selectItem itemLabel="-- Seleccione --" itemValue="" />
+                                <f:selectItems value="#{catalogoBean.listaTiposBien}" var="tb"
+                                               itemValue="#{tb.tipoBien_ID}" itemLabel="#{tb.descripcionTipo}" />
+                            </h:selectOneMenu>
+                        </div>
+                    </div>
+
+                    <!-- UNIDAD, CODIGO DE BARRA Y PESO -->
+                    <div class="fila fila-tres">
+                        <div class="campo">
+                            <label for="unidadMedida">
+                                <i class="fa-solid fa-ruler"></i>
+                                U. Medida
+                            </label>
+                            <h:selectOneMenu id="unidadMedida" value="#{catalogoBean.producto.unidadMedida}">
+                                <f:selectItem itemLabel="UND" itemValue="UND" />
+                                <f:selectItem itemLabel="PQT" itemValue="PQT" />
+                            </h:selectOneMenu>
+                        </div>
+
+                        <div class="campo">
+                            <label for="codigoBarra">
+                                <i class="fa-solid fa-barcode"></i>
+                                Código de Barra
+                            </label>
+                            <h:inputText id="codigoBarra" value="#{catalogoBean.producto.codigoBarra}"
+                                         maxlength="50" pt:placeholder="Escanee o escriba (Insert)" />
+                        </div>
+
+                        <div class="campo">
+                            <label for="pesoProducto">
+                                <i class="fa-solid fa-weight-hanging"></i>
+                                Peso
+                            </label>
+                            <h:inputText id="pesoProducto" value="#{catalogoBean.producto.peso}"
+                                         pt:type="number" pt:min="0" pt:step="0.01" />
+                        </div>
+                    </div>
+
+                    <div class="grupo-titulo"><i class="fa-solid fa-coins"></i> Stock y precios</div>
+
+                    <!-- STOCK FINAL Y STOCK MINIMO -->
+                    <div class="fila">
+                        <div class="campo">
+                            <label for="stockActual">
+                                <i class="fa-solid fa-cubes"></i>
+                                Stock Final
+                            </label>
+                            <h:inputText id="stockActual" value="#{catalogoBean.producto.stockFinal}"
+                                         disabled="#{not catalogoBean.stockEditable}"
+                                         pt:type="number" pt:min="0" pt:step="1" />
+                            <h:outputText rendered="#{not catalogoBean.stockEditable}" styleClass="ayuda-campo"
+                                          value="Tiene ventas: el stock no se modifica aquí." />
+                        </div>
+
+                        <div class="campo">
+                            <label for="stockMinimo">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Stock Mínimo
+                            </label>
+                            <h:inputText id="stockMinimo" value="#{catalogoBean.producto.stockMinimo}"
+                                         pt:type="number" pt:min="0" pt:step="1">
+                                <f:convertNumber maxFractionDigits="2" groupingUsed="false" locale="en_US" />
+                            </h:inputText>
+                            <span class="ayuda-campo">Con stock igual o menor se avisa en amarillo.</span>
+                        </div>
+                    </div>
+
+                    <!-- PRECIOS -->
+                    <div class="fila fila-tres">
+                        <div class="campo">
+                            <label for="precioCompra">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                                Precio Costo
+                            </label>
+                            <h:inputText id="precioCompra" value="#{catalogoBean.producto.precioCosto}"
+                                         styleClass="campo-decimal" pt:type="text" pt:inputmode="decimal" pt:autocomplete="off" pt:placeholder="0.00">
+                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2" groupingUsed="false" locale="en_US" />
+                            </h:inputText>
+                        </div>
+
+                        <div class="campo">
+                            <label for="precioVenta">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                                Precio Venta
+                            </label>
+                            <h:inputText id="precioVenta" value="#{catalogoBean.producto.precioVenta}"
+                                         styleClass="campo-decimal" pt:type="text" pt:inputmode="decimal" pt:autocomplete="off" pt:placeholder="0.00">
+                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2" groupingUsed="false" locale="en_US" />
+                            </h:inputText>
+                        </div>
+
+                        <div class="campo">
+                            <label for="precioLimite">
+                                <i class="fa-solid fa-arrow-down-short-wide"></i>
+                                Precio Límite
+                            </label>
+                            <h:inputText id="precioLimite" value="#{catalogoBean.producto.precioLimite}"
+                                         styleClass="campo-decimal" pt:type="text" pt:inputmode="decimal" pt:autocomplete="off" pt:placeholder="0.00">
+                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2" groupingUsed="false" locale="en_US" />
+                            </h:inputText>
+                        </div>
+                    </div>
+
+                    <!-- UTILIDAD Y MARGEN -->
+                    <div class="fila">
+                        <div class="campo">
+                            <label for="utilidadProducto">
+                                <i class="fa-solid fa-coins"></i>
+                                Utilidad (S/)
+                            </label>
+                            <input type="text" id="utilidadProducto" readonly="readonly"
+                                   value="#{catalogoBean.producto.utilidad}" />
+                        </div>
+
+                        <div class="campo">
+                            <label for="margenProducto">
+                                <i class="fa-solid fa-percent"></i>
+                                Margen
+                            </label>
+                            <input type="text" id="margenProducto" readonly="readonly"
+                                   value="#{catalogoBean.producto.margenUtil}" />
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- FOTO DEL PRODUCTO -->
+                <aside class="foto-card">
+                    <div class="foto-titulo">FOTO DEL PRODUCTO</div>
+
+                    <!-- Vista previa: la imagen guardada (archivo subido o URL externa) -->
+                    <div class="foto-avatar foto-producto-avatar"
+                         id="fotoProductoAvatar">
+                        <ui:fragment rendered="#{not empty catalogoBean.urlImagenActual}">
+                            <img alt="Imagen del producto" src="#{catalogoBean.urlImagenActual}" />
+                        </ui:fragment>
+                        <ui:fragment rendered="#{empty catalogoBean.urlImagenActual}">
+                            <i class="fa-solid fa-image"></i>
+                        </ui:fragment>
+                    </div>
+
+                    <!-- Opción 1: subir un archivo (se guarda en el servidor al Grabar / Actualizar) -->
+                    <h:inputFile id="imagenProducto" value="#{catalogoBean.archivoImagen}" style="display:none"
+                                 pt:accept="image/jpeg,image/png,image/gif,image/bmp" />
+                    <h:inputHidden id="quitarImagen" value="#{catalogoBean.quitarImagen}" />
+
+                    <div class="imagen-botones">
+                        <button type="button" class="btn-subir" id="btnSubirImagen">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            Subir Imagen
+                        </button>
+                        <button type="button" class="btn-subir btn-quitar-imagen" id="btnQuitarImagen" title="Quitar imagen">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+
+                    <!-- Opción 2: URL externa (se graba la dirección en Productos.Imagen) -->
+                    <div class="imagen-url">
+                        <label for="urlImagen"><i class="fa-solid fa-link"></i> o pegue la URL de la imagen</label>
+                        <h:inputText id="urlImagen" value="#{catalogoBean.urlImagen}" maxlength="150"
+                                     pt:type="url" pt:placeholder="https://..." pt:autocomplete="off" />
+                    </div>
+
+                    <p class="foto-ayuda" id="nombreImagen">
+                        #{empty catalogoBean.urlImagenActual ? 'Sin imagen.' : 'Imagen guardada.'}
+                        JPG, PNG, GIF o BMP de hasta 2 MB, o una URL https://. Se guarda al presionar #{catalogoBean.edicion ? 'Actualizar' : 'Grabar'}.
+                    </p>
+                </aside>
+
+            </div>
+
+            <!-- BOTONES -->
+            <!-- Los cuatro botones en una sola fila: Nuevo, Grabar, Actualizar, Salir -->
+            <div class="botones-form botones-productos">
+                <h:commandLink id="btnNuevoProducto" action="#{catalogoBean.nuevo}" styleClass="btn-form btn-nuevo">
+                    <i class="fa-solid fa-plus"></i>&#160;Nuevo (F2)
+                </h:commandLink>
+
+                <h:commandLink id="btnGrabarProducto" action="#{catalogoBean.grabar}"
+                               styleClass="btn-form btn-grabar" disabled="#{catalogoBean.edicion}">
+                    <i class="fa-solid fa-floppy-disk"></i>&#160;Grabar (F3)
+                </h:commandLink>
+
+                <h:commandLink id="btnActualizarProducto" action="#{catalogoBean.actualizar}"
+                               styleClass="btn-form btn-actualizar" disabled="#{not catalogoBean.edicion}">
+                    <i class="fa-solid fa-rotate"></i>&#160;Actualizar (F4)
+                </h:commandLink>
+
+                <h:commandLink id="btnSalirProducto" action="#{catalogoBean.salir}" immediate="true"
+                               styleClass="btn-form btn-salir">
+                    <i class="fa-solid fa-right-from-bracket"></i>&#160;Salir (Esc)
+                </h:commandLink>
+            </div>
+
+            </h:form>
+
+        </section>
+    </main>
+    </ui:define>
+    <ui:define name="scripts">
+<script type="text/javascript">
+//<![CDATA[
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const inputImagen = document.getElementById("imagenProducto");
+    const botonImagen = document.getElementById("btnSubirImagen");
+    const botonQuitar = document.getElementById("btnQuitarImagen");
+    const avatar = document.getElementById("fotoProductoAvatar");
+    const nombreImagen = document.getElementById("nombreImagen");
+    const quitarImagen = document.getElementById("quitarImagen");
+    const urlImagen = document.getElementById("urlImagen");
+    const MAX_IMAGEN = 2 * 1024 * 1024;
+
+    const descripcion = document.getElementById("descripcionProducto");
+    const nombre = document.getElementById("nombreProducto");
+    const costo = document.getElementById("precioCompra");
+    const venta = document.getElementById("precioVenta");
+    const utilidad = document.getElementById("utilidadProducto");
+    const margen = document.getElementById("margenProducto");
+    const codigoBarra = document.getElementById("codigoBarra");
+
+    function numero(campo) {
+        const v = parseFloat(campo ? campo.value : "");
+        return isNaN(v) ? 0 : v;
+    }
+
+    // Utilidad = PrecioVenta - PrecioCosto; Margen % = (PrecioVenta / PrecioCosto - 1) * 100 (CalculoUtilidad de frm_Productos)
+    function calcularUtilidad() {
+        if (!costo || !venta) return;
+        const c = numero(costo);
+        const v = numero(venta);
+        utilidad.value = (v - c).toFixed(2);
+        margen.value = c > 0 ? ((v / c - 1) * 100).toFixed(2) : "0.00";
+    }
+
+    if (costo) costo.addEventListener("input", calcularUtilidad);
+    if (venta) venta.addEventListener("input", calcularUtilidad);
+    calcularUtilidad();
+
+    // ---------- Precios (Costo, Venta, Límite): solo números con punto decimal y formato 0.00 ----------
+    const precios = [costo, venta, document.getElementById("precioLimite")].filter(Boolean);
+
+    function formatoDecimal(campo) {
+        const texto = campo.value.replace(",", ".").trim();
+        const v = parseFloat(texto);
+        campo.value = texto === "" || isNaN(v) || v < 0 ? "0.00" : v.toFixed(2);
+    }
+
+    precios.forEach(function (campo) {
+        // Teclas: dígitos y un solo separador decimal (la coma se convierte en punto)
+        campo.addEventListener("keydown", function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;   // Tab, flechas, Borrar, Ctrl+C...
+            if (/[0-9]/.test(e.key)) return;
+            e.preventDefault();
+            if (e.key === "." || e.key === ",") {
+                const seleccion = campo.value.substring(campo.selectionStart, campo.selectionEnd);
+                const resto = campo.value.replace(seleccion, "");
+                if (!resto.includes(".")) campo.setRangeText(".", campo.selectionStart, campo.selectionEnd, "end");
+            }
+        });
+        // Pegar: se deja solo el número
+        campo.addEventListener("paste", function (e) {
+            e.preventDefault();
+            const texto = (e.clipboardData || window.clipboardData).getData("text").replace(",", ".");
+            const limpio = texto.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
+            campo.setRangeText(limpio, campo.selectionStart, campo.selectionEnd, "end");
+            calcularUtilidad();
+        });
+        // Al entrar se selecciona para escribir encima; al salir queda con 2 decimales
+        campo.addEventListener("focus", function () { campo.select(); });
+        campo.addEventListener("blur", function () { formatoDecimal(campo); calcularUtilidad(); });
+        formatoDecimal(campo);
+    });
+    calcularUtilidad();
+
+    // ---------- Enter pasa al siguiente control (Shift+Enter al anterior) ----------
+    const formulario = document.getElementById("frmProducto");
+
+    function botonGuardar() {
+        const grabar = document.getElementById("btnGrabarProducto");
+        const actualizar = document.getElementById("btnActualizarProducto");
+        if (grabar && grabar.tagName === "A") return grabar;            // deshabilitado se dibuja como SPAN
+        if (actualizar && actualizar.tagName === "A") return actualizar;
+        return null;
+    }
+
+    // Controles que recorre Enter: visibles, habilitados y editables (no el código, la utilidad ni el margen)
+    function controlesEnter() {
+        return Array.from(formulario.querySelectorAll("input, select")).filter(function (c) {
+            return !c.disabled && !c.readOnly && c.type !== "hidden" && c.type !== "file"
+                && c.id !== "urlImagen" && c.offsetParent !== null;
+        });
+    }
+
+    if (formulario) {
+        formulario.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter") return;
+            const actual = e.target;
+            if (actual.tagName !== "INPUT" && actual.tagName !== "SELECT") return;   // en un botón, Enter lo pulsa
+            e.preventDefault();   // sin esto el navegador envía el formulario sin acción
+
+            if (actual.classList.contains("campo-decimal")) formatoDecimal(actual);
+            if (actual === descripcion && nombre && nombre.value.trim() === "") {
+                nombre.value = descripcion.value.trim().substring(0, 50);
+            }
+
+            const lista = controlesEnter();
+            const i = lista.indexOf(actual);
+            const siguiente = i < 0 ? null : lista[e.shiftKey ? i - 1 : i + 1];
+            if (siguiente) {
+                siguiente.focus();
+                if (siguiente.tagName === "INPUT") { try { siguiente.select(); } catch (x) { } }
+            } else if (!e.shiftKey) {
+                // Después de Precio Límite (o en la URL de la imagen): al botón Grabar / Actualizar; otro Enter lo pulsa
+                const boton = botonGuardar();
+                if (boton) boton.focus();
+            }
+        });
+    }
+
+    // Al salir de la descripción se copia al nombre si está vacío (Enter en txtdesc de frm_Productos)
+    if (descripcion) {
+        if (nombre) {
+            descripcion.addEventListener("change", function () {
+                if (nombre.value.trim() === "") nombre.value = descripcion.value.trim().substring(0, 50);
+            });
+        }
+    }
+
+    // Imagen del producto: vista previa al instante; el archivo o la URL se guardan al Grabar / Actualizar
+    function mostrarImagen(src) {
+        if (!avatar) return;
+        avatar.replaceChildren();
+        if (src) {
+            const img = document.createElement("img");
+            img.alt = "Imagen del producto";
+            img.src = src;
+            img.onerror = function () {
+                avatar.replaceChildren();
+                const i = document.createElement("i");
+                i.className = "fa-solid fa-triangle-exclamation";
+                avatar.appendChild(i);
+                if (nombreImagen) nombreImagen.textContent = "No se pudo cargar la imagen de esa dirección.";
+            };
+            avatar.appendChild(img);
+        } else {
+            const i = document.createElement("i");
+            i.className = "fa-solid fa-image";
+            avatar.appendChild(i);
+        }
+    }
+
+    if (botonImagen) {
+        botonImagen.addEventListener("click", function () {
+            inputImagen.click();
+        });
+    }
+
+    if (inputImagen) {
+        inputImagen.addEventListener("change", function () {
+            const archivo = inputImagen.files[0];
+            if (!archivo) return;
+
+            if (!/^image\/(jpeg|png|gif|bmp)$/.test(archivo.type)) {
+                alert("Selecciona una imagen JPG, PNG, GIF o BMP.");
+                inputImagen.value = "";
+                return;
+            }
+            if (archivo.size > MAX_IMAGEN) {
+                alert("La imagen no debe pesar más de 2 MB.");
+                inputImagen.value = "";
+                return;
+            }
+            // El archivo reemplaza a la URL
+            if (urlImagen) urlImagen.value = "";
+            if (quitarImagen) quitarImagen.value = "false";
+            if (nombreImagen) nombreImagen.textContent = archivo.name + " · se guardará al grabar.";
+            mostrarImagen(URL.createObjectURL(archivo));
+        });
+    }
+
+    if (urlImagen) {
+        urlImagen.addEventListener("change", function () {
+            const url = urlImagen.value.trim();
+            if (url) {
+                if (!/^https?:\/\/\S+$/i.test(url)) {
+                    alert("La URL debe empezar con http:// o https:// y no llevar espacios.");
+                    return;
+                }
+                // La URL reemplaza al archivo elegido
+                if (inputImagen) inputImagen.value = "";
+                if (quitarImagen) quitarImagen.value = "false";
+                if (nombreImagen) nombreImagen.textContent = "URL externa · se guardará al grabar.";
+            }
+            mostrarImagen(url);
+        });
+    }
+
+    if (botonQuitar) {
+        botonQuitar.addEventListener("click", function () {
+            if (inputImagen) inputImagen.value = "";
+            if (urlImagen) urlImagen.value = "";
+            if (quitarImagen) quitarImagen.value = "true";
+            if (nombreImagen) nombreImagen.textContent = "Sin imagen · se quitará al grabar.";
+            mostrarImagen("");
+        });
+    }
+
+    // Los botones son enlaces; uno deshabilitado se dibuja como SPAN y no hace nada.
+    function pulsar(id) {
+        const boton = document.getElementById(id);
+        if (!boton) return false;
+        if (boton.tagName !== "A") return false;
+        boton.click();
+        return true;
+    }
+
+    // Atajos de teclado de frm_Productos
+    document.addEventListener("keydown", function (evento) {
+        const teclas = {
+            F2: "btnNuevoProducto",
+            F3: "btnGrabarProducto",
+            F4: "btnActualizarProducto",
+            Escape: "btnSalirProducto"
+        };
+
+        if (evento.key === "Insert") {
+            if (codigoBarra) {
+                evento.preventDefault();
+                codigoBarra.value = "";
+                codigoBarra.focus();
+            }
+            return;
+        }
+
+        const id = teclas[evento.key];
+        if (id) {
+            evento.preventDefault();
+            pulsar(id);
+        }
+    });
+
+    if (descripcion) {
+        if (!document.querySelector(".mensajes-productos .msj-error")) descripcion.focus();
+    }
+});
+//]]>
+</script>
+    </ui:define>
+</ui:composition>

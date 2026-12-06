@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:pt="jakarta.faces.passthrough"
+    xmlns:app="jakarta.faces.composite/components" template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="nuevaMarca" />
+    <ui:param name="menuSubmenu" value="catalogo" />
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{marcaBean.prepararFormulario}" />
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Registrar Marca | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+
+        <link rel="stylesheet"
+              href="#{request.contextPath}/css/gastos.css" />
+
+        <link rel="stylesheet"
+              href="#{request.contextPath}/css/productos-dashboard.css" />
+
+        <link rel="stylesheet"
+              href="#{request.contextPath}/css/catalogo.css" />
+
+        <style type="text/css">
+            /* Tarjeta principal */
+            .registro-marca-card {
+                margin-bottom: 24px;
+                padding: 24px;
+            }
+
+            /* Formulario */
+            .registro-marca-card .registro-marca-form {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 24px;
+                width: 100%;
+                margin-top: 22px;
+            }
+
+            /* Distribución de los campos */
+            .registro-marca-card .registro-marca-campos {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 22px 24px;
+                width: 100%;
+            }
+
+            /* Cada campo debe organizarse verticalmente */
+            .registro-marca-card .registro-marca-campo {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 8px;
+                width: 100%;
+                min-width: 0;
+                color: #102653;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            .registro-marca-card .registro-marca-campo label {
+                display: block !important;
+                margin: 0;
+                color: #102653;
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 1.5;
+            }
+
+            .registro-marca-card .registro-marca-campo label i {
+                margin-right: 6px;
+                color: #2864F0;
+            }
+
+            /* Cajas de texto */
+            .registro-marca-card .registro-marca-campo input,
+            .registro-marca-card .registro-marca-campo textarea {
+                display: block !important;
+                width: 100% !important;
+                max-width: none !important;
+                min-width: 0;
+                min-height: 44px;
+                margin: 0;
+                padding: 11px 13px;
+                border: 1px solid #D6E1F2;
+                border-radius: 8px;
+                background: #FFFFFF;
+                color: #102653;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 13px;
+                font-weight: 400;
+                line-height: 1.5;
+                box-sizing: border-box;
+                box-shadow: none;
+            }
+
+            .registro-marca-card .registro-marca-campo textarea {
+                min-height: 120px;
+                resize: vertical;
+            }
+
+            .registro-marca-card .registro-marca-campo input:focus,
+            .registro-marca-card .registro-marca-campo textarea:focus {
+                outline: none;
+                border-color: #2864F0;
+                box-shadow: 0 0 0 3px rgba(40, 100, 240, 0.12);
+            }
+
+            .registro-marca-card .registro-marca-campo input::placeholder,
+            .registro-marca-card .registro-marca-campo textarea::placeholder {
+                color: #94A3B8;
+                opacity: 1;
+            }
+
+            /* Descripción a lo ancho de la tarjeta */
+            .registro-marca-card .registro-marca-campo-completo {
+                grid-column: 1 / -1;
+                width: 100%;
+            }
+
+            .registro-marca-ayuda {
+                display: block;
+                color: #75829A;
+                font-size: 11px;
+                font-weight: 400;
+                line-height: 1.6;
+            }
+
+            /* Mensajes */
+            .registro-marca-aviso {
+                display: none;
+                margin-top: 18px;
+                padding: 13px 15px;
+                border: 1px solid #FDE2B8;
+                border-radius: 8px;
+                background: #FFF5E5;
+                color: #946200;
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            .registro-marca-aviso.visible {
+                display: block;
+            }
+
+            .registro-marca-aviso.exito {
+                border-color: #A7F3D0;
+                background: #E9FBF2;
+                color: #168653;
+            }
+
+            /* Botones */
+            .registro-marca-card .registro-marca-botones {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 12px;
+                width: 100%;
+                padding-top: 20px;
+                border-top: 1px solid #DFE6F0;
+            }
+
+            .registro-marca-card .registro-marca-botones button,
+            .registro-marca-card .registro-marca-botones a {
+                display: inline-flex !important;
+                flex-direction: row !important;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                min-width: 145px;
+                min-height: 42px;
+                margin: 0;
+                padding: 11px 18px;
+                border: 1px solid transparent;
+                border-radius: 8px;
+                font-family: inherit;
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 1.4;
+                text-decoration: none;
+                white-space: nowrap;
+                cursor: pointer;
+                box-sizing: border-box;
+            }
+
+            .registro-marca-card .btn-registrar-marca {
+                background: #2864F0;
+                color: #FFFFFF;
+                box-shadow: 0 3px 8px rgba(40, 100, 240, 0.18);
+            }
+
+            .registro-marca-card .btn-registrar-marca:hover {
+                background: #174CC5;
+            }
+
+            .registro-marca-card .btn-limpiar-marca {
+                background: #EDF2FA;
+                border-color: #DCE5F1;
+                color: #102653;
+            }
+
+            .registro-marca-card .btn-limpiar-marca:hover {
+                background: #DCE7F8;
+            }
+
+            .registro-marca-card .btn-volver-marcas {
+                background: #FFFFFF;
+                border-color: #DCE5F1;
+                color: #2864F0;
+            }
+
+            .registro-marca-card .btn-volver-marcas:hover {
+                background: #EAF0FF;
+            }
+
+            .registro-marca-card .btn-registrar-marca:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            /* Información complementaria */
+            .registro-marca-pasos {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 18px;
+                margin-top: 22px;
+            }
+
+            .registro-marca-paso {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 18px;
+                border: 1px solid #DFE6F0;
+                border-radius: 12px;
+                background: #FFFFFF;
+            }
+
+            .registro-marca-paso > i {
+                flex-shrink: 0;
+                color: #2864F0;
+                font-size: 20px;
+            }
+
+            .registro-marca-paso strong {
+                display: block;
+                margin-bottom: 6px;
+                color: #102653;
+                font-size: 12px;
+            }
+
+            .registro-marca-paso p {
+                margin: 0;
+                color: #75829A;
+                font-size: 11px;
+                line-height: 1.6;
+            }
+
+            .registro-marca-nota {
+                margin-top: 18px;
+                color: #75829A;
+                font-size: 11px;
+                line-height: 1.6;
+            }
+
+            .registro-marca-nota i {
+                margin-right: 5px;
+                color: #2864F0;
+            }
+
+            /* Adaptación a pantallas pequeñas */
+            @media (max-width: 900px) {
+                .registro-marca-pasos {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            @media (max-width: 700px) {
+                .registro-marca-card {
+                    padding: 16px;
+                }
+
+                .registro-marca-card .registro-marca-campos {
+                    grid-template-columns: minmax(0, 1fr) !important;
+                }
+
+                .registro-marca-card .registro-marca-campo-completo {
+                    grid-column: auto;
+                }
+
+                .registro-marca-card .registro-marca-botones {
+                    flex-direction: column !important;
+                    align-items: stretch;
+                }
+
+                .registro-marca-card .registro-marca-botones button,
+                .registro-marca-card .registro-marca-botones a {
+                    width: 100%;
+                    min-width: 0;
+                }
+            }
+        
+        /* Mensajes de grabar / actualizar / eliminar (h:messages) */
+        .mensajes-catalogo { list-style: none; margin: 0 0 14px; padding: 0; font-size: 13px; }
+        .mensajes-catalogo li { padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; }
+        .mensajes-catalogo .msj-info { background: #ECFDF3; color: #067647; border: 1px solid #A6E3BD; }
+        .mensajes-catalogo .msj-error { background: #FFF1F1; color: #B42318; border: 1px solid #F3B4B4; }
+        input[type="submit"].catalogo-buscar { cursor: pointer; }
+    
+            /* Código angosto (solo número), Estado a su lado, Nombre a todo el ancho */
+            .registro-marca-card .registro-marca-campos {
+                grid-template-columns: 130px minmax(0, 220px) !important;
+            }
+            .registro-marca-card .campo-codigo input {
+                background: #F4F7FB !important;
+                color: #41516B !important;
+                text-align: center;
+                font-weight: 700 !important;
+                cursor: default;
+            }
+            .registro-marca-card .registro-marca-campo select {
+                display: block;
+                width: 100%;
+                min-height: 44px;
+                padding: 11px 13px;
+                border: 1px solid #D6E1F2;
+                border-radius: 8px;
+                background: #FFFFFF;
+                color: #102653;
+                font-size: 13px;
+                box-sizing: border-box;
+            }
+            .registro-marca-card .registro-marca-campo select:disabled { background: #F4F7FB; color: #41516B; }
+            @media (max-width: 520px) {
+                .registro-marca-card .registro-marca-campos { grid-template-columns: minmax(0, 1fr) !important; }
+            }
+        </style>
+
+    </ui:define>
+    <ui:define name="content">
+<!-- CONTENIDO PRINCIPAL (marcaBean: grabar = sp_Mante_marcas, nuevo código = sp_max_marc) -->
+    <main class="gastos-main catalogo-main">
+
+        <!-- CABECERA: cambia según se registre o se edite (?modo=editar desde Marcas.xhtml) -->
+        <header class="gastos-header">
+            <div>
+                <p class="gastos-eyebrow">CONTROL DE INVENTARIO</p>
+
+                <h1 id="tituloPagina">#{marcaBean.edicion ? 'Editar Marca' : 'Registrar Marca'}</h1>
+
+                <p class="gastos-subtitle">
+                    #{marcaBean.edicion
+                      ? 'Modifica los datos de la marca seleccionada.'
+                      : 'Registra una marca para identificar los productos del catálogo del gimnasio.'}
+                </p>
+            </div>
+
+            <a class="periodo productos-nuevo"
+               href="#{request.contextPath}/Marcas.xhtml">
+                <i class="fa-solid fa-list"></i>
+                <span>Ver marcas</span>
+            </a>
+        </header>
+
+        <!-- FORMULARIO -->
+        <section class="contenido-card registro-marca-card"
+                 id="formulario">
+
+            <div class="card-heading">
+                <div>
+                    <h2>
+                        <i class="fa-solid fa-tag"></i>
+                        Datos de la marca
+                    </h2>
+
+                    <p>
+                        Los campos marcados con * son obligatorios.
+                    </p>
+                </div>
+
+                <i class="fa-solid fa-copyright heading-icon"></i>
+            </div>
+
+            <!-- Validaciones y errores de grabación del bean -->
+            <h:messages globalOnly="true" layout="list" styleClass="mensajes-catalogo"
+                        infoClass="msj-info" errorClass="msj-error" />
+
+            <h:form id="formRegistrarMarca" prependId="false"
+                    styleClass="registro-marca-form">
+
+                <div class="registro-marca-campos">
+
+                    <!-- CÓDIGO (autogenerado con sp_max_marc; no editable) -->
+                    <div class="registro-marca-campo campo-codigo">
+                        <label for="codigoMarca">
+                            <i class="fa-solid fa-hashtag"></i>
+                            Código
+                        </label>
+
+                        <input type="text" id="codigoMarca" readonly="readonly"
+                               value="#{marcaBean.codigo(marcaBean.marca)}" />
+
+                    </div>
+
+                    <!-- ESTADO: en edición se puede activar / inactivar (sp_Mante_marcas actualiza EstadoMarca) -->
+                    <div class="registro-marca-campo">
+                        <label for="estadoMarca">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Estado
+                        </label>
+
+                        <h:selectOneMenu id="estadoMarca"
+                                         value="#{marcaBean.marca.estadoMarca}"
+                                         disabled="#{not marcaBean.edicion}">
+                            <f:selectItem itemLabel="Activo" itemValue="Activo" />
+                            <f:selectItem itemLabel="Inactivo" itemValue="Inactivo" />
+                        </h:selectOneMenu>
+
+                        <span class="registro-marca-ayuda">
+                            Las marcas nuevas se registran como Activo. Una marca Inactiva no aparece en el listado.
+                        </span>
+                    </div>
+
+                    <!-- NOMBRE -->
+                    <div class="registro-marca-campo registro-marca-campo-completo">
+                        <label for="nombreMarca">
+                            <i class="fa-solid fa-tag"></i>
+                            Nombre de la marca *
+                        </label>
+
+                        <h:inputText id="nombreMarca"
+                                     value="#{marcaBean.marca.nombre}"
+                                     maxlength="50"
+                                     pt:required="required"
+                                     pt:autocomplete="off"
+                                     pt:autofocus="autofocus"
+                                     pt:placeholder="Ej. Nike" />
+
+                        <span class="registro-marca-ayuda">
+                            Introduce el nombre con el que se identifica la marca. Máximo 50 caracteres.
+                            #{marcaBean.edicion ? '' : 'El código se asigna automáticamente al grabar.'}
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- BOTONES -->
+                <div class="registro-marca-botones">
+
+                    <h:commandLink id="btnGuardarMarca"
+                                   action="#{marcaBean.grabar}"
+                                   styleClass="btn-registrar-marca">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span id="textoGuardar">#{marcaBean.edicion ? 'Guardar cambios' : 'Registrar marca'}</span>
+                    </h:commandLink>
+
+                    <!-- Nuevo: sale del modo edición, limpia y autogenera un código -->
+                    <h:commandLink id="btnLimpiarMarca"
+                                   action="#{marcaBean.nuevo}"
+                                   immediate="true"
+                                   styleClass="btn-limpiar-marca">
+                        <i class="fa-solid fa-eraser"></i>
+                        #{marcaBean.edicion ? 'Nueva marca' : 'Limpiar'}
+                    </h:commandLink>
+
+                    <a class="btn-volver-marcas"
+                       href="#{request.contextPath}/Marcas.xhtml">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Volver a marcas
+                    </a>
+
+                </div>
+
+            </h:form>
+
+        </section>
+
+        <!-- INFORMACIÓN COMPLEMENTARIA -->
+        <section class="registro-marca-pasos">
+
+            <article class="registro-marca-paso">
+                <i class="fa-solid fa-tag"></i>
+
+                <div>
+                    <strong>Nombre identificable</strong>
+
+                    <p>
+                        Registra un nombre claro para encontrar
+                        fácilmente la marca en el catálogo.
+                    </p>
+                </div>
+            </article>
+
+            <article class="registro-marca-paso">
+                <i class="fa-solid fa-ban"></i>
+
+                <div>
+                    <strong>Sin duplicados</strong>
+
+                    <p>
+                        No se permite grabar dos marcas
+                        con el mismo nombre.
+                    </p>
+                </div>
+            </article>
+
+            <article class="registro-marca-paso">
+                <i class="fa-solid fa-boxes-stacked"></i>
+
+                <div>
+                    <strong>Organización del catálogo</strong>
+
+                    <p>
+                        Las marcas ayudan a identificar y organizar
+                        los productos del gimnasio.
+                    </p>
+                </div>
+            </article>
+
+        </section>
+
+    </main>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Ver Créditos Pendientes (Administración > Cuentas por Cobrar, primera opción del submenú).
+    Versión web (solo consulta) del WinForm frm_CuentasPorCobrar / CuentasPantalla.cs:
+      - Búsqueda: Estado (Pendientes / Canceladas / Todas), Buscar, "Emitidas del ... al ..." y Buscar [F5].
+      - Grilla: CreditosPendientesBean -> CreditosPendientesFACADE.Lista_CtasXCobrarF (sp_CtasXCobrar_Lista).
+        Vencidas en rojo, canceladas en gris. Clic (o flechas arriba/abajo) elige la cuenta.
+      - Detalle de la cuenta elegida: Cuenta / Vence / Mora / Saldo y pestañas
+        "Cobros realizados" (sp_CtasXCobrar_Pagos) y "Productos de la venta" (sp_ListaDetalleCtasXCobrarXNro).
+      - Abajo: TOTAL / COBRADO / SALDO (sin anuladas).
+      - Reporte [F4]: ReporteCreditosPendientesServlet (/reportes/creditos-pendientes.pdf) con los mismos filtros.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core" xmlns:a="jakarta.faces.passthrough"
+    template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="creditosPendientes" />
+    <ui:param name="b" value="#{creditosPendientesBean}" />
+    <ui:define name="title">Ver Créditos Pendientes | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+        <link rel="stylesheet" href="#{request.contextPath}/css/consulta-rango.css?v=1" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/creditos-pendientes.css?v=1" />
+    </ui:define>
+    <ui:define name="content">
+        <main class="cr-main">
+            <header class="cr-header">
+                <div>
+                    <p class="cr-eyebrow">CUENTAS POR COBRAR</p>
+                    <h1>Créditos pendientes</h1>
+                    <p>Ventas al crédito de los clientes: lo cobrado, el saldo y los días de mora.</p>
+                </div>
+            </header>
+
+            <h:form id="frmCreditos" prependId="false">
+                <!-- Búsqueda (grpFiltro del WinForm) -->
+                <div class="cr-filtros">
+                    <label class="cr-campo">Estado
+                        <h:selectOneMenu id="estado" value="#{b.estado}" styleClass="cp-select">
+                            <f:selectItem itemValue="ADEUDA" itemLabel="Pendientes" />
+                            <f:selectItem itemValue="CANCELADO" itemLabel="Canceladas" />
+                            <f:selectItem itemValue="" itemLabel="Todas" />
+                            <f:ajax event="change" execute="@form" listener="#{b.consultar}" render="@form" />
+                        </h:selectOneMenu>
+                    </label>
+                    <label class="cr-campo cr-campo-buscar">Buscar
+                        <h:inputText id="filtro" value="#{b.filtro}" a:maxlength="100" a:autocomplete="off"
+                                     a:placeholder="Cliente, código, N° de cuenta, N° de registro o documento" />
+                    </label>
+                    <div class="cr-campo cp-fechas">
+                        <label class="cp-check">
+                            <h:selectBooleanCheckbox id="porFecha" value="#{b.porFecha}" /> Emitidas del
+                        </label>
+                        <div class="cp-rango">
+                            <h:inputText id="desde" value="#{b.desde}" a:type="date" a:max="#{b.hoy}">
+                                <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                            </h:inputText>
+                            <span>al</span>
+                            <h:inputText id="hasta" value="#{b.hasta}" a:type="date">
+                                <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                            </h:inputText>
+                        </div>
+                    </div>
+                    <div class="cr-acciones">
+                        <h:commandLink id="btnBuscar" action="#{b.consultar}" styleClass="cr-btn cr-btn-buscar">
+                            <i class="fa-solid fa-magnifying-glass"></i> Buscar [F5]
+                        </h:commandLink>
+                        <h:outputLink id="btnReporte" value="#{b.urlReporte}" target="_blank" styleClass="cr-btn cr-btn-reporte"
+                                      title="Reporte PDF con los mismos filtros (otra pestaña)">
+                            <i class="fa-solid fa-file-pdf"></i> Reporte [F4]
+                        </h:outputLink>
+                    </div>
+                </div>
+                <h:messages globalOnly="true" styleClass="cr-mensajes" />
+
+                <!-- Grilla de cuentas (dgvCuentas) -->
+                <section class="cr-card">
+                    <div class="cr-card-titulo">
+                        <h2>Cuentas por cobrar</h2>
+                        <span>#{b.descripcionFiltro}</span>
+                    </div>
+                    <h:panelGroup id="cpGrilla" layout="block" styleClass="cr-tabla-scroll cp-grilla">
+                        <table class="cr-tabla cp-tabla">
+                            <thead>
+                                <tr>
+                                    <th class="centro">N°</th>
+                                    <th>Cód. cliente</th>
+                                    <th>Cliente</th>
+                                    <th>Documento</th>
+                                    <th class="centro">N° registro</th>
+                                    <th class="centro">Emisión</th>
+                                    <th class="centro">Vence</th>
+                                    <th class="num">Monto</th>
+                                    <th class="num">Cobrado</th>
+                                    <th class="num">Saldo</th>
+                                    <th class="centro">Mora</th>
+                                    <th class="centro">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ui:fragment rendered="#{empty b.lista}">
+                                    <tr class="cr-vacio"><td colspan="12">No hay créditos con los filtros elegidos.</td></tr>
+                                </ui:fragment>
+                                <ui:repeat value="#{b.lista}" var="d">
+                                    <tr class="cp-fila #{b.seleccionada(d) ? 'cp-sel' : ''} #{d.vencida ? 'cp-vencida' : ''} #{d.cerrada ? 'cp-cerrada' : ''}">
+                                        <td class="centro">
+                                            <h:commandLink styleClass="cp-numero" value="#{d.numero}" action="#{b.seleccionar(d.numero)}">
+                                                <f:ajax execute="@this" render=":frmCreditos:cpGrilla :frmCreditos:cpDetalle :frmCreditos:cpPestanas" />
+                                            </h:commandLink>
+                                        </td>
+                                        <td>#{d.codigo}</td>
+                                        <td class="ancha cp-cliente">#{d.nombre}</td>
+                                        <td>#{d.documento}</td>
+                                        <td class="centro">#{d.registro}</td>
+                                        <td class="centro">#{b.fecha(d.fechaEmi)}</td>
+                                        <td class="centro">#{b.fecha(d.fechaVenc)}</td>
+                                        <td class="num"><h:outputText value="#{d.monto}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                        <td class="num cp-cobrado"><h:outputText value="#{d.pagado}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                        <td class="num cp-saldo"><h:outputText value="#{d.saldo}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                        <td class="centro">#{d.diasMora gt 0 ? d.diasMora : '-'}</td>
+                                        <td class="centro"><span class="cp-estado">#{d.estado}</span></td>
+                                    </tr>
+                                </ui:repeat>
+                            </tbody>
+                        </table>
+                    </h:panelGroup>
+
+                    <!-- Totales (lblTotal / lblPagado / lblSaldoTotal / lblResumen) -->
+                    <div class="cr-totales">
+                        <div class="cr-registros">
+                            <strong>#{b.resumen}</strong>
+                            <small>Rojo: vencidas  ·  Gris: canceladas</small>
+                        </div>
+                        <div class="cr-montos">
+                            <div class="cr-monto"><span>TOTAL</span><strong>S/ <h:outputText value="#{b.total}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                            <div class="cr-monto"><span>COBRADO</span><strong>S/ <h:outputText value="#{b.cobrado}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                            <div class="cr-monto cr-monto-principal"><span>SALDO</span><strong>S/ <h:outputText value="#{b.saldo}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detalle de la cuenta elegida (lblCuenta / lblVence / lblMora / lblSaldo y tabDetalle) -->
+                <section class="cr-card cp-detalle" id="cpDetalleCard">
+                    <h:panelGroup id="cpDetalle" layout="block">
+                        <ui:fragment rendered="#{b.seleccionada eq null}">
+                            <div class="cp-sin-cuenta">Elija una cuenta de la grilla para ver sus cobros y los productos de la venta.</div>
+                        </ui:fragment>
+                        <ui:fragment rendered="#{b.seleccionada ne null}">
+                            <div class="cp-resumen-cuenta">
+                                <div class="cp-dato cp-dato-ancho"><span>Cuenta</span><strong>#{b.seleccionada.numero} - #{b.seleccionada.nombre}</strong></div>
+                                <div class="cp-dato"><span>Documento</span><strong>#{b.seleccionada.documento}</strong></div>
+                                <div class="cp-dato"><span>Vence</span><strong>#{b.fecha(b.seleccionada.fechaVenc)}</strong></div>
+                                <div class="cp-dato #{b.seleccionada.vencida ? 'cp-dato-mora' : ''}"><span>Mora</span><strong>#{b.mora(b.seleccionada)}</strong></div>
+                                <div class="cp-dato cp-dato-saldo"><span>Saldo</span>
+                                    <strong>S/ <h:outputText value="#{b.seleccionada.saldo}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText>
+                                        <small>(#{b.seleccionada.estado})</small></strong>
+                                </div>
+                            </div>
+                        </ui:fragment>
+                    </h:panelGroup>
+
+                    <!-- Pestañas: el estado de la pestaña está fuera de cpDetalle para que no se pierda al cambiar de cuenta -->
+                    <div class="cp-tabs" id="cpTabs" data-tab="pagos">
+                        <div class="cp-tab-botones" role="tablist">
+                            <button type="button" class="cp-tab-boton" data-tab="pagos" role="tab">
+                                <i class="fa-solid fa-receipt"></i> Cobros realizados
+                            </button>
+                            <button type="button" class="cp-tab-boton" data-tab="productos" role="tab">
+                                <i class="fa-solid fa-box"></i> Productos de la venta
+                            </button>
+                        </div>
+                        <h:panelGroup id="cpPestanas" layout="block">
+                            <div class="cp-tab-panel cr-tabla-scroll" data-tab="pagos">
+                                <table class="cr-tabla">
+                                    <thead>
+                                        <tr><th class="centro">N°</th><th class="centro">Fecha</th><th class="num">Cobrado</th><th class="num">Saldo</th><th>Registrado por</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <ui:fragment rendered="#{empty b.pagos}">
+                                            <tr class="cr-vacio"><td colspan="5">#{b.seleccionada eq null ? 'Sin cuenta elegida.' : 'La cuenta todavía no tiene cobros.'}</td></tr>
+                                        </ui:fragment>
+                                        <ui:repeat value="#{b.pagos}" var="p">
+                                            <tr>
+                                                <td class="centro">#{p.codigo}</td>
+                                                <td class="centro">#{b.fecha(p.fecha)}</td>
+                                                <td class="num cr-verde"><h:outputText value="#{p.pagado}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                                <td class="num cr-ambar"><h:outputText value="#{p.saldo}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                                <td>#{p.usuario}</td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="cp-tab-panel cr-tabla-scroll" data-tab="productos">
+                                <table class="cr-tabla">
+                                    <thead>
+                                        <tr><th>Código</th><th>Descripción</th><th class="num">Precio</th><th class="num">Cantidad</th><th class="num">Importe</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <ui:fragment rendered="#{empty b.productos}">
+                                            <tr class="cr-vacio"><td colspan="5">#{b.seleccionada eq null ? 'Sin cuenta elegida.' : 'La venta no tiene productos registrados.'}</td></tr>
+                                        </ui:fragment>
+                                        <ui:repeat value="#{b.productos}" var="p">
+                                            <tr>
+                                                <td class="cr-codigo">#{p.productoId}</td>
+                                                <td class="ancha">#{p.descripcion}</td>
+                                                <td class="num"><h:outputText value="#{p.precioUnitario}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                                <td class="num"><h:outputText value="#{p.cantidad}"><f:convertNumber pattern="#,##0.##" locale="en_US" /></h:outputText></td>
+                                                <td class="num cr-destacado"><h:outputText value="#{p.importe}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </h:panelGroup>
+                    </div>
+                </section>
+            </h:form>
+        </main>
+    </ui:define>
+    <ui:define name="scripts">
+        <script src="#{request.contextPath}/js/creditos-pendientes.js?v=1"></script>
+    </ui:define>
+</ui:composition>

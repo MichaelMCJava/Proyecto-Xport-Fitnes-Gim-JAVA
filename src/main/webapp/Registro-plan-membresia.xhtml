@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:a="jakarta.faces.passthrough"
+    template="/WEB-INF/templates/principal.xhtml">
+
+    <ui:param name="menuOpcion" value="registrarMembresia" />
+    <ui:param name="menuSubmenu" value="membresias" />
+
+    <!-- ?codigo=XXXX carga el plan para editar; sin parámetro, plan nuevo -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="codigo" value="#{membresiaBean.codigoParam}" />
+            <f:viewAction action="#{membresiaBean.prepararFormulario}" />
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="title">
+        Registro de Plan | Xport Fitness Gym
+    </ui:define>
+
+    <!-- ESTILOS -->
+    <ui:define name="styles">
+
+        <link rel="stylesheet"
+              href="#{request.contextPath}/css/diseingreso.css" />
+
+        <link rel="stylesheet"
+              href="#{request.contextPath}/css/gastos.css" />
+
+        <link rel="stylesheet"
+              href="#{request.contextPath}/css/productos-dashboard.css" />
+
+        <link rel="stylesheet"
+              href="#{request.contextPath}/css/catalogo.css" />
+
+        <link rel="stylesheet"
+              href="#{request.contextPath}/css/planes-membresia.css" />
+
+        <style type="text/css">
+
+            .planes-main {
+                flex: 1;
+                min-width: 0;
+                padding: 28px;
+                background: #eef2f8;
+            }
+
+            .planes-main .gastos-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .planes-main .gastos-header h1 {
+                color: #102653;
+                font-size: 25px;
+                margin: 5px 0;
+            }
+
+            .planes-main .gastos-subtitle {
+                color: #64748b;
+                font-size: 13px;
+            }
+
+            .planes-main .catalogo-cancelar {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 15px;
+                background: white;
+                color: #275ef5;
+                border: 1px solid #dce5f1;
+                border-radius: 7px;
+                text-decoration: none;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .planes-main .catalogo-cancelar:hover {
+                background: #eff6ff;
+            }
+
+            .planes-main .catalogo-tabs {
+                margin-bottom: 20px;
+            }
+
+            .planes-main .catalogo-tab {
+                text-decoration: none;
+            }
+
+            .planes-main .catalogo-contenido {
+                background: white;
+                padding: 25px;
+                border-radius: 12px;
+                border: 1px solid #e2e8f0;
+                box-shadow: 0 4px 15px rgba(0,0,0,.04);
+            }
+
+            .planes-main .card-heading {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 25px;
+                padding-bottom: 15px;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+            .planes-main .card-heading h2 {
+                color: #102653;
+                font-size: 18px;
+                margin: 0 0 6px;
+            }
+
+            .planes-main .card-heading p {
+                color: #64748b;
+                font-size: 12px;
+                margin: 0;
+            }
+
+            .planes-main .heading-icon {
+                font-size: 25px;
+                color: #275ef5;
+            }
+
+            .planes-main .plan-form {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 20px;
+            }
+
+            .planes-main .catalogo-campo {
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+                min-width: 0;
+            }
+
+            .planes-main .catalogo-campo span {
+                color: #334155;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .planes-main .catalogo-campo span i {
+                color: #275ef5;
+                margin-right: 5px;
+            }
+
+            .planes-main .catalogo-campo b {
+                color: #dc2626;
+            }
+
+            .planes-main .catalogo-campo input,
+            .planes-main .catalogo-campo select {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 11px 12px;
+                border: 1px solid #cbd5e1;
+                border-radius: 7px;
+                background: white;
+                color: #334155;
+                font-size: 13px;
+                outline: none;
+            }
+
+            .planes-main .catalogo-campo input:focus,
+            .planes-main .catalogo-campo select:focus {
+                border-color: #275ef5;
+                box-shadow: 0 0 0 2px rgba(39,94,245,.10);
+            }
+
+            .planes-main .catalogo-campo small {
+                color: #64748b;
+                font-size: 11px;
+            }
+
+            .planes-main .duracion-field {
+                grid-column: 1 / -1;
+                border: 1px solid #dce5f1;
+                border-radius: 9px;
+                padding: 18px;
+                margin: 0;
+                min-width: 0;
+            }
+
+            .planes-main .duracion-field legend {
+                padding: 0 8px;
+                color: #102653;
+                font-size: 13px;
+                font-weight: 700;
+            }
+
+            .planes-main .duracion-field legend i {
+                color: #275ef5;
+                margin-right: 5px;
+            }
+
+            .planes-main .duracion-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 15px;
+            }
+
+            .planes-main .horario-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .planes-main .horario-grid p {
+                grid-column: 1 / -1;
+                color: #64748b;
+                font-size: 12px;
+                margin: 0;
+            }
+
+            .planes-main .catalogo-botones {
+                grid-column: 1 / -1;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-top: 10px;
+                padding-top: 20px;
+                border-top: 1px solid #e2e8f0;
+            }
+
+            .planes-main .catalogo-botones button {
+                border: none;
+                cursor: pointer;
+            }
+
+            .planes-main .catalogo-botones .productos-nuevo {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 12px 20px;
+                background: #275ef5;
+                color: white;
+                border-radius: 7px;
+                font-weight: 600;
+            }
+
+            .planes-main .catalogo-botones .productos-nuevo:hover {
+                background: #1948cf;
+            }
+
+            .planes-main .catalogo-botones .catalogo-cancelar {
+                justify-content: center;
+                min-width: 90px;
+            }
+
+            @media(max-width: 750px) {
+                .planes-main {
+                    padding: 15px;
+                }
+
+                .planes-main .plan-form {
+                    grid-template-columns: 1fr;
+                }
+
+                .planes-main .duracion-field {
+                    grid-column: 1;
+                }
+
+                .planes-main .duracion-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+
+                .planes-main .catalogo-botones {
+                    grid-column: 1;
+                    flex-wrap: wrap;
+                }
+            }
+
+            @media(max-width: 450px) {
+                .planes-main .duracion-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .planes-main .horario-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .planes-main .catalogo-contenido {
+                    padding: 15px;
+                }
+            }
+
+        </style>
+
+    </ui:define>
+
+    <!-- CONTENIDO -->
+    <ui:define name="content">
+
+        <main class="gastos-main catalogo-main planes-main">
+
+            <!-- ENCABEZADO -->
+            <header class="gastos-header">
+
+                <div>
+
+                    <p class="gastos-eyebrow">
+                        MEMBRESÍAS / PLANES
+                    </p>
+
+                    <h1>#{membresiaBean.edicion ? 'Modificar Plan de Membresía' : 'Registro de Planes de Membresía'}</h1>
+
+                    <p class="gastos-subtitle">
+                        Define la vigencia, tarifa y condiciones de acceso.
+                    </p>
+
+                </div>
+
+                <h:link outcome="/ListaPlanesMembresia.xhtml"
+                        styleClass="catalogo-cancelar">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Volver a consulta
+
+                </h:link>
+
+            </header>
+
+            <!-- PESTAÑAS -->
+            <nav class="catalogo-tabs"
+                 aria-label="Módulos de membresía">
+
+                <h:link outcome="/membresias.xhtml"
+                        styleClass="catalogo-tab">
+
+                    <i class="fa-solid fa-file-signature"></i>
+                    Suscripción
+
+                </h:link>
+
+                <h:link outcome="/ListaSuscripcionesMembresia.xhtml"
+                        styleClass="catalogo-tab">
+
+                    <i class="fa-solid fa-address-book"></i>
+                    Suscripciones
+
+                </h:link>
+
+                <h:link outcome="/ListaPlanesMembresia.xhtml"
+                        styleClass="catalogo-tab seleccionado">
+
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    Planes
+
+                </h:link>
+
+            </nav>
+
+            <!-- FORMULARIO -->
+            <section class="contenido-card catalogo-contenido">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h2>#{membresiaBean.edicion ? 'Modificar plan' : 'Datos del plan'}</h2>
+
+                        <p>
+                            Los campos marcados con * son obligatorios
+                        </p>
+                    </div>
+
+                    <i class="fa-solid fa-clipboard-list heading-icon"></i>
+
+                </div>
+
+                <h:messages globalOnly="false" layout="list" style="color:#dc2626;font-size:13px;margin:0 0 18px;" />
+
+                <h:form id="formPlan" prependId="false" styleClass="plan-form">
+
+                    <!-- CÓDIGO (autogenerado) -->
+                    <label class="catalogo-campo">
+
+                        <span>
+                            <i class="fa-solid fa-barcode"></i>
+                            Código <b>*</b>
+                        </span>
+
+                        <h:inputText value="#{membresiaBean.plan.codigoM}"
+                                     readonly="true"
+                                     a:autocomplete="off" />
+
+                        <small>
+                            #{membresiaBean.edicion ? 'El código no se puede modificar.' : 'Se genera automáticamente.'}
+                        </small>
+
+                    </label>
+
+                    <!-- NOMBRE -->
+                    <label class="catalogo-campo">
+
+                        <span>
+                            <i class="fa-solid fa-tag"></i>
+                            Nombre <b>*</b>
+                        </span>
+
+                        <h:inputText value="#{membresiaBean.plan.nombreMembresia}"
+                                     maxlength="50"
+                                     a:placeholder="Ej. Plan Full" />
+
+                    </label>
+
+                    <!-- ESTADO -->
+                    <label class="catalogo-campo">
+
+                        <span>
+                            <i class="fa-solid fa-circle-check"></i>
+                            Estado
+                        </span>
+
+                        <h:selectOneMenu value="#{membresiaBean.plan.estado}">
+                            <f:selectItem itemValue="Activo" itemLabel="ACTIVO" />
+                            <f:selectItem itemValue="Inactivo" itemLabel="INACTIVO" />
+                        </h:selectOneMenu>
+
+                    </label>
+
+                    <!-- FRECUENCIA -->
+                    <label class="catalogo-campo">
+
+                        <span>
+                            <i class="fa-solid fa-repeat"></i>
+                            Frecuencia <b>*</b>
+                        </span>
+
+                        <h:selectOneMenu value="#{membresiaBean.plan.IDFrecuencia}">
+                            <f:selectItem itemValue="0" itemLabel="-- Seleccione --" />
+                            <f:selectItems value="#{membresiaBean.listaFrecuencias}"
+                                           var="fr"
+                                           itemValue="#{fr.IDFrecuencia}"
+                                           itemLabel="#{fr.frecuencia}" />
+                        </h:selectOneMenu>
+
+                    </label>
+
+                    <!-- DURACIÓN -->
+                    <fieldset class="duracion-field">
+
+                        <legend>
+                            <i class="fa-solid fa-hourglass-half"></i>
+                            Duración del plan <b style="color:#dc2626">*</b>
+                        </legend>
+
+                        <div class="duracion-grid">
+
+                            <label class="catalogo-campo">
+
+                                <span>Días</span>
+
+                                <h:inputText value="#{membresiaBean.plan.duracionDias}"
+                                             a:type="number" a:min="0" a:placeholder="0"
+                                             converterMessage="Días: ingrese un número entero." />
+
+                            </label>
+
+                            <label class="catalogo-campo">
+
+                                <span>Semanas</span>
+
+                                <h:inputText value="#{membresiaBean.plan.duracionSemanas}"
+                                             a:type="number" a:min="0" a:placeholder="0"
+                                             converterMessage="Semanas: ingrese un número entero." />
+
+                            </label>
+
+                            <label class="catalogo-campo">
+
+                                <span>Meses</span>
+
+                                <h:inputText value="#{membresiaBean.plan.duracionMeses}"
+                                             a:type="number" a:min="0" a:placeholder="0"
+                                             converterMessage="Meses: ingrese un número entero." />
+
+                            </label>
+
+                            <label class="catalogo-campo">
+
+                                <span>Años</span>
+
+                                <h:inputText value="#{membresiaBean.plan.duracionAnios}"
+                                             a:type="number" a:min="0" a:placeholder="0"
+                                             converterMessage="Años: ingrese un número entero." />
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+                    <!-- TARIFA -->
+                    <label class="catalogo-campo">
+
+                        <span>
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            Tarifa en soles (S/) <b>*</b>
+                        </span>
+
+                        <h:inputText value="#{membresiaBean.plan.tarifa}"
+                                     a:type="number" a:min="0" a:step="0.01"
+                                     a:placeholder="Ej. 99.00"
+                                     converterMessage="Tarifa: ingrese un monto válido." />
+
+                    </label>
+
+                    <!-- LÍMITE DE INGRESO -->
+                    <label class="catalogo-campo">
+
+                        <span>
+                            <i class="fa-solid fa-calendar-day"></i>
+                            Límite de días de ingreso
+                        </span>
+
+                        <h:inputText value="#{membresiaBean.plan.diasLimite}"
+                                     a:type="number" a:min="0" a:placeholder="0"
+                                     converterMessage="Límite de días: ingrese un número entero." />
+
+                        <small>
+                            0 significa sin límite adicional.
+                        </small>
+
+                    </label>
+
+                    <!-- TOLERANCIA DE PAGO (Membresia.ToleranciaPago) -->
+                    <label class="catalogo-campo">
+
+                        <span>
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                            Tolerancia de pago (días)
+                        </span>
+
+                        <h:inputText value="#{membresiaBean.plan.toleranciaPago}"
+                                     a:type="number" a:min="0" a:placeholder="0"
+                                     converterMessage="Tolerancia de pago: ingrese un número entero." />
+
+                        <small>
+                            Días de plazo para pagar al crédito: la fecha de vencimiento del crédito será la fecha de la venta más estos días.
+                        </small>
+
+                    </label>
+
+                    <!-- BOTONES -->
+                    <div class="catalogo-botones">
+
+                        <h:commandLink action="#{membresiaBean.guardar}"
+                                       styleClass="periodo productos-nuevo">
+
+                            <i class="fa-solid #{membresiaBean.edicion ? 'fa-floppy-disk' : 'fa-plus'}"></i>
+
+                            <span>#{membresiaBean.edicion ? 'Actualizar plan' : 'Registrar plan'}</span>
+
+                        </h:commandLink>
+
+                        <h:commandLink action="#{membresiaBean.cancelar}"
+                                       immediate="true"
+                                       styleClass="catalogo-cancelar">
+
+                            Cancelar
+
+                        </h:commandLink>
+
+                    </div>
+
+                </h:form>
+
+            </section>
+
+        </main>
+
+    </ui:define>
+
+</ui:composition>

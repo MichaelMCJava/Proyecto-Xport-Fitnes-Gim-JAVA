@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Ver Ventas e Ingresos: consultas de ventas, caja e ingresos.
+    Controlador: ConsultasVentasBean (consultasVentasBean) -> ConsultasVentasFACADE -> ConsultasVentasDAO.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core" xmlns:a="jakarta.faces.passthrough"
+    template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="ventas" />
+    <ui:param name="menuSubmenu" value="" />
+    <ui:param name="b" value="#{consultasVentasBean}" />
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{consultasVentasBean.cargar}" />
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Ventas e Ingresos | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+        <link rel="stylesheet" href="#{request.contextPath}/css/gastos.css" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/productos-dashboard.css" />
+        <style>
+            .ventas-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 0 22px 20px; }
+            .ventas-campo { display: flex; flex-direction: column; gap: 6px; color: #41516B; font-size: 11px; font-weight: 700; }
+            .ventas-campo select, .ventas-campo input { min-height: 42px; padding: 0 12px; border: 1px solid #D2DCEC;
+                border-radius: 8px; background: #FFFFFF; color: #41516B; font: inherit; font-size: 12px; font-weight: 400; }
+            .ventas-campo.ancho { flex: 1 1 220px; min-width: 180px; }
+            .ventas-buscar, .ventas-limpiar { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+                min-height: 42px; padding: 11px 17px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700;
+                text-decoration: none; cursor: pointer; }
+            .ventas-buscar { background: #2864F0; color: #FFFFFF; }
+            .ventas-buscar:hover { background: #174CC5; }
+            .ventas-limpiar { background: #EDF1F7; color: #34435E; }
+            .ventas-limpiar:hover { background: #DDE5F0; }
+            .ventas-reporte { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;
+                padding: 11px 17px; border-radius: 8px; background: #102653; color: #FFFFFF; font-size: 12px; font-weight: 700;
+                text-decoration: none; white-space: nowrap; }
+            .ventas-reporte:hover { background: #1B3A7A; color: #FFFFFF; }
+            .ventas-tabla { width: 100%; min-width: 850px; }
+            .ventas-tabla td { white-space: nowrap; }
+            .ventas-vacio { padding: 30px !important; text-align: center; color: #75829A !important; }
+            .ventas-nota { margin: 18px 22px 20px; color: #75829A; font-size: 11px; line-height: 1.6; }
+            .mensajes-ventas { list-style: none; margin: 0 0 14px; padding: 0; font-size: 13px; }
+            .mensajes-ventas li { padding: 10px 12px; border-radius: 8px; margin-bottom: 6px;
+                background: #FFF1F1; color: #B42318; border: 1px solid #F3B4B4; }
+        </style>
+    </ui:define>
+    <ui:define name="content">
+        <main class="gastos-main">
+
+            <header class="gastos-header">
+                <div>
+                    <p class="gastos-eyebrow">VENTAS</p>
+                    <h1>Ventas e Ingresos</h1>
+                    <p class="gastos-subtitle">Consulta ventas, turnos de caja, cobranzas, pagos y gastos por rango de fechas.</p>
+                </div>
+                <a class="periodo" href="#{request.contextPath}/InformeCajaDiario.xhtml">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Informe de caja diario</span>
+                </a>
+            </header>
+
+            <h:messages globalOnly="true" layout="list" styleClass="mensajes-ventas" />
+
+            <section class="resumen-grid" aria-label="Resumen de la consulta">
+                <article class="resumen-card">
+                    <div class="resumen-icon"><i class="fa-solid fa-list"></i></div>
+                    <p class="resumen-label">Registros</p>
+                    <p class="resumen-value">#{b.totalFilas}</p>
+                    <span class="resumen-foot"><i class="fa-solid fa-calendar-days"></i> #{b.tituloConsulta}</span>
+                </article>
+                <h:panelGroup layout="block" styleClass="resumen-card" rendered="#{b.conMonto}">
+                    <div class="resumen-icon"><i class="fa-solid fa-coins"></i></div>
+                    <p class="resumen-label">#{b.etiquetaMonto}</p>
+                    <p class="resumen-value">S/ #{b.totalMonto}</p>
+                    <span class="resumen-foot"><i class="fa-solid fa-circle-check"></i> Suma de los registros listados</span>
+                </h:panelGroup>
+            </section>
+
+            <section class="contenido-card">
+
+                <div class="card-heading movimientos-heading">
+                    <div>
+                        <h2>#{b.tituloConsulta}</h2>
+                        <p>Elige la consulta y el rango de fechas.</p>
+                    </div>
+                    <span class="movimientos-count">#{b.totalFilas} #{b.totalFilas eq 1 ? 'resultado' : 'resultados'}</span>
+                </div>
+
+                <h:form id="frmVentas" prependId="false" styleClass="ventas-toolbar">
+                    <label class="ventas-campo ancho">
+                        Consulta
+                        <h:selectOneMenu id="consulta" value="#{b.consulta}">
+                            <f:selectItems value="#{b.opciones}" var="o" itemValue="#{o.codigo}" itemLabel="#{o.etiqueta}" />
+                        </h:selectOneMenu>
+                    </label>
+
+                    <label class="ventas-campo">
+                        Desde
+                        <h:inputText id="desde" value="#{b.desde}" a:type="date" a:max="#{b.hoy}">
+                            <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                        </h:inputText>
+                    </label>
+
+                    <label class="ventas-campo">
+                        Hasta
+                        <h:inputText id="hasta" value="#{b.hasta}" a:type="date" a:max="#{b.hoy}">
+                            <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                        </h:inputText>
+                    </label>
+
+                    <label class="ventas-campo ancho">
+                        Filtro (opcional)
+                        <h:inputText id="filtro" value="#{b.filtro}" a:placeholder="Cliente, documento, producto..." a:autocomplete="off" />
+                    </label>
+
+                    <h:commandLink id="btnConsultar" action="#{b.consultar}" styleClass="ventas-buscar">
+                        <i class="fa-solid fa-magnifying-glass"></i> Consultar
+                    </h:commandLink>
+                    <h:commandLink id="btnLimpiar" action="#{b.limpiar}" immediate="true" styleClass="ventas-limpiar">
+                        <i class="fa-solid fa-eraser"></i> Limpiar
+                    </h:commandLink>
+                    <!-- Reporte PDF (JasperReports) de Ventas por días o Historial de cobranzas, con el rango y búsqueda consultados -->
+                    <h:outputLink id="btnReporteVentas" value="#{b.urlReporte}" target="_blank" styleClass="ventas-reporte"
+                                  rendered="#{not empty b.urlReporte}" title="Reporte PDF (otra pestaña)">
+                        <i class="fa-solid fa-file-pdf"></i> Reporte
+                    </h:outputLink>
+                </h:form>
+
+                <div class="tabla-scroll" data-paginar="registros">
+                    <table class="tabla-movimientos tabla-productos ventas-tabla">
+                        <thead>
+                            <tr>
+                                <ui:repeat value="#{b.columnas}" var="col">
+                                    <th>#{col}</th>
+                                </ui:repeat>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:repeat value="#{b.filas}" var="fila">
+                                <tr>
+                                    <ui:repeat value="#{fila}" var="celda">
+                                        <td>#{celda}</td>
+                                    </ui:repeat>
+                                </tr>
+                            </ui:repeat>
+                        </tbody>
+                    </table>
+
+                    <h:panelGroup layout="block" styleClass="ventas-vacio" rendered="#{b.totalFilas eq 0}">
+                        No se encontraron registros en el rango de fechas elegido.
+                    </h:panelGroup>
+                </div>
+
+                <p class="ventas-nota">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Vista de consulta: los datos se leen de SQL Server (sp_Consulta_*) y no se modifican desde aquí.
+                </p>
+            </section>
+
+        </main>
+    </ui:define>
+</ui:composition>

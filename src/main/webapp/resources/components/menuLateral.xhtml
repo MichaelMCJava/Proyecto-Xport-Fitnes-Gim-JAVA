@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:nav="jakarta.faces.composite/components">
+<cc:interface>
+    <cc:attribute name="opcion" type="java.lang.String" default=""/>
+    <cc:attribute name="submenu" type="java.lang.String" default=""/>
+</cc:interface>
+<cc:implementation>
+    <aside class="sidebar">
+        <div class="saludo-admin">
+            <h2>Hola, #{empty sessionScope.usuario ? 'Administrador' : sessionScope.usuario}</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="#{cc.attrs.opcion eq 'inicio' ? 'active' : ''}">
+                <h:link outcome="/dashboard.xhtml"><i class="fa-solid fa-house-user"></i><span>Inicio</span></h:link>
+            </li>
+            <li class="menu-desplegable #{cc.attrs.submenu eq 'asistencia' ? 'abierto' : ''}" id="menuAsistencia">
+                <a href="#" class="menu-enlace" onclick="toggleSubmenu(event, 'submenuAsistencia')" aria-expanded="#{cc.attrs.submenu eq 'asistencia'}">
+                    <i class="fa-solid fa-user-check"></i><span>Asistencia</span><i class="fa-solid fa-chevron-down flecha-submenu"></i>
+                </a>
+                <ul class="submenu" id="submenuAsistencia">
+                    <li class="#{cc.attrs.opcion eq 'registrarAsistencia' ? 'submenu-activo' : ''}"><h:link outcome="/RegistrarAsistencia.xhtml"><i class="fa-solid fa-fingerprint"></i><span>Registrar Asistencia</span></h:link></li>
+                    <li class="#{cc.attrs.opcion eq 'verAsistencias' ? 'submenu-activo' : ''}"><h:link outcome="/asistencia.xhtml"><i class="fa-solid fa-list-check"></i><span>Ver Asistencias</span></h:link></li>
+                </ul>
+            </li>
+            <li class="menu-desplegable #{cc.attrs.submenu eq 'membresias' ? 'abierto' : ''}"
+                id="menuMembresias">
+
+                <a href="#"
+                   class="menu-enlace"
+                   onclick="toggleSubmenu(event, 'submenuMembresias')"
+                   aria-expanded="#{cc.attrs.submenu eq 'membresias'}">
+
+                    <i class="fa-solid fa-id-card"></i>
+                    <span>Membresía</span>
+                    <i class="fa-solid fa-chevron-down flecha-submenu"></i>
+
+                </a>
+
+                <ul class="submenu" id="submenuMembresias">
+
+                    <li class="#{cc.attrs.opcion eq 'suscripcionMembresia' ? 'submenu-activo' : ''}">
+                        <h:link outcome="/membresias.xhtml">
+                            <i class="fa-solid fa-file-signature"></i>
+                            <span>Suscripción de Membresía</span>
+                        </h:link>
+                    </li>
+
+                    <li class="#{cc.attrs.opcion eq 'listarSuscripciones' ? 'submenu-activo' : ''}">
+                        <h:link outcome="/ListaSuscripcionesMembresia.xhtml">
+                            <i class="fa-solid fa-address-book"></i>
+                            <span>Ver Suscripciones de Membresía</span>
+                        </h:link>
+                    </li>
+
+                    <li class="#{cc.attrs.opcion eq 'listarMembresias' ? 'submenu-activo' : ''}">
+                        <h:link outcome="/ListaPlanesMembresia.xhtml">
+                            <i class="fa-solid fa-list"></i>
+                            <span>Listar Planes Membresía</span>
+                        </h:link>
+                    </li>
+
+                    <li class="#{cc.attrs.opcion eq 'registrarMembresia' ? 'submenu-activo' : ''}">
+                        <h:link outcome="/Registro-plan-membresia.xhtml">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Registrar Plan Membresía</span>
+                        </h:link>
+                    </li>
+
+                </ul>
+            </li>
+            <li class="menu-desplegable #{cc.attrs.submenu eq 'socios' ? 'abierto' : ''}" id="menuSocios">
+                <a href="#" class="menu-enlace" onclick="toggleSubmenu(event, 'submenuSocios')" aria-expanded="#{cc.attrs.submenu eq 'socios'}">
+                    <i class="fa-solid fa-users"></i><span>Socios</span><i class="fa-solid fa-chevron-down flecha-submenu"></i>
+                </a>
+                <ul class="submenu" id="submenuSocios">
+                    <li class="#{cc.attrs.opcion eq 'listarSocios' ? 'submenu-activo' : ''}"><h:link outcome="/ListaClientes.xhtml"><i class="fa-solid fa-list"></i><span>Ver Socios</span></h:link></li>
+                    <li class="#{cc.attrs.opcion eq 'registrarSocio' ? 'submenu-activo' : ''}"><h:link outcome="/socios.xhtml"><i class="fa-solid fa-user-plus"></i><span>Registrar Socio</span></h:link></li>
+                    <!-- Portal del Cliente: el socio ingresa con su correo y su código (se abre en otra pestaña) -->
+                    <li class="#{cc.attrs.opcion eq 'portalCliente' ? 'submenu-activo' : ''}"><h:link outcome="/CLIENTE.xhtml" target="_blank"><i class="fa-solid fa-id-badge"></i><span>Portal del Cliente</span></h:link></li>
+                </ul>
+            </li>
+            <nav:menuPersonal opcion="#{cc.attrs.opcion}"/>
+            <!-- Ventas: Ver Ventas, Punto de Venta, Caja y Notas de Crédito (menuVentas.xhtml) -->
+            <nav:menuVentas opcion="#{cc.attrs.opcion}"/>
+            <nav:menuCatalogo opcion="#{cc.attrs.opcion}"/>
+            <!-- Almacén: Ver Existencias y Actualizar Stock Inventario (menuAlmacen.xhtml) -->
+            <nav:menuAlmacen opcion="#{cc.attrs.opcion}"/>
+            <!-- Administración: Gastos, Cuentas por Cobrar y Cuentas por Pagar (menuAdministracion.xhtml) -->
+            <nav:menuAdministracion opcion="#{cc.attrs.opcion}"/>
+            <!-- Configuraciones: último del menú, justo antes de Cambiar contraseña -->
+            <li class="menu-desplegable #{cc.attrs.submenu eq 'configuracion' ? 'abierto' : ''}" id="menuConfiguracion">
+                <a href="#" class="menu-enlace" onclick="toggleSubmenu(event, 'submenuConfiguracion')" aria-expanded="#{cc.attrs.submenu eq 'configuracion'}">
+                    <i class="fa-solid fa-sliders"></i><span>Configuraciones</span><i class="fa-solid fa-chevron-down flecha-submenu"></i>
+                </a>
+                <ul class="submenu" id="submenuConfiguracion">
+                    <li class="#{cc.attrs.opcion eq 'tarjetasPago' ? 'submenu-activo' : ''}"><h:link outcome="/ManteTarjetasPago.xhtml"><i class="fa-solid fa-credit-card"></i><span>Tarjetas de Pago</span></h:link></li>
+                </ul>
+            </li>
+        </ul>
+        <ul class="sidebar-menu2">
+            <li class="#{cc.attrs.opcion eq 'cambiarClave' ? 'active' : ''}">
+                <h:link outcome="/CambiarClave.xhtml"><i class="fa-solid fa-key"></i><span>Cambiar contraseña</span></h:link>
+            </li>
+            <li>
+                <h:form id="formCerrarSesion" styleClass="menu-logout-form">
+                    <h:commandLink action="#{loginBean.cerrarSesion}" immediate="true">
+                        <i class="fa-solid fa-right-from-bracket"></i><span>Cerrar sesión</span>
+                    </h:commandLink>
+                </h:form>
+            </li>
+        </ul>
+    </aside>
+</cc:implementation>
+</html>

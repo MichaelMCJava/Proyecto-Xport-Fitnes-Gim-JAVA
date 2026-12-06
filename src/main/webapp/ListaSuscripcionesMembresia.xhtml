@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<!--
+    Ver Suscripciones de Membresía: ConsultaSuscripcionesBean → MembresiaFACADE.Listasuscripciones_MembresiaF
+    (igual que frm_ConsultaMembresias de SisdataGimnasio).
+-->
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:a="jakarta.faces.passthrough"
+    template="/WEB-INF/templates/principal.xhtml">
+
+    <ui:param name="menuOpcion" value="listarSuscripciones" />
+    <ui:param name="menuSubmenu" value="membresias" />
+
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{consultaSuscripcionesBean.abrir}" />
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="title">
+        Suscripciones de Membresía | Xport Fitness Gym
+    </ui:define>
+
+    <ui:define name="styles">
+
+        <link rel="stylesheet" href="#{request.contextPath}/css/diseingreso.css" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/gastos.css" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/productos-dashboard.css" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/catalogo.css" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/planes-membresia.css" />
+
+        <style type="text/css">
+
+            .planes-main {
+                flex: 1;
+                min-width: 0;
+                padding: 28px;
+                background: #eef2f8;
+            }
+
+            .planes-main .gastos-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .planes-main .productos-nuevo {
+                text-decoration: none;
+            }
+
+            .planes-main .catalogo-tabs {
+                margin-top: 22px;
+            }
+
+            .planes-main .catalogo-tab {
+                text-decoration: none;
+            }
+
+            .planes-main .planes-listado {
+                margin-top: 20px;
+            }
+
+            .planes-main .planes-tabla {
+                width: 100%;
+            }
+
+            .planes-main .plan-codigo {
+                color: #275ef5;
+            }
+
+            .planes-main .duracion-dias {
+                display: block;
+                color: #64748b;
+                margin-top: 4px;
+            }
+
+            .planes-main .mov-info {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .planes-main .mov-info small {
+                color: #16a34a;
+                font-size: 10px;
+                font-weight: 600;
+            }
+
+            .planes-main .catalogo-eliminar-form {
+                display: inline;
+            }
+
+            .planes-main .acciones {
+                white-space: nowrap;
+            }
+
+            @media(max-width: 650px) {
+                .planes-main {
+                    padding: 12px;
+                }
+            }
+            
+            /* ===== BARRA DE BÚSQUEDA DE PLANES ===== */
+
+            .planes-main .productos-toolbar {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                flex-wrap: wrap;
+                margin: 20px 0;
+            }
+
+            .planes-main .busqueda-productos {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 0 12px;
+                height: 40px;
+                background: white;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                color: #64748b;
+                box-sizing: border-box;
+            }
+
+            .planes-main .busqueda-productos input {
+                border: none;
+                outline: none;
+                width: 250px;
+                height: 100%;
+                font-size: 12px;
+                color: #334155;
+                background: transparent;
+            }
+
+            .planes-main .catalogo-buscar,
+            .planes-main .catalogo-limpiar {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                height: 40px;
+                padding: 0 16px;
+                border-radius: 8px;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                text-decoration: none;
+                box-sizing: border-box;
+                transition: background .2s, border-color .2s;
+            }
+
+            /* Botón Buscar */
+
+            .planes-main button.catalogo-buscar {
+                background: #275ef5;
+                color: white;
+                border: 1px solid #275ef5;
+            }
+
+            .planes-main button.catalogo-buscar:hover {
+                background: #1948cf;
+            }
+
+            /* Botón Limpiar */
+
+            .planes-main button.catalogo-limpiar {
+                background: white;
+                color: #64748b;
+                border: 1px solid #cbd5e1;
+            }
+
+            .planes-main button.catalogo-limpiar:hover {
+                background: #f1f5f9;
+                color: #102653;
+            }
+
+            /* Botón Reporte */
+
+            .planes-main .reporte-link {
+                background: #102653;
+                color: white;
+                border: 1px solid #102653;
+            }
+
+            .planes-main .reporte-link:hover {
+                background: #19396f;
+            }
+
+            /* Adaptación móvil */
+
+            @media(max-width: 600px) {
+                .planes-main .productos-toolbar {
+                    align-items: stretch;
+                }
+
+                .planes-main .busqueda-productos {
+                    width: 100%;
+                }
+
+                .planes-main .busqueda-productos input {
+                    width: 100%;
+                }
+            }
+
+            .planes-main .busqueda-fecha {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                height: 40px;
+                padding: 0 10px;
+                background: white;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                color: #64748b;
+                font-size: 12px;
+                box-sizing: border-box;
+            }
+
+            .planes-main .busqueda-fecha input {
+                border: none;
+                outline: none;
+                height: 100%;
+                font-size: 12px;
+                color: #334155;
+                background: transparent;
+            }
+
+            .planes-main .vigente-si,
+            .planes-main .vigente-no {
+                display: inline-block;
+                padding: 3px 10px;
+                border-radius: 999px;
+                font-size: 10px;
+                font-weight: 700;
+            }
+
+            .planes-main .vigente-si { background: #dcfce7; color: #166534; }
+            .planes-main .vigente-no { background: #fee2e2; color: #b91c1c; }
+
+            .planes-main .socio-doc {
+                display: block;
+                color: #64748b;
+                font-size: 11px;
+                margin-top: 3px;
+            }
+            .planes-main tr.fila-terminada td { background: #fff1f2; }
+
+            /* Anchos de columnas: N° registro angosta (gastos.css le daba min-width 220px a la 1ª), Socio más ancha */
+            .planes-main .planes-tabla th:nth-child(1),
+            .planes-main .planes-tabla td:nth-child(1) {
+                min-width: 0;
+                width: 90px;
+            }
+            .planes-main .planes-tabla th:nth-child(2),
+            .planes-main .planes-tabla td:nth-child(2) {
+                min-width: 260px;
+            }
+            .planes-main .planes-tabla td:nth-child(2) strong {
+                white-space: normal;
+            }
+
+            /* 4 tarjetas de resumen (la 4ª: monto de pago pendiente) */
+            .planes-main .resumen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            @media (max-width: 1100px) { .planes-main .resumen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+            @media (max-width: 600px) { .planes-main .resumen-grid { grid-template-columns: minmax(0, 1fr); } }
+            .planes-main .resumen-icon-pendiente { background: #fee2e2; color: #dc2626; }
+            .planes-main .monto-pendiente { color: #dc2626; }
+
+            .planes-main .estado-pendiente,
+            .planes-main .estado-susc {
+                display: inline-block;
+                padding: 3px 10px;
+                border-radius: 999px;
+                font-size: 11px;
+                font-weight: 700;
+            }
+            .planes-main .estado-pendiente { background: #dc2626; color: #fff; }
+            .planes-main a.estado-cobrar { text-decoration: none; cursor: pointer; transition: background .15s; }
+            .planes-main a.estado-cobrar:hover,
+            .planes-main a.estado-cobrar:focus-visible { background: #b91c1c; box-shadow: 0 0 0 2px #fecaca; outline: none; }
+            .planes-main a.estado-cobrar i { margin-right: 4px; }
+            .planes-main .estado-susc { background: #e0e7ff; color: #1e3a8a; }
+
+            .planes-main .busqueda-fecha select {
+                border: 0;
+                background: transparent;
+                font: inherit;
+                color: #0f172a;
+                outline: none;
+            }
+
+            .planes-main .consulta-mensajes {
+                list-style: none;
+                margin: 0 0 12px;
+                padding: 10px 14px;
+                border-radius: 8px;
+                background: #eff6ff;
+                color: #1e3a8a;
+                font-size: 13px;
+            }
+        </style>
+
+    </ui:define>
+
+    <ui:define name="content">
+
+        <main class="gastos-main catalogo-main planes-main">
+
+            <!-- ENCABEZADO -->
+            <header class="gastos-header">
+
+                <div>
+                    <p class="gastos-eyebrow">MEMBRESÍAS</p>
+                    <h1>Suscripciones de Membresía</h1>
+                    <p class="gastos-subtitle">
+                        Consulta las membresías contratadas por los socios, su vigencia y pago.
+                    </p>
+                </div>
+
+                <h:link outcome="/membresias.xhtml" styleClass="periodo productos-nuevo">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Nueva suscripción</span>
+                </h:link>
+
+            </header>
+
+            <!-- PESTAÑAS -->
+            <nav class="catalogo-tabs" aria-label="Módulos de membresía">
+
+                <h:link outcome="/membresias.xhtml" styleClass="catalogo-tab">
+                    <i class="fa-solid fa-file-signature"></i>
+                    Suscripción
+                </h:link>
+
+                <h:link outcome="/ListaSuscripcionesMembresia.xhtml" styleClass="catalogo-tab seleccionado">
+                    <i class="fa-solid fa-address-book"></i>
+                    Suscripciones
+                </h:link>
+
+                <h:link outcome="/ListaPlanesMembresia.xhtml" styleClass="catalogo-tab">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    Planes
+                </h:link>
+
+            </nav>
+
+            <!-- TARJETAS DE RESUMEN -->
+            <section class="resumen-grid catalogo-resumen">
+
+                <article class="resumen-card">
+                    <div class="resumen-icon">
+                        <i class="fa-solid fa-address-book"></i>
+                    </div>
+                    <p class="resumen-label">Suscripciones</p>
+                    <p class="resumen-value">#{consultaSuscripcionesBean.cantidad}</p>
+                    <span class="resumen-foot">#{consultaSuscripcionesBean.periodoTexto}</span>
+                </article>
+
+                <article class="resumen-card">
+                    <div class="resumen-icon catalogo-icon-green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <p class="resumen-label">Vigentes</p>
+                    <p class="resumen-value">#{consultaSuscripcionesBean.vigentes}</p>
+                    <span class="resumen-foot">Con acceso al gimnasio</span>
+                </article>
+
+                <article class="resumen-card">
+                    <div class="resumen-icon catalogo-icon-purple">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                    </div>
+                    <p class="resumen-label">Monto total</p>
+                    <p class="resumen-value catalogo-value-label">#{consultaSuscripcionesBean.totalCobradoTexto}</p>
+                    <span class="resumen-foot">Suma de suscripciones (sin anuladas)</span>
+                </article>
+
+                <article class="resumen-card">
+                    <div class="resumen-icon resumen-icon-pendiente">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                    </div>
+                    <p class="resumen-label">Monto de pago pendiente</p>
+                    <p class="resumen-value catalogo-value-label monto-pendiente">#{consultaSuscripcionesBean.montoPendienteTexto}</p>
+                    <span class="resumen-foot">#{consultaSuscripcionesBean.cantidadPendientes} suscripción(es) en estado Pendiente</span>
+                </article>
+
+            </section>
+
+            <!-- LISTADO -->
+            <section class="contenido-card catalogo-listado planes-listado">
+
+                <div class="card-heading movimientos-heading">
+                    <div>
+                        <h2>Consulta de suscripciones</h2>
+                        <p>Socio, plan, vigencia, total y condición</p>
+                    </div>
+                    <span class="movimientos-count">#{consultaSuscripcionesBean.cantidad} resultados</span>
+                </div>
+
+                <h:messages globalOnly="true" layout="list" styleClass="consulta-mensajes" />
+
+                <!-- BUSCADOR: activas / terminadas (rdactivas), rango de fechas de inicio y texto -->
+                <h:form id="formConsulta" prependId="false" styleClass="productos-toolbar">
+
+                    <label class="busqueda-fecha">
+                        <i class="fa-solid fa-filter"></i> Ver
+                        <h:selectOneMenu value="#{consultaSuscripcionesBean.opcion}" a:aria-label="Activas o terminadas"
+                                         onchange="document.getElementById('btnBuscarSusc').click()">
+                            <f:selectItem itemValue="1" itemLabel="Activas" />
+                            <f:selectItem itemValue="2" itemLabel="Terminadas" />
+                        </h:selectOneMenu>
+                    </label>
+
+                    <label class="busqueda-fecha">
+                        <i class="fa-solid fa-calendar"></i> Desde
+                        <h:inputText value="#{consultaSuscripcionesBean.desde}" a:type="date" a:aria-label="Desde" />
+                    </label>
+
+                    <label class="busqueda-fecha">
+                        <i class="fa-solid fa-calendar-check"></i> Hasta
+                        <h:inputText value="#{consultaSuscripcionesBean.hasta}" a:type="date" a:aria-label="Hasta" />
+                    </label>
+
+                    <label class="busqueda-productos">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <h:inputText value="#{consultaSuscripcionesBean.filtro}"
+                                     a:type="search"
+                                     a:placeholder="Buscar por N° registro, socio o membresía..."
+                                     a:aria-label="Buscar suscripciones" />
+                    </label>
+
+                    <h:commandButton id="btnBuscarSusc" action="#{consultaSuscripcionesBean.buscar}"
+                                     value="Buscar" styleClass="catalogo-buscar" />
+                    <h:commandButton action="#{consultaSuscripcionesBean.limpiar}"
+                                     value="Limpiar" styleClass="catalogo-limpiar" />
+
+                </h:form>
+
+                <!-- TABLA -->
+                <div class="tabla-scroll" data-paginar="suscripciones">
+
+                    <table class="tabla-movimientos tabla-productos catalogo-tabla planes-tabla">
+
+                        <thead>
+                            <tr>
+                                <th>N° registro</th>
+                                <th>Socio</th>
+                                <th>Membresía</th>
+                                <th>Inicio</th>
+                                <th>Vencimiento</th>
+                                <th>Vigente</th>
+                                <th>Total</th>
+                                <th>Condición</th>
+                                <th>Estado</th>
+                                <th>Vendedor</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <ui:repeat value="#{consultaSuscripcionesBean.lista}" var="s">
+                                <tr class="#{consultaSuscripcionesBean.terminada(s) ? 'fila-terminada' : ''}">
+                                    <td><strong class="plan-codigo">#{s.registro}</strong></td>
+                                    <td>
+                                        <strong>#{s.socio}</strong>
+                                        <small class="socio-doc">#{s.cliente}</small>
+                                    </td>
+                                    <td>
+                                        #{s.membresia}
+                                        <small class="socio-doc">#{s.frecuencia}</small>
+                                    </td>
+                                    <td>#{consultaSuscripcionesBean.fechaTexto(s.fechaInicio)}</td>
+                                    <td>#{consultaSuscripcionesBean.fechaTexto(s.fechaFin)}</td>
+                                    <td><span class="#{s.vigente eq 'SI' ? 'vigente-si' : 'vigente-no'}">#{s.vigente}</span></td>
+                                    <td><strong>#{consultaSuscripcionesBean.soles(s.total)}</strong></td>
+                                    <td>#{s.condicion}</td>
+                                    <td>
+                                        <!-- Pendiente de pago: enlace directo al Punto de Venta con la membresía lista para cobrar -->
+                                        <h:link outcome="/PuntoVenta.xhtml" rendered="#{consultaSuscripcionesBean.pendiente(s)}"
+                                                styleClass="estado-pendiente estado-cobrar" title="Pendiente de pago: clic para cobrar en el Punto de Venta">
+                                            <f:param name="suscripcion" value="#{s.registro}" />
+                                            <i class="fa-solid fa-cash-register"></i> #{s.estadoSusc}
+                                        </h:link>
+                                        <h:outputText rendered="#{not consultaSuscripcionesBean.pendiente(s)}" styleClass="estado-susc"
+                                                      value="#{empty s.estadoSusc ? '-' : s.estadoSusc}" />
+                                    </td>
+                                    <td>#{s.vendedor}</td>
+                                    <td class="acciones">
+                                        <h:link outcome="/membresias.xhtml" styleClass="accion-btn editar-btn" title="Ver / modificar">
+                                            <f:param name="nro" value="#{s.registro}" />
+                                            <i class="fa-solid fa-pen"></i>
+                                        </h:link>
+                                        <h:form prependId="false" styleClass="catalogo-eliminar-form">
+                                            <h:commandLink action="#{consultaSuscripcionesBean.anular(s.registro)}"
+                                                           styleClass="accion-btn eliminar-btn" title="Anular"
+                                                           onclick="return confirm('¿Desea anular la suscripción #{s.registro}? Ya no va a volver a recuperar los datos.');">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </h:commandLink>
+                                        </h:form>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+
+                            <h:panelGroup rendered="#{empty consultaSuscripcionesBean.lista}">
+                                <tr>
+                                    <td colspan="11" style="text-align:center;color:#64748b;padding:24px;">
+                                        No se encontraron suscripciones.
+                                    </td>
+                                </tr>
+                            </h:panelGroup>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </ui:define>
+
+</ui:composition>

@@ -1,0 +1,84 @@
+<!-- Reporte de ajustes de stock por inventario. Diseño sencillo, todo en blanco (solo líneas grises). JasperReports 7.0.8. -->
+<!-- Datos: ReporteAjustesStockServlet entrega la lista de AlmacenDTO (AlmacenFACADE.ListaInventarioAjustesStockF) -->
+<!-- con JRBeanCollectionDataSource. A4 horizontal (la observación necesita espacio). -->
+<jasperReport name="AjustesStock" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail" uuid="a4a860e1-9192-4a16-abfa-327ffae841ad">
+	<parameter name="EMPRESA" class="java.lang.String"/>
+	<parameter name="USUARIO" class="java.lang.String"/>
+	<parameter name="FECHA" class="java.lang.String"/>
+	<parameter name="FECHA_INV" class="java.lang.String"/>
+	<field name="codProd" class="java.lang.String"/>
+	<field name="descripcion" class="java.lang.String"/>
+	<field name="stockReal" class="java.lang.Double"/>
+	<field name="diferencia" class="java.lang.Double"/>
+	<field name="totalCosto" class="java.lang.Double"/>
+	<field name="responsable" class="java.lang.String"/>
+	<field name="observacion" class="java.lang.String"/>
+	<field name="estado" class="java.lang.String"/>
+	<variable name="TOTAL_DIFERENCIA" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$F{diferencia}]]></expression>
+	</variable>
+	<variable name="TOTAL_COSTO" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$F{totalCosto}]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="58" splitType="Stretch">
+		<element kind="textField" uuid="7c7334eb-adf8-4ba9-8321-b43d0b233393" x="0" y="0" width="500" height="14" forecolor="#555555" fontSize="9.0">
+			<expression><![CDATA[$P{EMPRESA}]]></expression>
+		</element>
+		<element kind="staticText" uuid="259cc15f-f484-4df0-8cd9-965dec351c2e" x="0" y="14" width="500" height="22" forecolor="#000000" fontSize="14.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Reporte de Ajustes de Stock por Inventario]]></text>
+		</element>
+		<element kind="textField" uuid="bb189f17-a1ae-42ff-9b5c-99bd6aef5699" x="0" y="36" width="500" height="14" forecolor="#333333" fontSize="9.0">
+			<expression><![CDATA["Fecha de inventario: " + $P{FECHA_INV}]]></expression>
+		</element>
+		<element kind="textField" uuid="40adbe91-44fd-40f4-8fc9-439d7d31ee4e" x="560" y="0" width="242" height="14" forecolor="#555555" fontSize="8.0" hTextAlign="Right">
+			<expression><![CDATA["Emitido: " + $P{FECHA}]]></expression>
+		</element>
+		<element kind="textField" uuid="0411a86c-975b-4310-9d97-bd54bd66ebc0" x="560" y="14" width="242" height="14" forecolor="#555555" fontSize="8.0" hTextAlign="Right">
+			<expression><![CDATA[$P{USUARIO} == null ? "" : "Usuario: " + $P{USUARIO}]]></expression>
+		</element>
+		<element kind="line" uuid="22ec089e-dabf-4797-a484-768a4fc31edb" x="0" y="54" width="802" height="1" forecolor="#000000"/>
+	</title>
+	<columnHeader height="20" splitType="Stretch">
+		<element kind="staticText" uuid="4e4a6bb3-7ca0-49f7-82ab-83aed4420be4" x="0" y="0" width="50" height="18" fontSize="8.0" bold="true" vTextAlign="Middle"><text><![CDATA[Código]]></text></element>
+		<element kind="staticText" uuid="316f00f7-8496-48e4-a1da-9b78a21c6bc2" x="50" y="0" width="200" height="18" fontSize="8.0" bold="true" vTextAlign="Middle"><text><![CDATA[Descripción]]></text></element>
+		<element kind="staticText" uuid="de367764-7e4c-4035-9050-a7e530732c7b" x="250" y="0" width="60" height="18" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[Stock Real]]></text></element>
+		<element kind="staticText" uuid="58334204-c8d5-402e-a2eb-a5bb3ff8e27a" x="310" y="0" width="60" height="18" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[Diferencia]]></text></element>
+		<element kind="staticText" uuid="2ff03a0e-ee71-4646-ad70-2627174ca545" x="370" y="0" width="70" height="18" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[Total Costo]]></text></element>
+		<element kind="staticText" uuid="68a7cfb2-fb02-4590-bba2-6f191a6b1152" x="450" y="0" width="110" height="18" fontSize="8.0" bold="true" vTextAlign="Middle"><text><![CDATA[Responsable]]></text></element>
+		<element kind="staticText" uuid="e3cfb7a3-3f0c-44e4-80ee-c34c58e50258" x="560" y="0" width="172" height="18" fontSize="8.0" bold="true" vTextAlign="Middle"><text><![CDATA[Observación]]></text></element>
+		<element kind="staticText" uuid="45dcd885-c15f-4771-8012-a96d284c99d3" x="732" y="0" width="70" height="18" fontSize="8.0" bold="true" vTextAlign="Middle"><text><![CDATA[Estado]]></text></element>
+		<element kind="line" uuid="eddf8bde-5f19-40c1-be90-24ca58ffd7b1" x="0" y="18" width="802" height="1" forecolor="#000000"/>
+	</columnHeader>
+	<detail>
+		<band height="16" splitType="Stretch">
+			<element kind="textField" uuid="3cc6a753-65fd-4884-b7b6-04008d8433cc" x="0" y="0" width="50" height="15" fontSize="8.0" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{codProd}]]></expression></element>
+			<element kind="textField" uuid="33a1ca7f-1212-418e-ac69-a5a0b7141b74" x="50" y="0" width="200" height="15" fontSize="8.0" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true"><expression><![CDATA[$F{descripcion}]]></expression></element>
+			<element kind="textField" uuid="cd53a183-5850-4ef4-b83f-48e82e29387e" x="250" y="0" width="60" height="15" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.##"><expression><![CDATA[$F{stockReal}]]></expression></element>
+			<element kind="textField" uuid="3400a2f9-9842-466e-b86b-37fc48510641" x="310" y="0" width="60" height="15" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle" pattern="+#,##0.##;-#,##0.##"><expression><![CDATA[$F{diferencia}]]></expression></element>
+			<element kind="textField" uuid="b8c0890f-f543-4110-baee-79d588c7b110" x="370" y="0" width="70" height="15" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00"><expression><![CDATA[$F{totalCosto}]]></expression></element>
+			<element kind="textField" uuid="326bdad3-0945-446c-bee5-11a2da2d8086" x="450" y="0" width="110" height="15" fontSize="8.0" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true"><expression><![CDATA[$F{responsable}]]></expression></element>
+			<element kind="textField" uuid="104b397d-fe60-4eee-839d-2db9d386052d" x="560" y="0" width="172" height="15" fontSize="7.5" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true"><expression><![CDATA[$F{observacion}]]></expression></element>
+			<element kind="textField" uuid="d6b73685-bd08-42ac-a3d9-87e8ef12ecf7" x="732" y="0" width="70" height="15" fontSize="8.0" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{estado}]]></expression></element>
+			<element kind="line" uuid="1342329e-a365-4bf4-95a2-e8ce949f6ec0" x="0" y="15" width="802" height="1" forecolor="#DDDDDD"/>
+		</band>
+	</detail>
+	<pageFooter height="18" splitType="Stretch">
+		<element kind="textField" uuid="cc78d037-1203-4052-bf13-633095b3e6b9" x="602" y="2" width="160" height="14" forecolor="#555555" fontSize="8.0" hTextAlign="Right"><expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression></element>
+		<element kind="textField" uuid="1c6da5b8-8095-4bb3-8986-b606d77d1568" x="762" y="2" width="40" height="14" forecolor="#555555" fontSize="8.0" evaluationTime="Report"><expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression></element>
+	</pageFooter>
+	<summary height="30" splitType="Prevent">
+		<element kind="line" uuid="737eee5b-223b-4f2d-86ec-97458a441ad8" x="0" y="2" width="802" height="1" forecolor="#000000"/>
+		<element kind="textField" uuid="507588f7-9a10-4a7e-87ac-0abf309923e3" x="0" y="6" width="250" height="16" fontSize="8.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA[$V{REPORT_COUNT} == 0 ? "No hay ajustes de stock registrados en esta fecha." : "Total: " + $V{REPORT_COUNT} + ($V{REPORT_COUNT} == 1 ? " artículo" : " artículos")]]></expression>
+		</element>
+		<element kind="textField" uuid="8f9ad88b-290c-4890-a8c5-41cc4fc0b370" x="310" y="6" width="60" height="16" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="+#,##0.##;-#,##0.##">
+			<expression><![CDATA[$V{TOTAL_DIFERENCIA}]]></expression>
+			<printWhenExpression><![CDATA[$V{REPORT_COUNT} > 0]]></printWhenExpression>
+		</element>
+		<element kind="textField" uuid="00da2cdc-ce62-4e00-ae00-0ec7ee8c89c2" x="370" y="6" width="70" height="16" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+			<expression><![CDATA[$V{TOTAL_COSTO}]]></expression>
+			<printWhenExpression><![CDATA[$V{REPORT_COUNT} > 0]]></printWhenExpression>
+		</element>
+	</summary>
+</jasperReport>

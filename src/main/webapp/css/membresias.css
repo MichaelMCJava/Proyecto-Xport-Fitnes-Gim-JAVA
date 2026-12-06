@@ -1,0 +1,132 @@
+*{box-sizing:border-box}
+:root{--navy:#102653;--blue:#2864F0;--blue-dark:#174CC5;--page:#EEF2F8;--text:#14284F;--muted:#64748B;--border:#D5DDE8}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--page);color:var(--text)}
+.dashboard-container{display:flex;min-height:100vh}
+.sidebar{width:228px;flex:0 0 228px;min-height:100vh;background:var(--navy);color:white;padding:20px 18px;display:flex;flex-direction:column}
+.saludo-admin h2{font-size:15px;margin:2px 0 27px;font-weight:700}
+.sidebar-menu,.sidebar-menu2{list-style:none;margin:0;padding:0}
+.sidebar-menu li,.sidebar-menu2 li{margin-bottom:7px;border-radius:7px}
+.sidebar-menu a,.sidebar-menu2 a{display:flex;align-items:center;gap:10px;padding:11px 13px;min-height:38px;border-radius:7px;color:#f7f9ff;text-decoration:none;font-size:13px}
+.sidebar-menu a i,.sidebar-menu2 a i{width:17px;text-align:center}
+.sidebar-menu li.active a,.sidebar-menu a:hover,.sidebar-menu2 a:hover{background:#83CFEA;color:#0D214F}
+.sidebar-menu2{margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,.13)}
+.main-content{min-width:0;flex:1;padding:27px}
+.panel{background:white;border-radius:13px;padding:22px 27px;box-shadow:0 4px 12px rgba(18,35,72,.07)}
+.titulo-modulo{display:flex;align-items:center;gap:13px;margin:0 0 21px}
+.titulo-modulo i{font-size:27px;color:var(--blue)}
+.titulo-modulo h1{margin:0;font-size:21px;color:#10234D}
+.contenido-form{display:grid;grid-template-columns:minmax(0,1fr) 215px;gap:26px;align-items:start}
+.form-membresia{min-width:0;display:flex;flex-direction:column;gap:14px}
+.fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fila-codigo{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
+.fila-tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo-full{width:100%}
+.campo label{font-size:13px;font-weight:600;color:#263B60}
+.campo label i{color:var(--blue);margin-right:4px}
+.campo input,.campo select,.campo textarea{width:100%;min-width:0;border:1px solid #CFD7E2;border-radius:8px;background:#fff;padding:9px 11px;color:#243B60;font:13px Arial,Helvetica,sans-serif;outline:none;min-height:37px}
+.campo textarea{resize:vertical;min-height:64px}
+.campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(40,100,240,.11)}
+.campo input[readonly]{background:#F8FAFD}
+.seccion-titulo{display:flex;align-items:center;gap:9px;border-bottom:1px solid #D6DFEB;padding:8px 0 10px;margin-top:4px;color:#16305D;text-transform:uppercase;font-weight:700;font-size:13px}
+.seccion-titulo i{color:var(--blue)}
+.btn-buscar{height:38px;border:0;border-radius:8px;padding:0 17px;background:var(--blue);color:white;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.btn-buscar:hover{background:var(--blue-dark)}
+.botones-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;border-top:1px solid #E0E6EF;padding-top:17px;margin-top:6px}
+.btn-form{border:0;border-radius:7px;min-height:38px;padding:9px 10px;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.btn-nuevo{background:#2864F0}.btn-pago{background:#08B6CF}.btn-actualizar{background:#3D83F6}.btn-salir{background:#F04444}
+.btn-form:hover{filter:brightness(.94)}
+.nota-funcionalidad{font-size:11px;color:#7B8798;margin:0}
+.asistencias-card{border:1px solid #E0E6EF;background:#F8FAFD;border-radius:11px;padding:15px 12px;min-width:0}
+.asistencias-titulo{display:flex;align-items:center;gap:10px;padding:0 3px 13px;border-bottom:1px solid #D9E1EC;font-size:12px;font-weight:700;letter-spacing:.5px}
+.asistencias-titulo i{font-size:16px;color:var(--blue)}
+.tabla-asistencias-scroll{overflow-x:auto;margin-top:13px}
+.tabla-asistencias{width:100%;border-collapse:collapse;background:white;font-size:11px}
+.tabla-asistencias th{background:#DDEAFF;color:#18345F;text-align:left;text-transform:uppercase;padding:9px 6px;font-size:10px}
+.tabla-asistencias td{padding:8px 7px;border-bottom:1px solid #EDF1F6;white-space:nowrap;color:#29466E}
+.alerta-exito{display:flex;gap:8px;align-items:center;background:#E8F8EF;color:#167344;border:1px solid #B7E8CB;padding:10px 13px;border-radius:8px;margin-bottom:16px}
+/* ===== Estructura frm_RegistroMembresia ===== */
+.cabecera-suscripcion{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 16px}
+.cabecera-suscripcion .titulo-modulo{margin:0}
+.registro-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.registro-dato{display:flex;align-items:center;gap:9px;border:1px solid #E0E6EF;background:#F8FAFD;border-radius:10px;padding:6px 8px 6px 12px;min-height:44px}
+.registro-dato label,.registro-etiqueta{font-size:12px;font-weight:700;color:#263B60;white-space:nowrap}
+.registro-dato label i,.registro-etiqueta i{color:var(--blue);margin-right:3px}
+.registro-dato input{width:110px;border:1px solid #CFD7E2;border-radius:7px;background:#fff;padding:6px 9px;color:#10234D;font:700 13px Arial,Helvetica,sans-serif;text-align:center;outline:none}
+.barra-acciones{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F8FAFD;border:1px solid #E0E6EF;border-radius:11px;padding:10px 12px;margin:0 0 20px}
+.barra-ayuda{margin-left:auto;font-size:12px;color:var(--muted)}
+.barra-ayuda i{color:#F2B705;margin-right:5px}
+.fila-observacion{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+.fila-observacion textarea{min-height:37px;height:37px}
+.resumen-pago{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tarjeta-pago{display:flex;flex-direction:column;gap:8px;border:1px solid #E0E6EF;background:#F8FAFD;border-radius:11px;padding:12px 14px;min-width:0}
+.tarjeta-pago-titulo{display:flex;align-items:center;gap:7px;min-height:18px;font-size:12px;font-weight:700;color:#263B60;text-transform:uppercase;letter-spacing:.3px}
+.tarjeta-pago-titulo i{color:var(--blue)}
+.tarjeta-pago input[type=text],.tarjeta-pago input[type=number]{width:100%;min-width:0;border:1px solid #CFD7E2;border-radius:8px;background:#fff;padding:8px 11px;color:#10234D;font:700 18px Arial,Helvetica,sans-serif;text-align:right;outline:none}
+.tarjeta-pago input:disabled{background:#F1F4F9;color:#94A3B8}
+.tarjeta-pago input[type=number]:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(40,100,240,.11)}
+.check-descuento{cursor:pointer}
+.check-descuento input{accent-color:var(--blue);width:15px;height:15px;margin:0}
+.tarjeta-total{background:var(--navy);border-color:var(--navy)}
+.tarjeta-total .tarjeta-pago-titulo,.tarjeta-total .tarjeta-pago-titulo i{color:#fff}
+.tarjeta-total input[type=text]{background:transparent;border-color:rgba(255,255,255,.25);color:#fff;font-size:22px}
+.btn-secundario{background:#fff;color:var(--blue);border:1px solid #CFD7E2}
+.btn-secundario:hover{background:#EFF5FF;color:var(--blue-dark)}
+.estado-badge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+.estado-pendiente{background:#FFF4DB;color:#A15C07}
+.estado-activa{background:#E8F8EF;color:#167344}
+.estado-vencida{background:#FDECEC;color:#B42318}
+.selector-planes{border:1px solid #CFDDF5;background:#F8FAFD;border-radius:11px;padding:12px}
+.selector-planes[hidden]{display:none}
+.selector-planes-titulo{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#16305D;text-transform:uppercase}
+.selector-planes-titulo i{color:var(--blue);margin-right:6px}
+.selector-cerrar{border:0;background:transparent;color:#64748B;font-size:15px;cursor:pointer;padding:4px 6px;border-radius:6px}
+.selector-cerrar:hover{background:#E4EBF5;color:#10234D}
+.tabla-planes{min-width:640px}
+.tabla-planes tbody tr{cursor:pointer}
+.tabla-planes tbody tr:hover td{background:#EFF5FF}
+.tabla-planes tbody tr.seleccionado td{background:#DDEAFF;font-weight:700}
+.fila-membresia{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.campo-compuesto{display:flex;gap:8px;min-width:0}
+.campo-compuesto .input-codigo{flex:0 0 78px;text-align:center}
+.fila-socio{grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);align-items:end}
+.botones-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+.btn-registrar{background:#16A34A}.btn-eliminar{background:#64748B}
+@media(max-width:1250px){.contenido-form{grid-template-columns:minmax(0,1fr)}.asistencias-card{max-width:100%}.tabla-asistencias{min-width:380px}}
+@media(max-width:900px){.dashboard-container{display:block}.sidebar{width:100%;min-height:auto;padding:15px}.saludo-admin h2{margin-bottom:14px}.sidebar-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.sidebar-menu li{margin:0}.sidebar-menu2{display:flex;gap:8px;margin-top:12px;padding-top:10px}.main-content{padding:12px}.panel{padding:17px}}
+@media(max-width:900px){.fila-socio{grid-template-columns:minmax(0,1fr) auto auto}.fila-socio>.campo:last-child{grid-column:1/-1}.barra-ayuda{margin-left:0;width:100%}}
+@media(max-width:620px){.fila,.fila-tres,.fila-codigo,.fila-membresia,.fila-socio,.fila-observacion,.resumen-pago{grid-template-columns:1fr}.barra-acciones .btn-buscar{flex:1 1 100%}.btn-buscar{width:100%}.botones-form{grid-template-columns:repeat(2,minmax(0,1fr))}.titulo-modulo h1{font-size:19px}}
+
+/* Mensajes del controlador (h:messages) */
+.mensajes-suscripcion{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px}
+.mensajes-suscripcion li{padding:9px 12px;border-radius:8px;font-size:13px}
+.mensajes-suscripcion .mensaje-info{background:#EAF7EE;color:#166534;border:1px solid #BBE5C8}
+.mensajes-suscripcion .mensaje-warn{background:#FFF7E6;color:#92400E;border:1px solid #FCD9A0}
+.mensajes-suscripcion .mensaje-error{background:#FDECEC;color:#B42318;border:1px solid #F5C2C0}
+/* Botones deshabilitados (Enabled = false en el formulario de escritorio) */
+.btn-buscar:disabled,.btn-form:disabled{opacity:.45;cursor:not-allowed;filter:none}
+/* Impresión del cronograma [Pausa]: oculta en pantalla, solo ella al imprimir */
+#impresionCronograma{display:none}
+@media print{
+body *{visibility:hidden}
+#impresionCronograma,#impresionCronograma *{visibility:visible}
+#impresionCronograma{display:block;position:absolute;left:0;top:0;width:100%;font-size:12px;color:#000}
+#impresionCronograma h2{font-size:16px;margin:0 0 10px}
+#impresionCronograma table{width:100%;border-collapse:collapse;margin-bottom:12px}
+#impresionCronograma th,#impresionCronograma td{border:1px solid #999;padding:4px 6px;text-align:left}
+}
+/* Nuevo [F2] en la barra superior */
+.btn-nuevo-barra{background:#16A34A}
+.btn-nuevo-barra:hover{background:#15803D}
+/* Selectores: fila resaltada con el teclado y botón Agregar por fila */
+.tabla-planes tbody tr:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.tabla-planes td:last-child{white-space:nowrap;text-align:center}
+.btn-agregar{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;background:var(--blue);color:#fff !important;font-size:11px;font-weight:700;text-decoration:none}
+.btn-agregar:hover{background:var(--blue-dark)}
+/* Botón Agregar siempre visible: columna fija a la derecha (planes y socios) */
+.tabla-planes th:last-child,.tabla-planes td:last-child{position:sticky;right:0;z-index:1;background:#fff;box-shadow:-6px 0 6px -6px rgba(16,38,83,.25)}
+.tabla-planes th:last-child{background:#DDEAFF}
+.tabla-planes tbody tr:hover td:last-child{background:#EFF5FF}
+.tabla-planes tbody tr.seleccionado td:last-child{background:#DDEAFF}
+/* Socios: nombre y dirección largos se recortan con "…" (el texto completo aparece al pasar el mouse) */
+#selectorClientes .tabla-planes td.celda-larga{max-width:220px;overflow:hidden;text-overflow:ellipsis}

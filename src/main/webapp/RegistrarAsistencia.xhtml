@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Registrar Asistencia (control de ingreso de socios).
+    Misma funcionalidad que frm_RegistrarAsistencia de SisdataGimnasio.
+    Controlador: AsistenciaBean (asistenciaBean) -> AsistenciaFACADE.RegistrarAsistenciaF.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core" xmlns:a="jakarta.faces.passthrough"
+    template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="registrarAsistencia" />
+    <ui:param name="menuSubmenu" value="asistencia" />
+    <!-- Al abrir: socios activos y turno de la caja abierta (frm_ControlAsistencia_Load) -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{asistenciaBean.abrir}" />
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Registrar Asistencia | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+        <link rel="stylesheet" href="#{request.contextPath}/css/registrar-asistencia.css?v=5" />
+    </ui:define>
+    <ui:define name="content">
+        <main class="ra-main">
+            <!-- TÍTULO -->
+            <header class="ra-titulo">
+                <h1><i class="fa-solid fa-user-check"></i> Control de asistencia</h1>
+                <span class="ra-titulo-ayuda">F2 Nuevo · Esc Salir</span>
+            </header>
+
+            <h:form id="formAsistencia" prependId="false" styleClass="ra-grid">
+                <!-- ============ COLUMNA PRINCIPAL ============ -->
+                <div class="ra-col-principal">
+
+                    <!-- REGISTRO DE INGRESO + FOTO -->
+                    <div class="ra-fila-ingreso">
+                        <section class="ra-card ra-ingreso">
+                            <h2 class="ra-card-titulo">Registro de ingreso</h2>
+                            <div class="ra-ingreso-cuerpo">
+                                <!-- Lector ZK9500: lo maneja js/huella-zk.js con el agente local de recepción -->
+                                <div class="ra-huella" id="raHuella" data-estado="cargando"
+                                     data-contexto="#{request.contextPath}">
+                                    <div class="ra-huella-caja"><i class="fa-solid fa-fingerprint"></i></div>
+                                    <span>Huella digital</span>
+                                    <small class="ra-huella-estado" id="raHuellaEstado">Conectando con el lector...</small>
+                                </div>
+
+                                <div class="ra-ingreso-datos">
+                                    <div class="ra-fecha-hora">
+                                        <div class="ra-campo">
+                                            <label>Día:</label>
+                                            <div class="ra-dato" id="raFecha">--/--/----</div>
+                                        </div>
+                                        <div class="ra-campo">
+                                            <label>Hora:</label>
+                                            <div class="ra-dato ra-hora" id="raHora">--:--:--</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="ra-campo ra-campo-codigo">
+                                        <label for="raCodigo">Código:</label>
+                                        <div class="ra-codigo-fila">
+                                            <!-- disabled tras mostrar un resultado; solo Nuevo [F2] lo vuelve a activar -->
+                                            <h:inputText id="raCodigo" value="#{asistenciaBean.codigo}"
+                                                         disabled="#{asistenciaBean.controlesBloqueados}"
+                                                         a:autocomplete="off" a:autofocus="autofocus"
+                                                         a:placeholder="Código, DNI o QR" />
+                                            <button type="button" class="ra-btn ra-btn-ingresar" id="raIngresar"
+                                                    data-bloqueado="#{asistenciaBean.controlesBloqueados}">
+                                                <i class="fa-solid fa-right-to-bracket"></i> Ingresar [Enter]
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <p class="ra-ayuda" id="raAyuda" data-bloqueado="#{asistenciaBean.controlesBloqueados}">
+                                        <span class="ra-ayuda-activo">Coloque su dedo en el lector, escanee su QR (lector o celular), o digite su código o DNI y presione Enter.</span>
+                                        <span class="ra-ayuda-bloqueado"><i class="fa-solid fa-lock"></i> Registro mostrado. Presione <strong>Nuevo [F2]</strong> para registrar a otro socio.</span>
+                                    </p>
+
+                                    <!-- Nombre del socio; "Bienvenido(a)" solo si pudo ingresar -->
+                                    <ui:fragment rendered="#{not empty asistenciaBean.nombreSocio}">
+                                        <div class="ra-bienvenida ra-dato-socio" id="raBienvenida">
+                                            <ui:fragment rendered="#{asistenciaBean.bienvenido}"><span>Bienvenido(a):</span></ui:fragment>
+                                            <strong id="raNombre">#{asistenciaBean.nombreSocio}</strong>
+                                        </div>
+                                    </ui:fragment>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="ra-card ra-foto">
+                            <div class="ra-foto-titulo">Foto</div>
+                            <div class="ra-foto-marco" id="raFoto">
+                                <ui:fragment rendered="#{empty asistenciaBean.fotoClienteId}"><i class="fa-solid fa-user"></i></ui:fragment>
+                                <ui:fragment rendered="#{not empty asistenciaBean.fotoClienteId}">
+                                    <img class="ra-dato-socio" alt="Foto del socio"
+                                         src="#{request.contextPath}/reportes/fotoSocio?id=#{asistenciaBean.fotoClienteId}" />
+                                </ui:fragment>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- AVISOS -->
+                    <section class="ra-card ra-avisos">
+                        <h2 class="ra-card-titulo">Avisos</h2>
+                        <div class="ra-avisos-cuerpo" id="raAvisos">
+                            <h:messages globalOnly="true" layout="list" styleClass="ra-mensajes ra-dato-socio"
+                                        infoClass="ra-aviso ra-aviso-info" warnClass="ra-aviso ra-aviso-error"
+                                        errorClass="ra-aviso ra-aviso-deuda" />
+
+                            <ui:fragment rendered="#{asistenciaBean.mostrarAvisos and asistenciaBean.conLimite}">
+                                <div class="ra-aviso ra-aviso-info ra-dato-socio">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    Máximo de asistencias: <strong>#{asistenciaBean.asistenciasPermitidas}</strong> ·
+                                    Total de asistencias: <strong>#{asistenciaBean.asistenciasUsadas}</strong> ·
+                                    Le quedan <strong>#{asistenciaBean.asistenciasRestantes}</strong> asistencias
+                                </div>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{asistenciaBean.mostrarAvisos and asistenciaBean.soloTotal}">
+                                <div class="ra-aviso ra-aviso-info ra-dato-socio">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    Total de asistencias: <strong>#{asistenciaBean.asistenciasUsadas}</strong>
+                                </div>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{not empty asistenciaBean.deudaMonto}">
+                                <div class="ra-aviso ra-aviso-deuda ra-dato-socio">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    Usted tiene una deuda de S/ <strong>#{asistenciaBean.deudaMonto}</strong> #{asistenciaBean.deudaTexto}
+                                </div>
+                            </ui:fragment>
+
+                            <ui:fragment rendered="#{not asistenciaBean.mostrarAvisos and empty facesContext.messageList}">
+                                <p class="ra-aviso-vacio">Registre un ingreso para ver los avisos del socio.</p>
+                            </ui:fragment>
+                        </div>
+                    </section>
+
+                    <!-- PERIODO DE CLASES DEL SOCIO -->
+                    <section class="ra-card ra-periodo">
+                        <div class="ra-barra">Periodo de clases del socio</div>
+                        <div class="ra-tabla-scroll">
+                            <table class="ra-tabla">
+                                <thead>
+                                    <tr>
+                                        <th>Nro. Registro</th><th>Periodo</th><th>Duración</th>
+                                        <th>Frecuencia</th><th>Fecha inicio</th><th>Fecha fin</th><th>Condición</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="raPeriodo">
+                                    <ui:fragment rendered="#{asistenciaBean.periodo ne null}">
+                                        <tr>
+                                            <td>#{asistenciaBean.periodo.nroSuscripcion_id}</td>
+                                            <td>#{asistenciaBean.periodoTexto}</td>
+                                            <td>#{asistenciaBean.duracionTexto}</td>
+                                            <td>#{asistenciaBean.periodo.frecuencia}</td>
+                                            <td>
+                                                <h:outputText value="#{asistenciaBean.periodo.fechaInicio}">
+                                                    <f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+                                                </h:outputText>
+                                            </td>
+                                            <td>
+                                                <h:outputText value="#{asistenciaBean.periodo.fechaFin}">
+                                                    <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy" />
+                                                </h:outputText>
+                                            </td>
+                                            <td><span class="ra-condicion">#{asistenciaBean.periodo.condicion}</span></td>
+                                        </tr>
+                                    </ui:fragment>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ============ COLUMNA DERECHA ============ -->
+                <aside class="ra-col-lateral">
+                    <section class="ra-card ra-historial">
+                        <h2 class="ra-card-titulo">Asistencias del periodo</h2>
+                        <div class="ra-tabla-scroll ra-historial-scroll">
+                            <table class="ra-tabla ra-tabla-centro">
+                                <thead><tr><th>Día</th><th>Hora</th><th>Fecha</th></tr></thead>
+                                <tbody id="raHistorial">
+                                    <ui:fragment rendered="#{empty asistenciaBean.historial}">
+                                        <tr class="ra-fila-vacia"><td colspan="3">Sin asistencias</td></tr>
+                                    </ui:fragment>
+                                    <ui:repeat value="#{asistenciaBean.historial}" var="h">
+                                        <tr>
+                                            <td>#{h.dia}</td>
+                                            <td>
+                                                <h:outputText value="#{h.horaIngreso}">
+                                                    <f:convertDateTime type="localDateTime" pattern="hh:mm:ss a" locale="en_US" />
+                                                </h:outputText>
+                                            </td>
+                                            <td>
+                                                <h:outputText value="#{h.fechaIngreso}">
+                                                    <f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+                                                </h:outputText>
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <div class="ra-botones">
+                        <button type="button" class="ra-btn ra-btn-nuevo" id="raNuevo">
+                            <i class="fa-solid fa-rotate-right"></i> Nuevo [F2]
+                        </button>
+                        <h:link outcome="/dashboard.xhtml" styleClass="ra-btn ra-btn-salir" id="raSalir">
+                            <i class="fa-solid fa-door-open"></i> Salir [Esc]
+                        </h:link>
+                    </div>
+                </aside>
+
+                <!-- Acciones del controlador: los botones de arriba (diseño original) hacen clic en estos enlaces -->
+                <div style="display:none">
+                    <h:commandLink id="lnkIngresar" action="#{asistenciaBean.registrar}" />
+                    <h:commandLink id="lnkNuevo" action="#{asistenciaBean.nuevo}" />
+                </div>
+            </h:form>
+        </main>
+    </ui:define>
+    <ui:define name="scripts">
+        <script src="#{request.contextPath}/js/huella-zk.js?v=1"></script>
+        <script src="#{request.contextPath}/js/registrar-asistencia.js?v=5"></script>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,104 @@
+/* Portal del Cliente (CLIENTE.xhtml). Estilos de la plantilla CLIENTE.html + pantalla de ingreso. */
+:root{
+  --azul:#1e40af; --azul-2:#4a90d9; --azul-claro:#e8f0fb; --nav:#0f1d4a;
+  --fondo:#eef1f9; --tarjeta:#ffffff; --texto:#14213d; --suave:#5b6784; --borde:#dfe5f2;
+  --ok:#15803d; --ok-bg:#dcfce7; --alerta:#b45309; --alerta-bg:#fef3c7; --mal:#b91c1c; --mal-bg:#fee2e2;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --azul:#7aa2f7; --azul-2:#4a90d9; --azul-claro:#1b2a55; --nav:#0a1233;
+    --fondo:#0d1330; --tarjeta:#16204a; --texto:#eaf0ff; --suave:#a3b0d4; --borde:#27336a;
+    --ok:#86efac; --ok-bg:#12351f; --alerta:#fcd34d; --alerta-bg:#3a2a0a; --mal:#fca5a5; --mal-bg:#3d1414;
+  }
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);min-height:100vh}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--azul-2);outline-offset:2px}
+
+/* Barra superior */
+.top{background:var(--nav);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.marca svg{width:28px;height:28px}
+.top .fecha{font-size:.85rem;opacity:.8}
+.salir{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:7px 14px;font-size:.85rem}
+.salir:hover{background:rgba(255,255,255,.12)}
+
+main{max-width:1040px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:20px}
+
+/* Saludo + tarjeta de membresía */
+.hero{background:linear-gradient(135deg,var(--azul) 0%,#2a5bd7 100%);color:#fff;border-radius:18px;padding:26px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;box-shadow:0 8px 24px rgba(30,64,175,.25)}
+.hero h1{font-size:1.5rem;margin-bottom:4px}
+.hero .cod{opacity:.85;font-size:.9rem}
+.plan{margin-top:18px;font-size:2rem;font-weight:800;letter-spacing:-.5px}
+.estado{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;font-size:.85rem;font-weight:700}
+.estado.activa{background:var(--ok-bg);color:var(--ok)}
+.estado.por-vencer{background:var(--alerta-bg);color:var(--alerta)}
+.estado.vencida{background:var(--mal-bg);color:var(--mal)}
+.dias{background:rgba(255,255,255,.12);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center}
+.dias .num{font-size:3rem;font-weight:800;line-height:1}
+.dias .lbl{font-size:.9rem;opacity:.9;margin-top:4px}
+.barra{height:10px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:16px;overflow:hidden}
+.barra i{display:block;height:100%;background:#fff;border-radius:99px;width:0;transition:width .9s ease}
+.rango{display:flex;justify-content:space-between;font-size:.75rem;opacity:.85;margin-top:6px}
+
+/* Tarjetas de datos */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:18px}
+.card small{color:var(--suave);font-size:.78rem}
+.card .valor{font-size:1.35rem;font-weight:700;margin-top:6px}
+.card .sub{font-size:.8rem;color:var(--suave);margin-top:4px}
+.card.deuda.si{border-color:var(--mal);background:var(--mal-bg)}
+.card.deuda.si .valor{color:var(--mal)}
+.card.deuda.no .valor{color:var(--ok)}
+
+/* Secciones */
+.seccion{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;overflow:hidden}
+.seccion h2{font-size:1rem;padding:14px 18px;background:var(--azul);color:#fff}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tabla-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:11px 18px;border-bottom:1px solid var(--borde);white-space:nowrap}
+th{color:var(--suave);font-weight:600;font-size:.78rem}
+tr:last-child td{border-bottom:0}
+.tag{padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
+.tag.pagado{background:var(--ok-bg);color:var(--ok)}
+.tag.pendiente{background:var(--mal-bg);color:var(--mal)}
+.vacio{padding:22px 18px;color:var(--suave);font-size:.9rem}
+
+/* Días de la semana */
+.semana{display:flex;gap:8px;padding:18px;flex-wrap:wrap}
+.dia{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;border:2px solid var(--borde);color:var(--suave)}
+.dia.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.nota{padding:0 18px 18px;font-size:.85rem;color:var(--suave)}
+
+/* Aviso y pie */
+.aviso{padding:14px 18px;border-radius:12px;font-size:.92rem;display:none}
+.aviso.mostrar{display:block}
+.aviso.warn{background:var(--alerta-bg);color:var(--alerta)}
+.aviso.err{background:var(--mal-bg);color:var(--mal)}
+footer{text-align:center;color:var(--suave);font-size:.82rem;padding:0 16px 28px}
+
+@media (max-width:760px){
+  .hero,.dos{grid-template-columns:1fr}
+  .plan{font-size:1.6rem}
+}
+@media (prefers-reduced-motion:reduce){.barra i{transition:none}}
+
+/* ---------- Pantalla de ingreso del socio ---------- */
+.login-fondo{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:24px 16px}
+.login-caja{width:100%;max-width:400px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(15,29,74,.12)}
+.login-caja h1{font-size:1.35rem;margin-bottom:4px}
+.login-caja p{color:var(--suave);font-size:.9rem;margin-bottom:18px}
+.login-caja label{display:block;font-size:.82rem;font-weight:600;color:var(--suave);margin:12px 0 6px}
+.login-caja input{width:100%;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;background:var(--fondo);color:var(--texto);font:inherit}
+.login-caja input.clave-oculta{-webkit-text-security:disc;text-security:disc}
+.login-caja input:focus{outline:2px solid var(--azul-2);border-color:var(--azul-2)}
+.login-caja .btn-ingresar{width:100%;margin-top:20px;padding:12px;border:0;border-radius:10px;background:var(--azul);color:#fff;font-weight:700;font-size:1rem}
+.login-caja .btn-ingresar:hover{filter:brightness(1.08)}
+.login-error{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--mal-bg);color:var(--mal);font-size:.88rem}
+.login-ayuda{margin-top:14px;font-size:.8rem;color:var(--suave)}
+.estado.pendiente{background:var(--alerta-bg);color:var(--alerta)}
+.tag.asistio{background:var(--ok-bg);color:var(--ok)}
+.tag.falta{background:var(--azul-claro);color:var(--azul)}
+.salir-form{margin:0}

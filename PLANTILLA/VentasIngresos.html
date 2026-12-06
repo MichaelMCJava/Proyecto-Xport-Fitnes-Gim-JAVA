@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta Venta del Día</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="window-container">
+        <!-- Barra de Título estilo Windows -->
+        <header class="title-bar">
+            <div class="title-left">
+                <span class="app-icon">◫</span>
+                <span class="window-title">CONSULTA VENTA DEL DIA</span>
+            </div>
+            <div class="window-controls">
+                <button class="win-btn" title="Minimizar">_</button>
+                <button class="win-btn" title="Maximizar">□</button>
+                <button class="win-btn close-btn" title="Cerrar">✕</button>
+            </div>
+        </header>
+
+        <!-- Cuerpo Principal -->
+        <main class="window-body">
+            
+            <!-- Panel Superior de Filtros y Acciones -->
+            <section class="toolbar">
+                <div class="filter-group">
+                    <label for="fecha-del">Del :</label>
+                    <input type="date" id="fecha-del" value="2026-11-25" class="date-input">
+                    
+                    <label for="fecha-al">al :</label>
+                    <input type="date" id="fecha-al" value="2026-11-25" class="date-input">
+                    
+                    <button type="button" class="action-btn">Listar</button>
+                    <button type="button" class="action-btn">Reporte</button>
+                </div>
+
+                <div class="exit-group">
+                    <button type="button" class="action-btn exit-btn">Salir [Esc]</button>
+                </div>
+            </section>
+
+            <!-- Tabla Principal de Ventas -->
+            <section class="grid-container main-grid">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Pedido_ID</th>
+                            <th>Tipo_docume...</th>
+                            <th>NroDocum...</th>
+                            <th>Codigo</th>
+                            <th>RazonSocial</th>
+                            <th>FechaP...</th>
+                            <th>CondPa...</th>
+                            <th>FormaP...</th>
+                            <th class="text-right">SubTotal</th>
+                            <th class="text-right">IGV</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="selected-row">
+                            <td>0000000009</td>
+                            <td>NOTA DE VENTA</td>
+                            <td>001 -00000000</td>
+                            <td>01</td>
+                            <td>CLIENTE</td>
+                            <td>25/11/2026</td>
+                            <td>CONTADO</td>
+                            <td>EFECTIVO</td>
+                            <td class="text-right">4.2400</td>
+                            <td class="text-right">0.7600</td>
+                            <td class="text-right">5.0000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Barra de Resumen y Totales -->
+            <section class="summary-bar">
+                <div class="record-count">
+                    <span>Cant Registros :</span>
+                    <strong>0</strong>
+                </div>
+
+                <div class="totals-group">
+                    <div class="total-item">
+                        <label>SubTotal :</label>
+                        <input type="text" value="4.24" readonly class="total-box">
+                    </div>
+                    <div class="total-item">
+                        <label>IGV :</label>
+                        <input type="text" value="0.76" readonly class="total-box">
+                    </div>
+                    <div class="total-item">
+                        <label>Total :</label>
+                        <input type="text" value="5.00" readonly class="total-box">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel Inferior: Detalle Venta del Día -->
+            <section class="grid-container detail-grid">
+                <div class="detail-header">
+                    DETALLE VENTA DEL DIA
+                </div>
+                <div class="detail-body">
+                    <!-- Aquí se cargarán los ítems del detalle al seleccionar una venta -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+</body>
+</html>

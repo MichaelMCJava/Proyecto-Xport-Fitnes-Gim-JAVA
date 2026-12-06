@@ -1,0 +1,192 @@
+<!-- Ventas e Ingresos por rango de fechas. Mismo diseño que existencias-almacen.jrxml. JasperReports 7.0.8. -->
+<!-- Datos: ReporteVentasIngresosServlet entrega la lista de ConsultasVentasDTO (Consulta_VentasXDiasF) con -->
+<!-- JRBeanCollectionDataSource: cada field es una propiedad del DTO. Los anulados se muestran y no se suman. -->
+<jasperReport name="VentasIngresos" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="NoDataSection" uuid="c7aad400-204b-43ee-8751-52b9917e0c4c">
+	<parameter name="EMPRESA" class="java.lang.String"/>
+	<parameter name="USUARIO" class="java.lang.String"/>
+	<parameter name="FECHA" class="java.lang.String"/>
+	<parameter name="PERIODO" class="java.lang.String"/>
+	<parameter name="FILTRO" class="java.lang.String"/>
+	<field name="fecha" class="java.time.LocalDate"/>
+	<field name="hora" class="java.time.LocalTime"/>
+	<field name="documento" class="java.lang.String"/>
+	<field name="comprobante" class="java.lang.String"/>
+	<field name="cliente" class="java.lang.String"/>
+	<field name="condicion" class="java.lang.String"/>
+	<field name="formaPago" class="java.lang.String"/>
+	<field name="vendedor" class="java.lang.String"/>
+	<field name="subTotal" class="java.lang.Double"/>
+	<field name="IGV" class="java.lang.Double"/>
+	<field name="total" class="java.lang.Double"/>
+	<field name="estado" class="java.lang.String"/>
+	<variable name="ANULADO" calculation="Nothing" class="java.lang.Boolean">
+		<expression><![CDATA[$F{estado} != null && $F{estado}.trim().toUpperCase().startsWith("ANUL")]]></expression>
+	</variable>
+	<variable name="ANULADOS" calculation="Sum" class="java.lang.Integer">
+		<expression><![CDATA[$V{ANULADO} ? 1 : 0]]></expression>
+	</variable>
+	<variable name="TOTAL_SUB" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$V{ANULADO} ? 0d : $F{subTotal}]]></expression>
+	</variable>
+	<variable name="TOTAL_IGV" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$V{ANULADO} ? 0d : $F{IGV}]]></expression>
+	</variable>
+	<variable name="TOTAL_VENTA" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$V{ANULADO} ? 0d : $F{total}]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="120" splitType="Stretch">
+		<element kind="rectangle" uuid="81811bec-74f1-4395-9eec-56de0a85b7b6" x="0" y="0" width="802" height="58" mode="Opaque" backcolor="#102653" forecolor="#102653"/>
+		<element kind="textField" uuid="f76d3936-fb17-4074-b7f3-b29fac3d1bf9" x="14" y="6" width="500" height="16" forecolor="#BFD0F5" fontSize="9.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA[$P{EMPRESA} == null ? "XPORT FITNESS GYM" : $P{EMPRESA}.toUpperCase()]]></expression>
+		</element>
+		<element kind="staticText" uuid="d9522dff-8faa-4e4c-8ae9-6b6262a9cf1a" x="14" y="22" width="500" height="30" forecolor="#FFFFFF" fontSize="18.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Ventas e Ingresos]]></text>
+		</element>
+		<element kind="textField" uuid="c6363fcf-5844-4314-b4a7-91b2e527005b" x="560" y="8" width="230" height="20" forecolor="#FFFFFF" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Emitido: " + $P{FECHA}]]></expression>
+		</element>
+		<element kind="textField" uuid="a6623378-b25c-4d60-906e-129e115d2eed" x="560" y="28" width="230" height="20" forecolor="#FFFFFF" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$P{USUARIO} == null ? "" : "Usuario: " + $P{USUARIO}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="20ff1651-da78-4e04-9e74-75ba88bdb1a7" x="0" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#F1F5FB" forecolor="#DCE5F1"/>
+		<element kind="staticText" uuid="e6c5d7e5-3bf2-49ff-87ab-9a02fc454867" x="8" y="68" width="180" height="12" forecolor="#64748B" fontSize="7.0" bold="true">
+			<text><![CDATA[COMPROBANTES VÁLIDOS]]></text>
+		</element>
+		<element kind="textField" uuid="55be6b90-66bc-4b2d-a071-cdf57ca3b954" x="8" y="80" width="180" height="18" forecolor="#102653" fontSize="13.0" bold="true" evaluationTime="Report">
+			<expression><![CDATA[$V{REPORT_COUNT} - $V{ANULADOS}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="964f62d6-65e1-4945-9a30-4076ff223fd4" x="202" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#FFF1F1" forecolor="#F3B4B4"/>
+		<element kind="staticText" uuid="0d1a74bc-5825-4676-9b33-021b2b6453ef" x="210" y="68" width="180" height="12" forecolor="#B42318" fontSize="7.0" bold="true">
+			<text><![CDATA[ANULADOS (NO SUMAN)]]></text>
+		</element>
+		<element kind="textField" uuid="2e01d928-c2a4-46c0-b76b-c6ab513f4c66" x="210" y="80" width="180" height="18" forecolor="#B42318" fontSize="13.0" bold="true" evaluationTime="Report">
+			<expression><![CDATA[$V{ANULADOS}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="e36250aa-68b1-41d0-ae2e-dd1888ca45ad" x="404" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#F1F5FB" forecolor="#DCE5F1"/>
+		<element kind="staticText" uuid="a0a8237c-b9de-41dc-9085-ad3464183759" x="412" y="68" width="180" height="12" forecolor="#64748B" fontSize="7.0" bold="true">
+			<text><![CDATA[SUBTOTAL / IGV]]></text>
+		</element>
+		<element kind="textField" uuid="5e08e8e9-ae35-4afd-9e22-3abd780d44e4" x="412" y="80" width="180" height="18" forecolor="#102653" fontSize="11.0" bold="true" evaluationTime="Report">
+			<expression><![CDATA[String.format(java.util.Locale.US, "S/ %,.2f / %,.2f", $V{TOTAL_SUB}, $V{TOTAL_IGV})]]></expression>
+		</element>
+		<element kind="rectangle" uuid="294bf0c1-b169-4a74-812f-8ac3804ab6e2" x="606" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#ECFDF3" forecolor="#A6E3BD"/>
+		<element kind="staticText" uuid="a210d1a4-a0aa-4bda-8779-8b4b8753ef0c" x="614" y="68" width="180" height="12" forecolor="#067647" fontSize="7.0" bold="true">
+			<text><![CDATA[TOTAL VENDIDO]]></text>
+		</element>
+		<element kind="textField" uuid="0b5f51c6-113c-4a77-9d27-f797571e787a" x="614" y="80" width="180" height="18" forecolor="#067647" fontSize="13.0" bold="true" evaluationTime="Report" pattern="&apos;S/ &apos;#,##0.00">
+			<expression><![CDATA[$V{TOTAL_VENTA}]]></expression>
+		</element>
+		<element kind="textField" uuid="5656d6bd-38a4-4063-b228-44ed4cbd3682" x="0" y="103" width="802" height="14" forecolor="#64748B" fontSize="8.0" italic="true" vTextAlign="Middle">
+			<expression><![CDATA[$P{PERIODO} + ($P{FILTRO} == null || $P{FILTRO}.isEmpty() ? "" : "  ·  Búsqueda: \"" + $P{FILTRO} + "\"")]]></expression>
+		</element>
+	</title>
+	<columnHeader height="22" splitType="Stretch">
+		<element kind="staticText" uuid="0280c3eb-e8ac-40d3-820d-dbfed50adfd9" x="0" y="0" width="52" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Fecha]]></text></element>
+		<element kind="staticText" uuid="db9de737-7d74-4a87-9176-24b3ed40256e" x="52" y="0" width="32" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Hora]]></text></element>
+		<element kind="staticText" uuid="9454dd52-d97d-46da-a3be-ceb3cb566da1" x="84" y="0" width="118" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle"><text><![CDATA[Comprobante]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="3cb8bcfe-d20a-439d-a49e-54ab7087e1e1" x="202" y="0" width="150" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle"><text><![CDATA[Cliente]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="eb01f1b9-6d21-472f-857a-0cc54780f5a2" x="352" y="0" width="56" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle"><text><![CDATA[Condición]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="b4297a72-55fc-4017-ac50-d78943613bbe" x="408" y="0" width="84" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle"><text><![CDATA[Forma de pago]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="f6f408e4-f8f3-4f1d-83df-d3916e3df20c" x="492" y="0" width="96" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle"><text><![CDATA[Vendedor]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="2f743c3a-87c9-4656-b5aa-65899347639c" x="588" y="0" width="54" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[SubTotal]]></text><box rightPadding="4"/></element>
+		<element kind="staticText" uuid="75dd35a1-644b-4c7c-b78c-e24c0daab4e8" x="642" y="0" width="46" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[IGV]]></text><box rightPadding="4"/></element>
+		<element kind="staticText" uuid="5f2de0bd-e598-4f12-87b2-97c383d2c5c1" x="688" y="0" width="56" height="22" mode="Opaque" backcolor="#1B3A7A" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[Total S/]]></text><box rightPadding="4"/></element>
+		<element kind="staticText" uuid="1996bc4f-885c-45d4-a0f8-a1a2d09bd0cb" x="744" y="0" width="58" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Estado]]></text></element>
+	</columnHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<element kind="rectangle" uuid="2b847822-034b-434c-a3ac-fc2ae46e9899" x="0" y="0" width="802" height="22" mode="Opaque" backcolor="#F8FAFD" forecolor="#F8FAFD">
+				<printWhenExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0 && !$V{ANULADO}]]></printWhenExpression>
+			</element>
+			<!-- Anulado: fila en rojo claro (no suma) -->
+			<element kind="rectangle" uuid="e4b0c5b0-2d6a-4bab-996e-54abcb4b2e56" x="0" y="0" width="802" height="22" mode="Opaque" backcolor="#FFE3E3" forecolor="#FFE3E3">
+				<printWhenExpression><![CDATA[$V{ANULADO}]]></printWhenExpression>
+			</element>
+			<element kind="rectangle" uuid="7c64d5f1-8ddb-477c-a4c5-9958ff3d9f5d" x="688" y="0" width="56" height="22" mode="Opaque" backcolor="#EEF3FF" forecolor="#EEF3FF">
+				<printWhenExpression><![CDATA[!$V{ANULADO}]]></printWhenExpression>
+			</element>
+			<element kind="textField" uuid="ac6c2160-a1de-40a6-9c6f-3e5b26ee9288" x="0" y="0" width="52" height="22" forecolor="#334155" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{fecha} == null ? "" : $F{fecha}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))]]></expression>
+			</element>
+			<element kind="textField" uuid="6a2c1b0e-bc33-4fd5-b672-92ff849ea41f" x="52" y="0" width="32" height="22" forecolor="#64748B" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{hora} == null ? "" : $F{hora}.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))]]></expression>
+			</element>
+			<element kind="textField" uuid="e6d44180-d003-4f72-8b34-837205aee629" x="84" y="1" width="118" height="11" forecolor="#64748B" fontSize="6.0" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{documento}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="36333e42-d156-48a4-b15b-ab6ba83b595b" x="84" y="11" width="118" height="10" forecolor="#275EF5" fontSize="7.5" bold="true" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{comprobante}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="136c3979-4e8b-4e79-9604-9ee276a76055" x="202" y="0" width="150" height="22" forecolor="#102653" fontSize="7.5" bold="true" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{cliente}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="e3851591-0915-41a3-bb97-7c42b542a323" x="352" y="0" width="56" height="22" forecolor="#334155" fontSize="7.0" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{condicion}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="def9727d-8182-4b19-a8cc-7c443d84fe39" x="408" y="0" width="84" height="22" forecolor="#334155" fontSize="7.0" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{formaPago}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="b56d51fa-2945-48b9-b17f-353e7f3450d7" x="492" y="0" width="96" height="22" forecolor="#334155" fontSize="7.0" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{vendedor}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="09ce0614-eb5e-41dd-88ea-c992847ff29c" x="588" y="0" width="54" height="22" forecolor="#334155" fontSize="7.5" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{subTotal}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="textField" uuid="076f51a3-3ffe-414a-881c-cc4bd38c5b60" x="642" y="0" width="46" height="22" forecolor="#334155" fontSize="7.5" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{IGV}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="textField" uuid="eb52071e-2977-475d-95db-fb8527bb2c51" x="688" y="0" width="56" height="22" forecolor="#102653" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{total}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="textField" uuid="5c41ff66-457f-457e-8648-e29ecc3f4de5" x="744" y="0" width="58" height="22" forecolor="#334155" fontSize="6.5" bold="true" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{estado} == null ? "" : $F{estado}.trim().toUpperCase()]]></expression>
+			</element>
+			<element kind="line" uuid="cb45c580-f96e-47e7-97d7-9cf326dbedb0" x="0" y="21" width="802" height="1" forecolor="#E2E8F0"/>
+		</band>
+	</detail>
+	<pageFooter height="22" splitType="Stretch">
+		<element kind="line" uuid="bcc5a9fc-66be-465f-8bd2-f1affbe65dbf" x="0" y="2" width="802" height="1" forecolor="#CBD5E1"/>
+		<element kind="staticText" uuid="8729928c-0ec9-4e56-b136-9d3785eb35c1" x="0" y="4" width="400" height="16" forecolor="#94A3B8" fontSize="7.0" vTextAlign="Middle">
+			<text><![CDATA[Xport Fitness Gym · Reporte de ventas e ingresos · Los comprobantes anulados no se suman]]></text>
+		</element>
+		<element kind="textField" uuid="fab10481-1097-43a6-a821-90bd336cc6f7" x="647" y="4" width="120" height="16" forecolor="#64748B" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+		</element>
+		<element kind="textField" uuid="961d69c4-20d7-470d-808b-66ad70b91755" x="767" y="4" width="35" height="16" forecolor="#64748B" fontSize="8.0" vTextAlign="Middle" evaluationTime="Report">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="40" splitType="Prevent">
+		<element kind="rectangle" uuid="83e0acf7-9864-4739-8c4e-9d6689cf7822" x="0" y="10" width="802" height="24" mode="Opaque" backcolor="#102653" forecolor="#102653"/>
+		<element kind="textField" uuid="df53fa6a-d850-4541-8c85-ade40541af01" x="10" y="10" width="500" height="24" forecolor="#FFFFFF" fontSize="9.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA["TOTAL: " + $V{REPORT_COUNT} + ($V{REPORT_COUNT} == 1 ? " registro" : " registros") + ($V{ANULADOS} > 0 ? " (" + $V{ANULADOS} + " anulado" + ($V{ANULADOS} == 1 ? ")" : "s)") : "")]]></expression>
+		</element>
+		<element kind="textField" uuid="260a89e0-e1b9-467d-bd2e-1dbd4ccf878b" x="588" y="10" width="54" height="24" forecolor="#FFFFFF" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+			<expression><![CDATA[$V{TOTAL_SUB}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="textField" uuid="9238453b-a305-4dd7-98c1-3b157e5cbab3" x="642" y="10" width="46" height="24" forecolor="#FFFFFF" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+			<expression><![CDATA[$V{TOTAL_IGV}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="textField" uuid="078a5fae-53d6-47f4-99c9-80174f4e5f7f" x="688" y="10" width="114" height="24" forecolor="#FFFFFF" fontSize="9.0" bold="true" vTextAlign="Middle" pattern="&apos;S/ &apos;#,##0.00">
+			<expression><![CDATA[$V{TOTAL_VENTA}]]></expression>
+			<box leftPadding="4"/>
+		</element>
+	</summary>
+	<noData height="60" splitType="Stretch">
+		<element kind="staticText" uuid="03b6dc9b-7810-4780-88e3-baf02e1dd9ca" x="0" y="20" width="802" height="24" forecolor="#64748B" fontSize="11.0" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No hay ventas en el período elegido.]]></text>
+		</element>
+	</noData>
+</jasperReport>

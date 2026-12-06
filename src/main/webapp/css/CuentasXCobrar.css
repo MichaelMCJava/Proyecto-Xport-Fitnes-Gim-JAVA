@@ -1,0 +1,359 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 13px;
+}
+
+body {
+  background-color: #2b3137;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.window-container {
+  width: 100%;
+  max-width: 1366px;
+  height: 100vh;
+  max-height: 768px;
+  background-color: #e4e7eb;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #3c4856;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Header Superior */
+.top-header {
+  background-color: #344454;
+  color: #ffffff;
+  padding: 10px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-header h1 {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+
+.status-badge {
+  font-size: 14px;
+  color: #e0e6ed;
+}
+
+/* Contenido Principal */
+.main-content {
+  flex: 1;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* Fieldsets estilo escritorio */
+fieldset {
+  border: 1px solid #c5cbd3;
+  border-radius: 3px;
+  padding: 8px 12px 10px;
+}
+
+legend {
+  padding: 0 6px;
+  color: #495057;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Barra de Búsqueda */
+.search-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.control-group.flex-grow {
+  flex: 1;
+  min-width: 220px;
+}
+
+.control-group label {
+  color: #495057;
+  white-space: nowrap;
+}
+
+select,
+input[type="text"],
+input[type="date"] {
+  height: 28px;
+  padding: 2px 8px;
+  border: 1px solid #c2c8d0;
+  border-radius: 2px;
+  background-color: #f8f9fa;
+  color: #333;
+  outline: none;
+}
+
+select {
+  min-width: 145px;
+}
+
+.flex-grow input[type="text"] {
+  width: 100%;
+}
+
+input:disabled {
+  background-color: #e9ecef;
+  color: #868e96;
+  cursor: not-allowed;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+/* Botones */
+.btn {
+  height: 30px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 3px;
+  font-size: 12.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn span {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.btn-dark {
+  background-color: #465362;
+  color: #ffffff;
+}
+
+.btn-dark:hover {
+  background-color: #384350;
+}
+
+.btn-disabled {
+  background-color: #c2c6cc;
+  color: #7a8087;
+  cursor: not-allowed;
+}
+
+/* Tabla Principal */
+.main-table {
+  flex: 1;
+  background-color: #f1f3f5;
+  border: 1px solid #c5cbd3;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  background-color: #3c4b5c;
+  color: #ffffff;
+  font-weight: 500;
+  text-align: left;
+  padding: 7px 8px;
+  border-right: 1px solid #4e5f73;
+  white-space: nowrap;
+}
+
+thead th.num {
+  text-align: right;
+}
+
+tbody td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* Sección Media Dividida */
+.middle-split {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 12px;
+  height: 215px;
+}
+
+/* Pestañas Izquierda */
+.left-tabs-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.tabs-header {
+  display: flex;
+  gap: 4px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  padding: 5px 12px;
+  color: #5a626a;
+  cursor: pointer;
+  border-radius: 3px 3px 0 0;
+}
+
+.tab-btn.active {
+  background-color: #f1f3f5;
+  border-color: #c5cbd3;
+  color: #212529;
+  font-weight: 600;
+  position: relative;
+  top: 1px;
+}
+
+.tab-content-box {
+  flex: 1;
+  background-color: #f1f3f5;
+  border: 1px solid #c5cbd3;
+  border-radius: 0 3px 3px 3px;
+}
+
+/* Formulario Registrar Cobro */
+.register-payment-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-row label {
+  width: 105px;
+  color: #495057;
+}
+
+.form-row.two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.form-row.two-cols > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.amount-row .input-highlight {
+  flex: 1;
+  background-color: #ecead8;
+  border: 1px solid #c5cbd3;
+}
+
+.amount-row .btn {
+  width: 105px;
+}
+
+.action-buttons-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.action-buttons-row .btn {
+  height: 32px;
+}
+
+/* Footer Inferior */
+.bottom-footer {
+  background-color: #d8dce2;
+  border-top: 1px solid #c5cbd3;
+  padding: 8px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.btn-exit {
+  width: 145px;
+  height: 36px;
+}
+
+.helper-text {
+  color: #6c757d;
+  font-size: 12.5px;
+}
+
+/* Cuadros de Totales */
+.totals-panel {
+  display: flex;
+  gap: 10px;
+}
+
+.total-box {
+  width: 120px;
+  text-align: center;
+}
+
+.total-label {
+  display: block;
+  font-size: 11px;
+  color: #5a626a;
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+
+.total-value {
+  height: 30px;
+  line-height: 30px;
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.total-value.light {
+  background-color: #cfd4da;
+  color: #343a40;
+}
+
+.total-value.dark {
+  background-color: #344454;
+  color: #ffffff;
+}

@@ -1,0 +1,170 @@
+<!-- Cuentas por Cobrar - cobranzas por rango de fechas. Mismo diseño que existencias-almacen.jrxml. JasperReports 7.0.8. -->
+<!-- Datos: ReporteCobranzasServlet entrega la lista de ConsultasVentasDTO (Consulta_HistorialCobranzasClientesF). -->
+<!-- Cada fila es un pago. TOTAL_DEUDA, TOTAL_SALDO y CUENTAS vienen calculados (CuentasXCobrarBean.totales). -->
+<jasperReport name="CuentasPorCobrar" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="NoDataSection" uuid="d5e38029-ae49-4e3a-8353-9dd316630a00">
+	<parameter name="EMPRESA" class="java.lang.String"/>
+	<parameter name="USUARIO" class="java.lang.String"/>
+	<parameter name="FECHA" class="java.lang.String"/>
+	<parameter name="PERIODO" class="java.lang.String"/>
+	<parameter name="FILTRO" class="java.lang.String"/>
+	<parameter name="TOTAL_DEUDA" class="java.lang.Double"/>
+	<parameter name="TOTAL_SALDO" class="java.lang.Double"/>
+	<parameter name="CUENTAS" class="java.lang.Integer"/>
+	<field name="fecha" class="java.time.LocalDate"/>
+	<field name="cuenta" class="java.lang.String"/>
+	<field name="pago" class="java.lang.String"/>
+	<field name="documento" class="java.lang.String"/>
+	<field name="cliente" class="java.lang.String"/>
+	<field name="comprobante" class="java.lang.String"/>
+	<field name="deuda" class="java.lang.Double"/>
+	<field name="cobrado" class="java.lang.Double"/>
+	<field name="saldo" class="java.lang.Double"/>
+	<field name="usuario" class="java.lang.String"/>
+	<field name="estado" class="java.lang.String"/>
+	<variable name="TOTAL_COBRADO" calculation="Sum" class="java.lang.Double">
+		<expression><![CDATA[$F{cobrado}]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="120" splitType="Stretch">
+		<element kind="rectangle" uuid="4eae3856-afba-4026-8d51-1f1765e1948b" x="0" y="0" width="802" height="58" mode="Opaque" backcolor="#102653" forecolor="#102653"/>
+		<element kind="textField" uuid="01415ae7-b633-417b-b8a0-fcd72c1072be" x="14" y="6" width="500" height="16" forecolor="#BFD0F5" fontSize="9.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA[$P{EMPRESA} == null ? "XPORT FITNESS GYM" : $P{EMPRESA}.toUpperCase()]]></expression>
+		</element>
+		<element kind="staticText" uuid="6aa56a12-192b-4010-b67e-6faf2cc9e947" x="14" y="22" width="500" height="30" forecolor="#FFFFFF" fontSize="18.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Cuentas por Cobrar - Cobranzas]]></text>
+		</element>
+		<element kind="textField" uuid="8ffb30df-d4ca-45d5-8467-803e523e0868" x="560" y="8" width="230" height="20" forecolor="#FFFFFF" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Emitido: " + $P{FECHA}]]></expression>
+		</element>
+		<element kind="textField" uuid="d9ac2bb0-bd1e-45d0-ad24-450acee97586" x="560" y="28" width="230" height="20" forecolor="#FFFFFF" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$P{USUARIO} == null ? "" : "Usuario: " + $P{USUARIO}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="a0328905-e36f-4fc9-aa16-3b560b0ba98f" x="0" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#F1F5FB" forecolor="#DCE5F1"/>
+		<element kind="staticText" uuid="ea840fb7-dac9-491d-9216-c127416d314b" x="8" y="68" width="180" height="12" forecolor="#64748B" fontSize="7.0" bold="true">
+			<text><![CDATA[PAGOS / CUENTAS]]></text>
+		</element>
+		<element kind="textField" uuid="a9b09cbf-b485-44a5-bb49-4ea33afd4752" x="8" y="80" width="180" height="18" forecolor="#102653" fontSize="13.0" bold="true" evaluationTime="Report">
+			<expression><![CDATA[$V{REPORT_COUNT} + " / " + ($P{CUENTAS} == null ? 0 : $P{CUENTAS})]]></expression>
+		</element>
+		<element kind="rectangle" uuid="5959e570-85a8-4ed9-b5b1-d78615af0434" x="202" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#F1F5FB" forecolor="#DCE5F1"/>
+		<element kind="staticText" uuid="07bc2374-02c6-4f45-b31c-31112426018d" x="210" y="68" width="180" height="12" forecolor="#64748B" fontSize="7.0" bold="true">
+			<text><![CDATA[TOTAL DEUDA]]></text>
+		</element>
+		<element kind="textField" uuid="9e12fd08-a122-4963-a0be-27ee74e3aeab" x="210" y="80" width="180" height="18" forecolor="#102653" fontSize="13.0" bold="true" pattern="&apos;S/ &apos;#,##0.00">
+			<expression><![CDATA[$P{TOTAL_DEUDA}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="eb6da63f-a65b-4fec-99ca-c9da3743775a" x="404" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#ECFDF3" forecolor="#A6E3BD"/>
+		<element kind="staticText" uuid="4437a7b9-38a1-453c-96ba-4965349af659" x="412" y="68" width="180" height="12" forecolor="#067647" fontSize="7.0" bold="true">
+			<text><![CDATA[TOTAL COBRADO]]></text>
+		</element>
+		<element kind="textField" uuid="034d4901-ef88-4aba-9538-a1a9d42749f5" x="412" y="80" width="180" height="18" forecolor="#067647" fontSize="13.0" bold="true" evaluationTime="Report" pattern="&apos;S/ &apos;#,##0.00">
+			<expression><![CDATA[$V{TOTAL_COBRADO}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="8362e88e-f56b-46bb-a8ed-3ccade39c2fb" x="606" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#FFF7E6" forecolor="#FCD9A0"/>
+		<element kind="staticText" uuid="6485e72d-d960-4830-90a7-02d48e0df7c7" x="614" y="68" width="180" height="12" forecolor="#B45309" fontSize="7.0" bold="true">
+			<text><![CDATA[SALDO PENDIENTE]]></text>
+		</element>
+		<element kind="textField" uuid="1ec6820b-e110-4498-a83e-49235b3443ff" x="614" y="80" width="180" height="18" forecolor="#B45309" fontSize="13.0" bold="true" pattern="&apos;S/ &apos;#,##0.00">
+			<expression><![CDATA[$P{TOTAL_SALDO}]]></expression>
+		</element>
+		<element kind="textField" uuid="8626c71d-1ac1-470d-852f-69325a29a668" x="0" y="103" width="802" height="14" forecolor="#64748B" fontSize="8.0" italic="true" vTextAlign="Middle">
+			<expression><![CDATA[$P{PERIODO} + ($P{FILTRO} == null || $P{FILTRO}.isEmpty() ? "" : "  ·  Búsqueda: \"" + $P{FILTRO} + "\"")]]></expression>
+		</element>
+	</title>
+	<columnHeader height="22" splitType="Stretch">
+		<element kind="staticText" uuid="2a5c3f33-d1b3-4254-8537-a74f1a6ad8a5" x="0" y="0" width="54" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Fecha]]></text></element>
+		<element kind="staticText" uuid="60c82616-7335-4cf5-9681-41f17de4cca3" x="54" y="0" width="70" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Cuenta]]></text></element>
+		<element kind="staticText" uuid="083f6ecb-0a75-4155-a4b8-397234fdf0a5" x="124" y="0" width="36" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Pago]]></text></element>
+		<element kind="staticText" uuid="5a5b7b49-f938-48ff-9f11-7af3cacd4eb2" x="160" y="0" width="190" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle"><text><![CDATA[Cliente]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="97aa804c-c556-45ed-8650-a8ff12b725ed" x="350" y="0" width="130" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle"><text><![CDATA[Venta]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="76d23bb0-28b3-4545-bfcc-859d4437ec61" x="480" y="0" width="62" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[Deuda]]></text><box rightPadding="4"/></element>
+		<element kind="staticText" uuid="63b49464-f086-4c39-9e4c-d65348910ceb" x="542" y="0" width="62" height="22" mode="Opaque" backcolor="#1B3A7A" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[Cobrado]]></text><box rightPadding="4"/></element>
+		<element kind="staticText" uuid="7c8f44a6-76fd-400d-b8b2-691c285a1f34" x="604" y="0" width="62" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle"><text><![CDATA[Saldo]]></text><box rightPadding="4"/></element>
+		<element kind="staticText" uuid="08103f23-581e-4566-b320-e7aee7085f4e" x="666" y="0" width="86" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle"><text><![CDATA[Usuario]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="985ddc4a-2f3b-4db8-b8f6-13efe64ca9cf" x="752" y="0" width="50" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Estado]]></text></element>
+	</columnHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<element kind="rectangle" uuid="c150aa6f-982f-47fb-bc14-f8a1fa4e1c46" x="0" y="0" width="802" height="22" mode="Opaque" backcolor="#F8FAFD" forecolor="#F8FAFD">
+				<printWhenExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></printWhenExpression>
+			</element>
+			<element kind="rectangle" uuid="4e187c7a-73da-48ef-ae71-38482ec7bb4f" x="542" y="0" width="62" height="22" mode="Opaque" backcolor="#ECFDF3" forecolor="#ECFDF3"/>
+			<element kind="textField" uuid="f5dcef67-6acf-4d91-911f-8eaeba764695" x="0" y="0" width="54" height="22" forecolor="#334155" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{fecha} == null ? "" : $F{fecha}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))]]></expression>
+			</element>
+			<element kind="textField" uuid="847ce47c-4bdb-4b29-b984-b87208023939" x="54" y="0" width="70" height="22" forecolor="#275EF5" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{cuenta}]]></expression>
+			</element>
+			<element kind="textField" uuid="fb607223-be99-432a-ab7c-75a66d6a6145" x="124" y="0" width="36" height="22" forecolor="#64748B" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{pago}]]></expression>
+			</element>
+			<element kind="textField" uuid="cc7e0dc9-15e3-4a01-971b-d8c7259f8f5c" x="160" y="1" width="190" height="12" forecolor="#102653" fontSize="7.5" bold="true" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{cliente}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="406ef2b9-4e92-4b5f-9594-43ce2abf6cd6" x="160" y="12" width="190" height="9" forecolor="#94A3B8" fontSize="6.0" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{documento} == null || $F{documento}.trim().isEmpty() ? "" : "DNI/RUC: " + $F{documento}.trim()]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="9d01c2ba-f933-4c53-b08f-2b8325a83051" x="350" y="0" width="130" height="22" forecolor="#334155" fontSize="7.0" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{comprobante}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="5fd252f2-000d-4bb9-982b-0e65dd3cfff4" x="480" y="0" width="62" height="22" forecolor="#334155" fontSize="7.5" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{deuda}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="textField" uuid="e478ee6d-b75c-4a64-a2b2-199b683cf178" x="542" y="0" width="62" height="22" forecolor="#067647" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{cobrado}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="textField" uuid="ff8b090e-ffe7-41ff-910b-4479a15974fa" x="604" y="0" width="62" height="22" forecolor="#B45309" fontSize="7.5" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{saldo}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="textField" uuid="18098f67-d99d-42da-935f-dd5fd131a336" x="666" y="0" width="86" height="22" forecolor="#334155" fontSize="7.0" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{usuario}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="dfb5dc2c-28b9-4470-bd0b-4f46a30f40da" x="752" y="0" width="50" height="22" forecolor="#334155" fontSize="6.5" bold="true" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{estado} == null ? "" : $F{estado}.trim().toUpperCase()]]></expression>
+			</element>
+			<element kind="line" uuid="1752495a-d80a-4e09-80a2-c0206bad9b84" x="0" y="21" width="802" height="1" forecolor="#E2E8F0"/>
+		</band>
+	</detail>
+	<pageFooter height="22" splitType="Stretch">
+		<element kind="line" uuid="2ba23954-9683-4a0f-9928-669bbfe2fc8e" x="0" y="2" width="802" height="1" forecolor="#CBD5E1"/>
+		<element kind="staticText" uuid="e7dfac95-ca38-4716-a08e-aae28d496a20" x="0" y="4" width="400" height="16" forecolor="#94A3B8" fontSize="7.0" vTextAlign="Middle">
+			<text><![CDATA[Xport Fitness Gym · Reporte de cuentas por cobrar - cobranzas a clientes]]></text>
+		</element>
+		<element kind="textField" uuid="dabda8cf-fa29-43a1-a894-4e5150bdba6b" x="647" y="4" width="120" height="16" forecolor="#64748B" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+		</element>
+		<element kind="textField" uuid="88539d8e-9020-45df-a3d9-b00c0c9d4998" x="767" y="4" width="35" height="16" forecolor="#64748B" fontSize="8.0" vTextAlign="Middle" evaluationTime="Report">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="40" splitType="Prevent">
+		<element kind="rectangle" uuid="98ef9503-5ca2-4569-9675-325e93012c0c" x="0" y="10" width="802" height="24" mode="Opaque" backcolor="#102653" forecolor="#102653"/>
+		<element kind="textField" uuid="26a91590-a9cf-4e7a-b406-85474a001a28" x="10" y="10" width="470" height="24" forecolor="#FFFFFF" fontSize="9.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA["TOTAL: " + $V{REPORT_COUNT} + ($V{REPORT_COUNT} == 1 ? " pago" : " pagos") + " de " + $P{CUENTAS} + ($P{CUENTAS} == 1 ? " cuenta" : " cuentas")]]></expression>
+		</element>
+		<element kind="textField" uuid="8f2960fd-0575-4953-8cce-ec0b0bf3224f" x="480" y="10" width="62" height="24" forecolor="#FFFFFF" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+			<expression><![CDATA[$P{TOTAL_DEUDA}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="textField" uuid="3b4cbbb2-fed7-47e4-8fc5-da75eb2a131b" x="542" y="10" width="62" height="24" forecolor="#FFFFFF" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+			<expression><![CDATA[$V{TOTAL_COBRADO}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="textField" uuid="e441c5fc-f531-490e-81b8-108528e05475" x="604" y="10" width="62" height="24" forecolor="#FFFFFF" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+			<expression><![CDATA[$P{TOTAL_SALDO}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+	</summary>
+	<noData height="60" splitType="Stretch">
+		<element kind="staticText" uuid="04f7dca9-da4c-47c6-993c-fd21f2d4c512" x="0" y="20" width="802" height="24" forecolor="#64748B" fontSize="11.0" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No hay cobranzas en el período elegido.]]></text>
+		</element>
+	</noData>
+</jasperReport>

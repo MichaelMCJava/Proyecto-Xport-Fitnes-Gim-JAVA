@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Control de Asistencia (consulta por día): ConsultaAsistenciaBean →
+    AsistenciaFACADE.ListaDetRegistroAsistenciasXFechaXTurnoF (igual que frm_ConsultaAsistenciaXDia de SisdataGimnasio).
+-->
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:a="jakarta.faces.passthrough"
+    template="/WEB-INF/templates/principal.xhtml">
+
+    <ui:param name="menuOpcion" value="verAsistencias" />
+    <ui:param name="menuSubmenu" value="asistencia" />
+
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{consultaAsistenciaBean.abrir}" />
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="title">
+        Asistencia | Xport Fitness Gym
+    </ui:define>
+
+    <ui:define name="styles">
+        <style type="text/css">
+
+            .asistencia-main {
+                flex: 1;
+                min-width: 0;
+                padding: 28px;
+                background: #eef2f8;
+            }
+
+            .asistencia-card {
+                width: 100%;
+                max-width: 1450px;
+                margin: auto;
+                padding: 25px;
+                background: white;
+                border-radius: 14px;
+                box-shadow: 0 4px 15px rgba(0,0,0,.05);
+            }
+
+            .asistencia-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                margin-bottom: 25px;
+            }
+
+            .asistencia-header h1 {
+                color: #102653;
+                font-size: 25px;
+                margin: 0;
+            }
+
+            .asistencia-header p {
+                color: #64748b;
+                margin-top: 7px;
+                font-size: 13px;
+            }
+
+            .asistencia-fecha {
+                background: #eff6ff;
+                color: #275ef5;
+                padding: 10px 15px;
+                border-radius: 8px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .asistencia-resumen {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+                margin-bottom: 25px;
+            }
+
+            .resumen-item {
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                padding: 17px;
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                background: white;
+            }
+
+            .resumen-icono {
+                width: 43px;
+                height: 43px;
+                border-radius: 10px;
+                background: #eff6ff;
+                color: #275ef5;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 19px;
+                flex-shrink: 0;
+            }
+
+            .resumen-item small {
+                display: block;
+                color: #64748b;
+                font-size: 11px;
+                margin-bottom: 5px;
+            }
+
+            .resumen-item strong {
+                font-size: 22px;
+                color: #102653;
+            }
+
+            .asistencia-toolbar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 20px;
+            }
+
+            .asistencia-toolbar h2 {
+                color: #102653;
+                font-size: 17px;
+                margin: 0;
+            }
+
+            .asistencia-busqueda {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .asistencia-busqueda input {
+                padding: 10px 13px;
+                border: 1px solid #cbd5e1;
+                border-radius: 7px;
+                width: 240px;
+            }
+
+            .btn-asistencia {
+                border: none;
+                padding: 10px 16px;
+                border-radius: 7px;
+                background: #275ef5;
+                color: white;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+            .btn-asistencia:hover {
+                background: #1948cf;
+            }
+
+            .asistencia-tabla-contenedor {
+                overflow-x: auto;
+            }
+
+            .tabla-asistencia {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .tabla-asistencia th {
+                background: #16069e;
+                color: white;
+                text-align: left;
+                padding: 14px 12px;
+            }
+
+            .tabla-asistencia td {
+                padding: 14px 12px;
+                border-bottom: 1px solid #e2e8f0;
+                color: #334155;
+            }
+
+            .tabla-asistencia tbody tr:hover {
+                background: #f8fafc;
+            }
+
+            .socio-info {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .socio-avatar {
+                width: 35px;
+                height: 35px;
+                background: #dbeafe;
+                color: #275ef5;
+                border-radius: 50%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-weight: bold;
+            }
+
+            .estado {
+                display: inline-block;
+                padding: 5px 10px;
+                border-radius: 20px;
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+            .estado-presente {
+                background: #dcfce7;
+                color: #15803d;
+            }
+
+            .estado-tardanza {
+                background: #fef3c7;
+                color: #b45309;
+            }
+
+            .estado-falta {
+                background: #fee2e2;
+                color: #b91c1c;
+            }
+
+            /* Condición ADEUDA: la celda completa en rojo */
+            .tabla-asistencia tbody td.celda-adeuda {
+                background: #dc2626;
+                color: #ffffff;
+            }
+
+            .tabla-asistencia tbody td.celda-adeuda .estado {
+                background: transparent;
+                color: #ffffff;
+                padding-left: 0;
+                padding-right: 0;
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+            .acciones {
+                display: flex;
+                gap: 7px;
+            }
+
+            .accion-btn {
+                padding: 7px 9px;
+                border: 1px solid #cbd5e1;
+                background: white;
+                border-radius: 6px;
+                color: #275ef5;
+                cursor: pointer;
+            }
+
+            @media(max-width: 950px) {
+                .asistencia-resumen {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            @media(max-width: 600px) {
+                .asistencia-main {
+                    padding: 12px;
+                }
+
+                .asistencia-card {
+                    padding: 15px;
+                }
+
+                .asistencia-resumen {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .asistencia-busqueda select {
+                padding: 10px 13px;
+                border: 1px solid #cbd5e1;
+                border-radius: 7px;
+                background: white;
+                font: inherit;
+            }
+
+            .asistencia-busqueda input[type="date"] {
+                width: auto;
+            }
+
+            .asistencia-fecha a,
+            .acciones a.accion-btn {
+                text-decoration: none;
+            }
+
+            .asistencia-mensajes {
+                list-style: none;
+                margin: 0 0 12px;
+                padding: 10px 14px;
+                border-radius: 8px;
+                background: #fee2e2;
+                color: #b91c1c;
+                font-size: 13px;
+            }
+
+        </style>
+    </ui:define>
+    <ui:define name="content">
+
+        <main class="asistencia-main">
+
+            <section class="asistencia-card">
+
+                <!-- ENCABEZADO -->
+                <div class="asistencia-header">
+
+                    <div>
+                        <h1>Control de Asistencia</h1>
+                        <p>Gestión de ingresos y salidas de socios del gimnasio</p>
+                    </div>
+
+                    <div class="asistencia-fecha">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        #{consultaAsistenciaBean.fechaTexto}
+                    </div>
+
+                </div>
+
+                <!-- RESUMEN -->
+                <div class="asistencia-resumen">
+
+                    <div class="resumen-item">
+                        <div class="resumen-icono">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <small>TOTAL DE ASISTENCIAS</small>
+                            <strong>#{consultaAsistenciaBean.total}</strong>
+                        </div>
+                    </div>
+
+                    <div class="resumen-item">
+                        <div class="resumen-icono" style="color:#16a34a;background:#dcfce7;">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div>
+                            <small>AL DÍA (CANCELADO)</small>
+                            <strong>#{consultaAsistenciaBean.alDia}</strong>
+                        </div>
+                    </div>
+
+                    <div class="resumen-item">
+                        <div class="resumen-icono" style="color:#d97706;background:#fef3c7;">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </div>
+                        <div>
+                            <small>CON DEUDA (ADEUDA)</small>
+                            <strong>#{consultaAsistenciaBean.conDeuda}</strong>
+                        </div>
+                    </div>
+
+                    <div class="resumen-item">
+                        <div class="resumen-icono" style="color:#dc2626;background:#fee2e2;">
+                            <i class="fa-solid fa-user-xmark"></i>
+                        </div>
+                        <div>
+                            <small>FALTAS (SOCIOS ACTIVOS SIN INGRESO)</small>
+                            <strong>#{consultaAsistenciaBean.faltas}</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h:messages globalOnly="true" layout="list" styleClass="asistencia-mensajes" />
+
+                <!-- BARRA DE HERRAMIENTAS: fecha, turno de caja (cboturnos) y búsqueda -->
+                <div class="asistencia-toolbar">
+
+                    <h2>Registro de socios</h2>
+
+                    <h:form id="formAsistencia" prependId="false" styleClass="asistencia-busqueda">
+
+                        <h:inputText id="fechaAsistencia" value="#{consultaAsistenciaBean.fecha}"
+                                     a:type="date" a:aria-label="Fecha de asistencia"
+                                     onchange="document.getElementById('lnkCambiarFecha').click()" />
+
+                        <h:selectOneMenu id="turnoAsistencia" value="#{consultaAsistenciaBean.turno}" a:aria-label="Turno"
+                                         onchange="document.getElementById('btnBuscarAsistencia').click()">
+                            <f:selectItem itemValue="" itemLabel="Todos los turnos" />
+                            <f:selectItems value="#{consultaAsistenciaBean.turnos}" var="t"
+                                           itemValue="#{t.turno}" itemLabel="#{t.nombre}" />
+                        </h:selectOneMenu>
+
+                        <h:inputText value="#{consultaAsistenciaBean.filtro}"
+                                     a:type="search" a:placeholder="Buscar por nombre o código..." />
+
+                        <h:commandLink id="btnBuscarAsistencia" action="#{consultaAsistenciaBean.buscar}" styleClass="btn-asistencia">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            Buscar
+                        </h:commandLink>
+
+                        <h:commandLink id="lnkCambiarFecha" action="#{consultaAsistenciaBean.alCambiarFecha}" style="display:none" />
+
+                        <button type="button"
+                                id="btnExportarAsistencia"
+                                class="btn-asistencia"
+                                style="background:#102653;">
+                            <i class="fa-solid fa-file-export"></i>
+                            Exportar
+                        </button>
+
+                    </h:form>
+
+                </div>
+
+                <!-- TABLA -->
+                <div class="asistencia-tabla-contenedor" data-paginar="asistencias">
+
+                    <table class="tabla-asistencia" id="tablaAsistencia">
+
+                        <thead>
+                            <tr>
+                                <th>Socio</th>
+                                <th>Código</th>
+                                <th>Hora entrada</th>
+                                <th>Turno</th>
+                                <th>Condición</th>
+                                <th>Observación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <ui:repeat value="#{consultaAsistenciaBean.lista}" var="r">
+                                <tr>
+                                    <td>
+                                        <div class="socio-info">
+                                            <div class="socio-avatar">#{consultaAsistenciaBean.iniciales(r.razonSocial)}</div>
+                                            <strong>#{r.razonSocial}</strong>
+                                        </div>
+                                    </td>
+                                    <td>#{r.cliente_ID}</td>
+                                    <td>#{consultaAsistenciaBean.hora(r.horaIngreso)}</td>
+                                    <td>#{consultaAsistenciaBean.nombreTurno(r.turno)}</td>
+                                    <td class="#{consultaAsistenciaBean.adeuda(r) ? 'celda-adeuda' : ''}">
+                                        <span class="estado #{consultaAsistenciaBean.adeuda(r) ? 'estado-falta' : 'estado-presente'}">
+                                            #{consultaAsistenciaBean.adeuda(r) ? 'Adeuda' : 'Cancelado'}
+                                        </span>
+                                    </td>
+                                    <td>#{empty r.dia ? '-' : 'Asistencia N° '.concat(r.dia).concat(' de la membresía')}</td>
+                                    <td>
+                                        <div class="acciones">
+                                            <h:link outcome="/ListaSuscripcionesMembresia.xhtml" styleClass="accion-btn"
+                                                    title="Ver las membresías del socio">
+                                                <f:param name="socio" value="#{r.cliente_ID}" />
+                                                <i class="fa-solid fa-eye"></i>
+                                            </h:link>
+                                            <h:link outcome="/RegistrarAsistencia.xhtml" styleClass="accion-btn"
+                                                    title="Registrar asistencia">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </h:link>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+
+                            <h:panelGroup rendered="#{empty consultaAsistenciaBean.lista}">
+                                <tr>
+                                    <td colspan="7" style="text-align:center;color:#64748b;padding:24px;">
+                                        No hay asistencias registradas para la fecha y turno seleccionados.
+                                    </td>
+                                </tr>
+                            </h:panelGroup>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </ui:define>
+
+    <ui:define name="scripts">
+        <script>
+            // Exportar: la tabla a CSV (Excel), solo las filas con datos
+            document.addEventListener("click", function (e) {
+                if (!e.target.closest("#btnExportarAsistencia")) return;
+                var tabla = document.getElementById("tablaAsistencia");
+                var celda = function (t) { return '"' + t.replace(/\s+/g, " ").trim().replace(/"/g, '""') + '"'; };
+                var lineas = [];
+                tabla.querySelectorAll("tr").forEach(function (tr) {
+                    var cols = Array.prototype.slice.call(tr.children, 0, 6);
+                    if (cols.length &lt; 6) return;
+                    lineas.push(cols.map(function (c) { return celda(c.innerText); }).join(";"));
+                });
+                if (lineas.length &lt;= 1) { alert("No hay asistencias para exportar."); return; }
+                var fecha = document.getElementById("fechaAsistencia").value || "hoy";
+                var blob = new Blob(["﻿" + lineas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+                var a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = "asistencia-" + fecha + ".csv";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(a.href);
+            });
+        </script>
+    </ui:define>
+
+</ui:composition>

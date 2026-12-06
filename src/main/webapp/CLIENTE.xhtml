@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Portal del Cliente (menú Socios -> Portal del Cliente). Diseño de la plantilla CLIENTE.html.
+    Controlador: PortalClienteBean (portalClienteBean) -> ClienteFACADE.
+    Ingreso del socio: usuario = correo registrado, contraseña = código de socio
+    (sp_lista_ClienteXCorreoCodigo). Esta página NO requiere la sesión del personal (AutenticacionFilter
+    la deja pasar): el socio usa su propia sesión ("clientePortal").
+    Muestra: membresía actual, valor de la membresía ACTIVA, cronograma de clases, clases asistidas y
+    cuántas quedan, y la deuda pendiente (CtasXCobrar).
+-->
+<!DOCTYPE html>
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets" xmlns:a="jakarta.faces.passthrough">
+<h:head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Xport Fitness Gym | Mi membresía</title>
+    <link rel="stylesheet" href="#{request.contextPath}/css/cliente-portal.css?v=20261204-1" />
+</h:head>
+<h:body>
+
+<header class="top">
+    <div class="marca">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4a90d9" stroke-width="2.4" stroke-linecap="round"><path d="M3 9v6M6 7v10M21 9v6M18 7v10M6 12h12"/></svg>
+        Xport Fitness Gym
+    </div>
+    <div class="fecha">#{portalClienteBean.hoy}</div>
+    <ui:fragment rendered="#{portalClienteBean.autenticado}">
+        <h:form styleClass="salir-form" prependId="false">
+            <h:commandButton value="Cerrar sesión" action="#{portalClienteBean.salir}" styleClass="salir" />
+        </h:form>
+    </ui:fragment>
+</header>
+
+<!-- ======================= INGRESO DEL SOCIO ======================= -->
+<ui:fragment rendered="#{not portalClienteBean.autenticado}">
+    <div class="login-fondo">
+        <h:form id="formLogin" styleClass="login-caja" prependId="false">
+            <h1>Mi membresía</h1>
+            <p>Ingrese con el correo que registró en el gimnasio.</p>
+
+            <label for="pcCorreo">Usuario (correo)</label>
+            <!-- Sin autocomplete "username"/"current-password": el navegador rellenaba estos campos con el
+                 usuario y la clave guardados del PERSONAL (login.xhtml del mismo dominio) y el socio no podía entrar.
+                 El código va en un campo de texto (no password) oculto con CSS, así el gestor de claves no lo toca. -->
+            <h:inputText id="pcCorreo" value="#{portalClienteBean.correo}" a:type="email"
+                         a:autocomplete="off" a:autocapitalize="none" a:spellcheck="false"
+                         a:placeholder="correo@ejemplo.com" a:autofocus="autofocus" />
+
+            <label for="pcClave">Contraseña</label>
+            <h:inputText id="pcClave" value="#{portalClienteBean.clave}" styleClass="clave-oculta"
+                         a:autocomplete="off" a:autocapitalize="none" a:spellcheck="false"
+                         a:placeholder="Su código de socio" />
+
+            <h:commandButton value="Ingresar" action="#{portalClienteBean.ingresar}" styleClass="btn-ingresar" />
+
+            <ui:fragment rendered="#{not empty portalClienteBean.error}">
+                <div class="login-error" role="alert">#{portalClienteBean.error}</div>
+            </ui:fragment>
+            <div class="login-ayuda">Su contraseña es su código de socio. Si no lo recuerda, consúltelo en recepción.</div>
+        </h:form>
+    </div>
+</ui:fragment>
+
+<!-- ======================= PANEL DEL SOCIO ======================= -->
+<ui:fragment rendered="#{portalClienteBean.autenticado}">
+<main>
+    <!-- Avisos -->
+    <ui:fragment rendered="#{not portalClienteBean.datos.tieneMembresia}">
+        <div class="aviso mostrar err" role="status">No tiene una membresía activa. Acérquese a recepción para inscribirse o renovar.</div>
+    </ui:fragment>
+    <ui:fragment rendered="#{portalClienteBean.datos.tieneMembresia and portalClienteBean.datos.claseEstado eq 'pendiente'}">
+        <div class="aviso mostrar warn" role="status">Su membresía N° #{portalClienteBean.datos.nroSuscripcion} está pendiente de pago.</div>
+    </ui:fragment>
+    <ui:fragment rendered="#{portalClienteBean.datos.tieneMembresia and portalClienteBean.datos.claseEstado eq 'vencida'}">
+        <div class="aviso mostrar err" role="status">Su membresía venció. Renuévela en recepción para seguir entrenando.</div>
+    </ui:fragment>
+    <ui:fragment rendered="#{portalClienteBean.datos.tieneMembresia and portalClienteBean.datos.claseEstado eq 'por-vencer'}">
+        <div class="aviso mostrar warn" role="status">Su membresía vence en #{portalClienteBean.datos.diasRestantes} día(s). Renueve a tiempo.</div>
+    </ui:fragment>
+    <ui:fragment rendered="#{portalClienteBean.datos.conDeuda}">
+        <div class="aviso mostrar err" role="status">
+            Tiene un saldo pendiente de S/ <h:outputText value="#{portalClienteBean.datos.totalDeuda}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText>.
+        </div>
+    </ui:fragment>
+
+    <!-- Membresía actual -->
+    <section class="hero" aria-label="Mi membresía">
+        <div>
+            <h1>Hola, #{portalClienteBean.datos.primerNombre}</h1>
+            <div class="cod">Código de socio: #{portalClienteBean.datos.clienteId}<ui:fragment rendered="#{portalClienteBean.datos.tieneMembresia}"> · Membresía N° #{portalClienteBean.datos.nroSuscripcion}</ui:fragment></div>
+            <div class="plan">#{portalClienteBean.datos.tieneMembresia ? portalClienteBean.datos.plan : 'Sin membresía'}</div>
+            <span class="estado #{portalClienteBean.datos.claseEstado}">#{portalClienteBean.datos.textoEstado}</span>
+        </div>
+        <div class="dias">
+            <div class="num">#{portalClienteBean.datos.diasRestantes lt 0 ? 0 : portalClienteBean.datos.diasRestantes}</div>
+            <div class="lbl">#{portalClienteBean.datos.diasRestantes lt 0 ? 'Membresía vencida' : (portalClienteBean.datos.diasRestantes eq 1 ? 'día restante' : 'días restantes')}</div>
+            <div class="barra"><i style="width:#{portalClienteBean.datos.porcentajeUsado}%"></i></div>
+            <div class="rango">
+                <span><h:outputText value="#{portalClienteBean.datos.fechaInicio}"><f:convertDateTime type="localDate" pattern="dd/MM/yyyy" /></h:outputText></span>
+                <span><h:outputText value="#{portalClienteBean.datos.fechaFin}"><f:convertDateTime type="localDate" pattern="dd/MM/yyyy" /></h:outputText></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resumen -->
+    <section class="grid" aria-label="Resumen">
+        <div class="card">
+            <small>Valor de la membresía activa</small>
+            <div class="valor">S/ <h:outputText value="#{portalClienteBean.datos.valorMembresia}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></div>
+            <div class="sub">#{empty portalClienteBean.datos.frecuencia ? '' : 'Frecuencia: ' += portalClienteBean.datos.frecuencia}</div>
+        </div>
+        <div class="card">
+            <small>Clases asistidas</small>
+            <div class="valor">#{portalClienteBean.datos.clasesAsistidas}#{portalClienteBean.datos.clasesPermitidas gt 0 ? ' de ' += portalClienteBean.datos.clasesPermitidas : ''}</div>
+            <div class="sub">#{portalClienteBean.datos.clasesRestantes lt 0 ? 'Ingresos ilimitados' : 'Le quedan ' += portalClienteBean.datos.clasesRestantes += ' clase(s)'}</div>
+        </div>
+        <div class="card">
+            <small>Fecha de vencimiento</small>
+            <div class="valor"><h:outputText value="#{portalClienteBean.datos.fechaFin}"><f:convertDateTime type="localDate" pattern="dd/MM/yyyy" /></h:outputText></div>
+            <div class="sub">#{portalClienteBean.datos.diasRestantes lt 0 ? 'Renueve para volver a entrenar' : (portalClienteBean.datos.diasRestantes eq 0 ? 'Vence hoy' : 'Le quedan ' += portalClienteBean.datos.diasRestantes += ' días')}</div>
+        </div>
+        <div class="card deuda #{portalClienteBean.datos.conDeuda ? 'si' : 'no'}">
+            <small>Saldo pendiente</small>
+            <div class="valor">S/ <h:outputText value="#{portalClienteBean.datos.totalDeuda}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></div>
+            <div class="sub">#{portalClienteBean.datos.conDeuda ? 'Acérquese a recepción para regularizar' : 'Está al día, ¡gracias!'}</div>
+        </div>
+    </section>
+
+    <div class="dos">
+        <!-- Cronograma de clases -->
+        <section class="seccion">
+            <h2>Cronograma de clases</h2>
+            <div class="tabla-wrap">
+                <table>
+                    <thead><tr><th>N°</th><th>Rutina</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        <ui:repeat value="#{portalClienteBean.datos.cronograma}" var="c">
+                            <tr>
+                                <td>#{c.secuencia}</td>
+                                <td>#{c.rutina}</td>
+                                <td><span class="tag #{c.asistio ? 'asistio' : 'falta'}">#{c.asistio ? 'Asistió' : 'Pendiente'}</span></td>
+                            </tr>
+                        </ui:repeat>
+                        <ui:fragment rendered="#{empty portalClienteBean.datos.cronograma}">
+                            <tr><td class="vacio" colspan="3">No hay cronograma de clases para esta membresía.</td></tr>
+                        </ui:fragment>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Datos del socio -->
+        <section class="seccion">
+            <h2>Mis datos</h2>
+            <div class="tabla-wrap">
+                <table>
+                    <tbody>
+                        <tr><th>Nombre</th><td>#{portalClienteBean.datos.nombre}</td></tr>
+                        <tr><th>DNI</th><td>#{portalClienteBean.datos.dni}</td></tr>
+                        <tr><th>Teléfono</th><td>#{portalClienteBean.datos.telefono}</td></tr>
+                        <tr><th>Correo</th><td>#{portalClienteBean.datos.correo}</td></tr>
+                        <tr><th>Dirección</th><td>#{portalClienteBean.datos.direccion}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Deudas -->
+    <section class="seccion">
+        <h2>Pagos pendientes</h2>
+        <div class="tabla-wrap">
+            <table>
+                <thead><tr><th>Documento</th><th>Emisión</th><th>Vence</th><th>Monto</th><th>Pagado</th><th>Debe</th><th>Estado</th></tr></thead>
+                <tbody>
+                    <ui:repeat value="#{portalClienteBean.datos.deudas}" var="x">
+                        <tr>
+                            <td>#{x.documento}</td>
+                            <td><h:outputText value="#{x.fechaEmision}"><f:convertDateTime type="localDate" pattern="dd/MM/yyyy" /></h:outputText></td>
+                            <td><h:outputText value="#{x.fechaVencimiento}"><f:convertDateTime type="localDate" pattern="dd/MM/yyyy" /></h:outputText></td>
+                            <td>S/ <h:outputText value="#{x.monto}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                            <td>S/ <h:outputText value="#{x.pagado}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                            <td>S/ <h:outputText value="#{x.saldo}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                            <td><span class="tag pendiente">#{x.vencida ? 'Vencida' : 'Pendiente'}</span></td>
+                        </tr>
+                    </ui:repeat>
+                    <ui:fragment rendered="#{empty portalClienteBean.datos.deudas}">
+                        <tr><td class="vacio" colspan="7">No tiene pagos pendientes.</td></tr>
+                    </ui:fragment>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Clases asistidas -->
+    <section class="seccion">
+        <h2>Mis clases asistidas</h2>
+        <div class="tabla-wrap">
+            <table>
+                <thead><tr><th>Día</th><th>Fecha</th><th>Hora de ingreso</th></tr></thead>
+                <tbody>
+                    <ui:repeat value="#{portalClienteBean.datos.asistencias}" var="as">
+                        <tr>
+                            <td>#{as.dia gt 0 ? as.dia : ''}</td>
+                            <td><h:outputText value="#{as.fecha}"><f:convertDateTime type="localDate" pattern="dd/MM/yyyy" /></h:outputText></td>
+                            <td><h:outputText value="#{as.hora}"><f:convertDateTime type="localDateTime" pattern="hh:mm a" /></h:outputText></td>
+                        </tr>
+                    </ui:repeat>
+                    <ui:fragment rendered="#{empty portalClienteBean.datos.asistencias}">
+                        <tr><td class="vacio" colspan="3">Todavía no registra asistencias. ¡Lo esperamos!</td></tr>
+                    </ui:fragment>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</ui:fragment>
+
+<footer>Xport Fitness Gym</footer>
+</h:body>
+</html>

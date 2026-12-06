@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Actualizar Stock de Inventario: misma estructura que frm_Actualizar_Stock_InventarioXAlmacenes (SistemaComercial).
+     Criterio de búsqueda (F1 Código o Nombre, F2 Código de Barra, F3 Categoría, F5 Marca), grilla con
+     STOCK SISTEMA, STOCK REAL (editable, solo números) y DIFERENCIA, Actualizar [F4], Reporte de
+     inconsistencias [F6] y Salir [ESC]. Controlador: actualizarStockBean. Menú: Almacén > Actualizar Stock. -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:pt="jakarta.faces.passthrough" template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="actualizarStock" />
+    <ui:param name="menuSubmenu" value="" />
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{actualizarStockBean.verificarAcceso}" />
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Actualizar Stock de Inventario | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+        <link rel="stylesheet" href="#{request.contextPath}/css/gastos.css" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/productos-dashboard.css" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/actualizar-stock.css?v=2" />
+    </ui:define>
+    <ui:define name="content">
+    <main class="gastos-main productos-main stock-main">
+
+        <header class="gastos-header">
+            <div>
+                <p class="gastos-eyebrow">CONTROL DE INVENTARIO</p>
+                <h1>Actualizar stock de inventario</h1>
+                <p class="gastos-subtitle">
+                    Busque los artículos, escriba en Stock Real lo que contó y presione Actualizar [F4].
+                    La diferencia queda registrada en el Reporte de inconsistencias.
+                </p>
+            </div>
+        </header>
+
+        <section class="contenido-card movimientos-card">
+
+            <div class="card-heading movimientos-heading">
+                <div>
+                    <h2>Artículos a actualizar</h2>
+                    <p>#{actualizarStockBean.descripcionLista}</p>
+                </div>
+                <span class="movimientos-count">#{actualizarStockBean.filas.size()} #{actualizarStockBean.filas.size() eq 1 ? 'artículo' : 'artículos'}</span>
+            </div>
+
+            <h:messages id="mensajesGlobales" globalOnly="true" layout="list" styleClass="mensajes-stock"
+                        infoClass="msj-info" errorClass="msj-error" />
+
+            <h:form id="frmActualizarStock" prependId="false">
+
+                <!-- Condición de búsqueda (groupBox1 del WinForm) -->
+                <div class="criterios-busqueda" role="radiogroup" aria-label="Condición de búsqueda">
+                    <span class="criterios-titulo"><i class="fa-solid fa-filter"></i> Buscar por:</span>
+                    <h:selectOneRadio id="criterio" value="#{actualizarStockBean.criterio}"
+                                      layout="lineDirection" styleClass="criterios-opciones">
+                        <f:selectItem itemLabel="Código o Nombre [F1]" itemValue="CODNOMBRE" />
+                        <f:selectItem itemLabel="Código de Barra [F2]" itemValue="BARRA" />
+                        <f:selectItem itemLabel="Categoría [F3]" itemValue="CATEGORIA" />
+                        <f:selectItem itemLabel="Marca [F5]" itemValue="MARCA" />
+                    </h:selectOneRadio>
+                </div>
+
+                <div class="productos-toolbar toolbar-busqueda">
+                    <!-- txtcodbarra: código, nombre o código de barra -->
+                    <label class="busqueda-productos" id="cajaTexto"
+                           style="#{actualizarStockBean.criterio eq 'CATEGORIA' or actualizarStockBean.criterio eq 'MARCA' ? 'display:none' : ''}">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <h:inputText id="texto" value="#{actualizarStockBean.texto}" pt:autocomplete="off"
+                                     pt:aria-label="Texto a buscar"
+                                     pt:placeholder="#{actualizarStockBean.criterio eq 'BARRA' ? 'Escanee o escriba el código de barra...' : 'Código o nombre del artículo (vacío = todos)...'}" />
+                    </label>
+
+                    <!-- cbocategoria con categorías -->
+                    <label class="filtro-productos" id="cajaCategoria"
+                           style="#{actualizarStockBean.criterio eq 'CATEGORIA' ? '' : 'display:none'}">
+                        <i class="fa-solid fa-tags"></i>
+                        <h:selectOneMenu id="categoria" value="#{actualizarStockBean.categoriaId}" pt:aria-label="Categoría"
+                                         onchange="document.getElementById('btnBuscar').click()">
+                            <f:selectItem itemLabel="Seleccione la categoría" itemValue="0" />
+                            <f:selectItems value="#{actualizarStockBean.listaCategorias}" var="c"
+                                           itemValue="#{c.categoria_ID}" itemLabel="#{c.nombre}" />
+                        </h:selectOneMenu>
+                    </label>
+
+                    <!-- cbocategoria con marcas -->
+                    <label class="filtro-productos" id="cajaMarca"
+                           style="#{actualizarStockBean.criterio eq 'MARCA' ? '' : 'display:none'}">
+                        <i class="fa-solid fa-copyright"></i>
+                        <h:selectOneMenu id="marca" value="#{actualizarStockBean.marcaId}" pt:aria-label="Marca"
+                                         onchange="document.getElementById('btnBuscar').click()">
+                            <f:selectItem itemLabel="Seleccione la marca" itemValue="0" />
+                            <f:selectItems value="#{actualizarStockBean.listaMarcas}" var="m"
+                                           itemValue="#{m.marca_ID}" itemLabel="#{m.nombre}" />
+                        </h:selectOneMenu>
+                    </label>
+
+                    <h:commandLink id="btnBuscar" action="#{actualizarStockBean.buscar}" styleClass="btn-toolbar btn-buscar">
+                        <i class="fa-solid fa-magnifying-glass"></i>&#160;Buscar [Enter]
+                    </h:commandLink>
+                </div>
+
+                <!-- txtdescprod: filtra la lista mostrada por descripción mientras se escribe -->
+                <h:panelGroup layout="block" styleClass="filtro-descripcion" rendered="#{not empty actualizarStockBean.filas}">
+                    <i class="fa-solid fa-filter"></i>
+                    <input type="text" id="filtroDescripcion" autocomplete="off"
+                           placeholder="Filtrar la lista por código o descripción..." aria-label="Filtrar la lista" />
+                </h:panelGroup>
+
+                <!-- dataGridView1: STOCK SISTEMA (BD), STOCK REAL (editable) y DIFERENCIA (Real - Sistema) -->
+                <div class="tabla-scroll">
+                    <table class="tabla-movimientos tabla-stock">
+                        <thead>
+                            <tr>
+                                <th class="col-codigo">Código</th>
+                                <th>Descripción</th>
+                                <th>Marca</th>
+                                <th>Categoría</th>
+                                <th class="col-unidad">U. Medida</th>
+                                <th class="col-stock">Stock Sistema</th>
+                                <th class="col-stock">Stock Real</th>
+                                <th class="col-stock">Diferencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="filasStock">
+                            <ui:repeat value="#{actualizarStockBean.filas}" var="f">
+                                <tr data-busqueda="#{f.codigo} #{f.descripcion} #{f.marca} #{f.categoria}">
+                                    <td class="col-codigo">#{f.codigo}</td>
+                                    <td>#{f.descripcion}</td>
+                                    <td>#{f.marca}</td>
+                                    <td>#{f.categoria}</td>
+                                    <td class="col-unidad">#{f.unidadMedida}</td>
+                                    <td class="col-stock col-sistema">
+                                        <h:outputText value="#{f.stockSistema}">
+                                            <f:convertNumber maxFractionDigits="2" locale="en-US" groupingUsed="false" />
+                                        </h:outputText>
+                                    </td>
+                                    <td class="col-stock">
+                                        <h:inputText value="#{f.stockReal}" styleClass="input-stock"
+                                                     pt:type="number" pt:step="any" pt:min="0" pt:inputmode="decimal"
+                                                     pt:data-sistema="#{f.stockSistema}"
+                                                     pt:aria-label="Stock real de #{f.codigo}"
+                                                     converterMessage="El stock real del artículo #{f.codigo} debe ser un número."
+                                                     validatorMessage="El stock real del artículo #{f.codigo} no puede ser negativo.">
+                                            <f:validateDoubleRange minimum="0" />
+                                        </h:inputText>
+                                    </td>
+                                    <td class="col-stock col-diferencia #{f.diferencia lt 0 ? 'dif-negativa' : (f.diferencia gt 0 ? 'dif-positiva' : '')}">
+                                        <h:outputText value="#{f.diferencia}">
+                                            <f:convertNumber maxFractionDigits="2" locale="en-US" groupingUsed="false" />
+                                        </h:outputText>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                        </tbody>
+                    </table>
+
+                    <h:panelGroup layout="block" styleClass="sin-resultados" rendered="#{empty actualizarStockBean.filas}">
+                        No hay artículos en la lista. Busque por código, nombre, código de barra, categoría o marca.
+                    </h:panelGroup>
+                </div>
+
+                <h:messages globalOnly="false" layout="list" styleClass="mensajes-stock" errorClass="msj-error"
+                            rendered="#{facesContext.validationFailed}" />
+
+                <!-- Botones del WinForm -->
+                <div class="stock-botones">
+                    <span class="stock-cambios" id="contadorCambios"></span>
+                    <h:commandLink id="btnActualizar" action="#{actualizarStockBean.actualizar}" styleClass="btn-toolbar btn-buscar"
+                                   onclick="return confirmarActualizar();">
+                        <i class="fa-solid fa-floppy-disk"></i>&#160;Actualizar [F4]
+                    </h:commandLink>
+                    <h:commandLink id="btnSalir" action="#{actualizarStockBean.salir}" immediate="true" styleClass="btn-toolbar btn-listar">
+                        <i class="fa-solid fa-right-from-bracket"></i>&#160;Salir [ESC]
+                    </h:commandLink>
+                </div>
+
+                <!-- Reporte [F6]: PDF de ajustes de stock de la fecha (ReporteAjustesStockServlet ->
+                     AlmacenFACADE.ListaInventarioAjustesStockF). Es un enlace a otra pestaña: no envía el
+                     formulario, así no se pierde lo escrito en Stock Real. -->
+                <div class="reporte-barra">
+                    <span class="reporte-titulo"><i class="fa-solid fa-file-lines"></i> Reporte de ajustes de stock del</span>
+                    <input type="date" id="fechaReporte" class="input-fecha" aria-label="Fecha del reporte"
+                           value="#{actualizarStockBean.fechaReporte}" />
+                    <a id="btnReporte" class="btn-toolbar btn-listar" target="_blank"
+                       href="#{request.contextPath}/reportes/ajustes-stock.pdf"
+                       data-base="#{request.contextPath}/reportes/ajustes-stock.pdf"
+                       onclick="this.href = this.dataset.base + '?fecha=' + encodeURIComponent(document.getElementById('fechaReporte').value);">
+                        <i class="fa-solid fa-file-pdf"></i>&#160;Reporte [F6]
+                    </a>
+                </div>
+            </h:form>
+        </section>
+
+    </main>
+    </ui:define>
+    <ui:define name="scripts">
+<script type="text/javascript">
+//<![CDATA[
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    var cajaTexto = document.getElementById("cajaTexto");
+    var cajaCategoria = document.getElementById("cajaCategoria");
+    var cajaMarca = document.getElementById("cajaMarca");
+    var texto = document.getElementById("texto");
+    var criterios = document.querySelectorAll('input[name="criterio"]');
+    var entradas = Array.prototype.slice.call(document.querySelectorAll(".input-stock"));
+    var contador = document.getElementById("contadorCambios");
+
+    // Muestra el campo que corresponde al criterio marcado (rdCodNombre / rdcodigobarra / rdcategoria / rdmarca)
+    function aplicarCriterio(valor) {
+        var esTexto = valor === "CODNOMBRE" || valor === "BARRA";
+        cajaTexto.style.display = esTexto ? "" : "none";
+        cajaCategoria.style.display = valor === "CATEGORIA" ? "" : "none";
+        cajaMarca.style.display = valor === "MARCA" ? "" : "none";
+        if (esTexto) {
+            texto.value = "";
+            texto.placeholder = valor === "BARRA"
+                ? "Escanee o escriba el código de barra..."
+                : "Código o nombre del artículo (vacío = todos)...";
+            texto.focus();
+        } else {
+            (valor === "CATEGORIA" ? cajaCategoria : cajaMarca).querySelector("select").focus();
+        }
+    }
+
+    function marcar(valor) {
+        criterios.forEach(function (r) {
+            if (r.value === valor) { r.checked = true; aplicarCriterio(valor); }
+        });
+    }
+
+    criterios.forEach(function (radio) {
+        radio.addEventListener("change", function () { if (radio.checked) aplicarCriterio(radio.value); });
+    });
+
+    // Enter en el texto = Buscar (txtcodbarra_KeyPress)
+    if (texto) {
+        texto.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnBuscar").click(); }
+            if (e.key === "ArrowDown" && entradas.length) { e.preventDefault(); entradas[0].focus(); entradas[0].select(); }
+        });
+    }
+
+    // Enter en la fecha del reporte = Reporte
+    var fecha = document.getElementById("fechaReporte");
+    if (fecha) {
+        fecha.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnReporte").click(); }
+        });
+    }
+
+    // Stock Real: calcula la Diferencia (Real - Sistema), resalta las filas con diferencia y las cuenta
+    function formato(v) {
+        return (Math.round(v * 100) / 100).toString();
+    }
+
+    function actualizarContador() {
+        var n = 0;
+        entradas.forEach(function (inp) {
+            var tr = inp.closest("tr");
+            var celda = tr.querySelector(".col-diferencia");
+            var sistema = parseFloat(inp.dataset.sistema) || 0;
+            var real = parseFloat(inp.value);
+            var vacio = inp.value.trim() === "" || isNaN(real);
+            var dif = vacio ? 0 : real - sistema;
+            if (Math.abs(dif) < 0.0001) dif = 0;
+            celda.textContent = vacio ? "-" : formato(dif);
+            celda.classList.toggle("dif-negativa", dif < 0);
+            celda.classList.toggle("dif-positiva", dif > 0);
+            var cambio = vacio || dif !== 0;
+            tr.classList.toggle("fila-modificada", cambio);
+            if (cambio) n++;
+        });
+        contador.textContent = n === 0 ? "" : n + (n === 1 ? " artículo con diferencia" : " artículos con diferencia");
+    }
+
+    // Solo datos numéricos (dataGridView1_CellValidating / EsMonto del WinForm)
+    var TECLAS_PERMITIDAS = ["Backspace", "Delete", "Tab", "Enter", "Escape", "ArrowLeft", "ArrowRight",
+                             "ArrowUp", "ArrowDown", "Home", "End", "F1", "F2", "F3", "F4", "F5", "F6"];
+    function soloNumeros(e, inp) {
+        if (e.ctrlKey || e.metaKey || TECLAS_PERMITIDAS.indexOf(e.key) >= 0) return;
+        if (/^[0-9]$/.test(e.key)) return;
+        if (e.key === "." && inp.value.indexOf(".") < 0) return;
+        e.preventDefault();   // letras, coma, signos, "e", "+", "-"
+    }
+
+    entradas.forEach(function (inp, i) {
+        inp.addEventListener("input", actualizarContador);
+        inp.addEventListener("keydown", function (e) { soloNumeros(e, inp); });
+        inp.addEventListener("paste", function (e) {
+            var dato = (e.clipboardData || window.clipboardData).getData("text").trim();
+            if (!/^[0-9]*\.?[0-9]*$/.test(dato)) e.preventDefault();
+        });
+        inp.addEventListener("focus", function () { inp.select(); });
+        // Enter o flecha abajo: siguiente fila; flecha arriba: fila anterior
+        inp.addEventListener("keydown", function (e) {
+            var destino = null;
+            if (e.key === "Enter" || e.key === "ArrowDown") destino = entradas[i + 1];
+            if (e.key === "ArrowUp") destino = entradas[i - 1];
+            if (e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp") e.preventDefault();
+            if (destino) { destino.focus(); }
+        });
+    });
+    actualizarContador();
+
+    // txtdescprod: filtra las filas mostradas mientras se escribe (no consulta la BD)
+    var filtro = document.getElementById("filtroDescripcion");
+    if (filtro) {
+        filtro.addEventListener("input", function () {
+            var t = filtro.value.trim().toLowerCase();
+            document.querySelectorAll("#filasStock tr").forEach(function (tr) {
+                tr.style.display = !t || tr.dataset.busqueda.toLowerCase().indexOf(t) >= 0 ? "" : "none";
+            });
+        });
+    }
+
+    window.confirmarActualizar = function () {
+        var n = entradas.filter(function (inp) { return inp.closest("tr").classList.contains("fila-modificada"); }).length;
+        if (n === 0) return true;   // el servidor avisa que no hay diferencias
+        return confirm("¿Actualizar el stock de " + n + (n === 1 ? " artículo" : " artículos")
+                       + "? La diferencia se registrará en el reporte de ajustes de stock.");
+    };
+
+    // F1 Código/Nombre, F2 Código de Barra, F3 Categoría, F5 Marca, F4 Actualizar, F6 Reporte, ESC Salir
+    document.addEventListener("keydown", function (e) {
+        switch (e.key) {
+            case "F1": e.preventDefault(); marcar("CODNOMBRE"); break;
+            case "F2": e.preventDefault(); marcar("BARRA"); break;
+            case "F3": e.preventDefault(); marcar("CATEGORIA"); break;
+            case "F5": e.preventDefault(); marcar("MARCA"); break;
+            case "F4": e.preventDefault(); document.getElementById("btnActualizar").click(); break;
+            case "F6": e.preventDefault(); document.getElementById("btnReporte").click(); break;
+            case "Escape": e.preventDefault(); document.getElementById("btnSalir").click(); break;
+        }
+    });
+
+    // Al abrir o después de buscar: foco en el primer Stock Real (si hay lista) o en el texto
+    if (entradas.length && document.activeElement === document.body) {
+        entradas[0].focus();
+    } else if (texto && cajaTexto.style.display !== "none") {
+        texto.focus();
+    }
+});
+//]]>
+</script>
+    </ui:define>
+</ui:composition>

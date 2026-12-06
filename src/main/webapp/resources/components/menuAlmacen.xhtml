@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!-- Submenú Almacén del menú lateral (menuLateral.xhtml): Ver Existencias de Almacén y Actualizar Stock de Inventario.
+     Se abre y marca la opción activa con menuOpcion de cada página: 'almacen' (Almacen.xhtml) y
+     'actualizarStock' (ActualizarStockInventario.xhtml, solo administrador). -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html">
+<cc:interface>
+    <cc:attribute name="opcion" type="java.lang.String" default=""/>
+</cc:interface>
+<cc:implementation>
+    <li class="menu-desplegable #{cc.attrs.opcion eq 'almacen' or cc.attrs.opcion eq 'actualizarStock' ? 'abierto' : ''}" id="menuAlmacen">
+        <a href="#" class="menu-enlace" onclick="toggleSubmenu(event, 'submenuAlmacen')"
+           aria-expanded="#{cc.attrs.opcion eq 'almacen' or cc.attrs.opcion eq 'actualizarStock'}">
+            <i class="fa-solid fa-warehouse"></i><span>Almacén</span>
+            <i class="fa-solid fa-chevron-down flecha-submenu"></i>
+        </a>
+        <ul class="submenu" id="submenuAlmacen">
+            <li class="#{cc.attrs.opcion eq 'almacen' ? 'submenu-activo' : ''}">
+                <h:link outcome="/Almacen.xhtml"><i class="fa-solid fa-list"></i><span>Ver Existencias de Almacén</span></h:link>
+            </li>
+            <ui:fragment rendered="#{sessionScope.esAdmin}">
+                <li class="#{cc.attrs.opcion eq 'actualizarStock' ? 'submenu-activo' : ''}">
+                    <h:link outcome="/ActualizarStockInventario.xhtml"><i class="fa-solid fa-boxes-stacked"></i><span>Actualizar Stock Inventario</span></h:link>
+                </li>
+            </ui:fragment>
+        </ul>
+    </li>
+</cc:implementation>
+</html>

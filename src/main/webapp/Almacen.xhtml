@@ -1,0 +1,909 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:pt="jakarta.faces.passthrough" xmlns:app="jakarta.faces.composite/components" template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="almacen" />
+    <ui:param name="menuSubmenu" value="" />
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{almacenBean.prepararListado}" />
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Almacén | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+<!-- ESTILOS DEL PROYECTO -->
+    
+
+    <link rel="stylesheet"
+          href="#{request.contextPath}/css/gastos.css" />
+
+    <link rel="stylesheet"
+          href="#{request.contextPath}/css/productos-dashboard.css" />
+
+    <link rel="stylesheet"
+          href="#{request.contextPath}/css/almacen.css" />
+
+    <link rel="stylesheet"
+          href="#{request.contextPath}/css/catalogo.css" />
+
+    
+
+    
+
+    <style>
+        /* CONTENIDO PRINCIPAL */
+
+        .almacen-main {
+            min-width: 0;
+        }
+
+        .almacen-header {
+            margin-bottom: 24px;
+        }
+
+        .almacen-volver {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        /* TARJETAS DE RESUMEN */
+
+        .almacen-resumen .resumen-value {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .almacen-card-unidades .resumen-icon {
+            color: #2864F0;
+            background: #EAF0FF;
+        }
+
+        .almacen-card-alerta .resumen-icon {
+            color: #D97706;
+            background: #FFF4DF;
+        }
+
+        /* BARRAS DE EXISTENCIAS */
+
+        .almacen-alertas {
+            margin-bottom: 24px;
+        }
+
+        .almacen-barras {
+            display: flex;
+            flex-direction: column;
+            gap: 21px;
+            padding: 20px 22px 24px;
+        }
+
+        .almacen-barra-item {
+            min-width: 0;
+        }
+
+        .almacen-barra-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 9px;
+            color: #41516B;
+            font-size: 12px;
+        }
+
+        .almacen-barra-meta strong {
+            color: #10234D;
+            font-size: 12px;
+        }
+
+        .almacen-barra-fondo {
+            width: 100%;
+            height: 9px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: #EDF1F7;
+        }
+
+        .almacen-barra {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: inherit;
+            transition: width .3s ease;
+        }
+
+        .almacen-barra-disponible {
+            background: #18BD70;
+        }
+
+        .almacen-barra-bajo {
+            background: #F0AD38;
+        }
+
+        .almacen-barra-agotado {
+            background: #E35454;
+        }
+
+        .almacen-resumen-alerta {
+            padding: 0 22px 20px;
+            color: #75829A;
+            font-size: 11px;
+        }
+
+        /* UBICACIONES */
+
+        .almacen-ubicaciones {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px 22px 24px;
+        }
+
+        .almacen-ubicacion {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .ubicacion-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #EAF0FF;
+            color: #2864F0;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .ubicacion-chip.verde {
+            background: #E5F9EF;
+            color: #168653;
+        }
+
+        .ubicacion-chip.morado {
+            background: #F1EAFE;
+            color: #7950C9;
+        }
+
+        .almacen-ubicacion strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #10234D;
+            font-size: 12px;
+        }
+
+        .almacen-ubicacion small {
+            display: block;
+            color: #75829A;
+            font-size: 11px;
+        }
+
+        /* BÚSQUEDA Y FILTROS (caja: criterio Por Nombre / Categoría / Marca, campo, acciones y estado) */
+
+        .almacen-filtros {
+            margin: 0 22px 18px;
+            padding: 14px 16px;
+            border: 1px solid #DCE5F1;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #F8FAFD 0%, #FFFFFF 100%);
+        }
+
+        .filtros-criterio,
+        .filtros-estado {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            font-size: 12px;
+        }
+
+        .filtros-criterio { margin-bottom: 12px; }
+
+        .filtros-estado {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #DCE5F1;
+        }
+
+        .filtros-titulo {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 64px;
+            color: #10234D;
+            font-weight: 700;
+        }
+
+        .filtros-fila {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Campo de búsqueda: texto o combo, con el mismo aspecto */
+        .filtro-campo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 340px;
+            min-width: 200px;
+            height: 44px;
+            padding: 0 10px 0 14px;
+            border: 1px solid #CFD9EA;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: #75829A;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .filtro-campo:focus-within {
+            border-color: #2864F0;
+            box-shadow: 0 0 0 4px rgba(40, 100, 240, .12);
+            color: #2864F0;
+        }
+
+        .filtro-campo input,
+        .filtro-campo select {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #10234D;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .filtro-campo select { cursor: pointer; }
+
+        .filtro-tecla {
+            padding: 2px 7px;
+            border: 1px solid #D8DFEA;
+            border-bottom-width: 2px;
+            border-radius: 6px;
+            background: #F4F7FB;
+            color: #75829A;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .filtro-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-filtro {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 44px;
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+
+        .btn-filtro-buscar { background: #2864F0; color: #FFFFFF; }
+        .btn-filtro-buscar:hover { background: #174CC5; }
+        .btn-filtro-limpiar { background: #FFFFFF; border-color: #CFD9EA; color: #34435E; }
+        .btn-filtro-limpiar:hover { background: #EDF1F7; }
+        .btn-filtro-reporte { background: #102653; color: #FFFFFF; }
+        .btn-filtro-reporte:hover { background: #1B3A7A; }
+
+        /* Chips: h:selectOneRadio se dibuja como tabla; se muestra como una fila de botones redondeados */
+        .chips,
+        .chips tbody,
+        .chips tr {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0;
+            border: 0;
+        }
+
+        .chips td {
+            display: inline-flex;
+            padding: 0;
+            border: 0;
+        }
+
+        .chips input[type="radio"] {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: 0;
+            opacity: 0;
+        }
+
+        .chips label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border: 1px solid #D8DFEA;
+            border-radius: 999px;
+            background: #FFFFFF;
+            color: #475569;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+
+        .chips label:hover { border-color: #2864F0; color: #2864F0; }
+
+        .chips input[type="radio"]:focus-visible + label {
+            outline: 2px solid #2864F0;
+            outline-offset: 2px;
+        }
+
+        /* Criterio elegido: azul */
+        .criterio-chips input[type="radio"]:checked + label {
+            border-color: #2864F0;
+            background: #2864F0;
+            color: #FFFFFF;
+        }
+
+        /* Estado: punto de color (Todos, Disponible, Stock bajo, Agotado); el elegido en azul marino */
+        .estado-chips label::before {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #94A3B8;
+            content: "";
+        }
+
+        .estado-chips td:nth-child(2) label::before { background: #18BD70; }
+        .estado-chips td:nth-child(3) label::before { background: #F0AD38; }
+        .estado-chips td:nth-child(4) label::before { background: #E35454; }
+
+        .estado-chips input[type="radio"]:checked + label {
+            border-color: #102653;
+            background: #102653;
+            color: #FFFFFF;
+        }
+
+        /* TABLA */
+
+        .almacen-tabla {
+            width: 100%;
+            min-width: 850px;
+        }
+
+        .almacen-tabla td {
+            vertical-align: middle;
+        }
+
+        .almacen-producto {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 180px;
+        }
+
+        .almacen-producto-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 37px;
+            height: 37px;
+            border-radius: 9px;
+            background: #EAF0FF;
+            color: #2864F0;
+        }
+
+        .almacen-producto-info strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #10234D;
+            font-size: 12px;
+        }
+
+        .almacen-producto-info small {
+            display: block;
+            color: #75829A;
+            font-size: 10px;
+        }
+
+        .ubicacion-tabla {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            color: #41516B;
+            font-size: 12px;
+        }
+
+        .ubicacion-tabla i {
+            color: #2864F0;
+        }
+
+        .almacen-stock {
+            color: #10234D;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .almacen-stock.alerta {
+            color: #B77908;
+        }
+
+        .almacen-stock.agotado {
+            color: #C62828;
+        }
+
+        .almacen-estado {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .almacen-estado::before {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .almacen-estado.disponible {
+            color: #168653;
+        }
+
+        .almacen-estado.bajo {
+            color: #B77908;
+        }
+
+        .almacen-estado.agotado {
+            color: #C62828;
+        }
+
+        .almacen-vacio {
+            padding: 30px !important;
+            text-align: center;
+            color: #75829A !important;
+        }
+
+        .almacen-nota {
+            margin: 18px 22px 20px;
+            color: #75829A;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .almacen-nota i {
+            margin-right: 5px;
+        }
+
+        @media (max-width: 760px) {
+            .almacen-filtros {
+                margin-right: 16px;
+                margin-left: 16px;
+            }
+
+            .filtro-campo,
+            .filtro-acciones {
+                flex-basis: 100%;
+            }
+
+            .btn-filtro {
+                flex: 1;
+            }
+
+            .almacen-barras,
+            .almacen-ubicaciones {
+                padding-right: 16px;
+                padding-left: 16px;
+            }
+        }
+    </style>
+    </ui:define>
+    <ui:define name="content">
+<!-- CONTENIDO PRINCIPAL -->
+    <main class="gastos-main almacen-main">
+
+        <!-- CABECERA -->
+        <header class="gastos-header almacen-header">
+            <div>
+                <p class="gastos-eyebrow">CONTROL DE INVENTARIO</p>
+
+                <h1>Almacén</h1>
+
+                <p class="gastos-subtitle">
+                    Consulta las existencias, ubicaciones y alertas de reposición.
+                </p>
+            </div>
+
+            <a class="periodo almacen-volver"
+               href="#{request.contextPath}/Productos.xhtml">
+                <i class="fa-solid fa-box"></i>
+                <span>Ver productos</span>
+            </a>
+        </header>
+
+        <!-- TARJETAS DE RESUMEN -->
+        <section class="resumen-grid almacen-resumen"
+                 aria-label="Resumen del almacén">
+
+            <article class="resumen-card">
+                <div class="resumen-icon">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+
+                <p class="resumen-label">Productos registrados</p>
+                <p class="resumen-value" id="totalProductos">#{almacenBean.totalProductos}</p>
+
+                <span class="resumen-foot">
+                    <i class="fa-solid fa-layer-group"></i>
+                    En el inventario
+                </span>
+            </article>
+
+            <article class="resumen-card almacen-card-unidades">
+                <div class="resumen-icon">
+                    <i class="fa-solid fa-cubes-stacked"></i>
+                </div>
+
+                <p class="resumen-label">Unidades disponibles</p>
+                <p class="resumen-value" id="unidadesDisponibles"><h:outputText value="#{almacenBean.unidadesDisponibles}"><f:convertNumber maxFractionDigits="2" /></h:outputText></p>
+
+                <span class="resumen-foot">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Stock total actual
+                </span>
+            </article>
+
+            <article class="resumen-card almacen-card-alerta">
+                <div class="resumen-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+
+                <p class="resumen-label">Requieren reposición</p>
+                <p class="resumen-value" id="totalReposicion">#{almacenBean.requierenReposicion}</p>
+
+                <span class="resumen-foot">
+                    <i class="fa-solid fa-arrow-rotate-right"></i>
+                    Bajo stock o agotados
+                </span>
+            </article>
+
+        </section>
+
+        <!-- ESTADO Y UBICACIONES -->
+        <section class="analisis-grid almacen-alertas"
+                 aria-label="Estado de existencias">
+
+            <!-- ESTADO DE EXISTENCIAS -->
+            <article class="contenido-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Estado de existencias</h2>
+                        <p>Productos que requieren atención</p>
+                    </div>
+
+                    <i class="fa-solid fa-chart-column heading-icon"></i>
+                </div>
+
+                <div class="almacen-barras">
+
+                    <div class="almacen-barra-item">
+                        <div class="almacen-barra-meta">
+                            <span>Disponibles</span>
+                            <strong id="cantidadDisponibles">#{almacenBean.textoProductos(almacenBean.productosDisponibles)}</strong>
+                        </div>
+
+                        <div class="almacen-barra-fondo">
+                            <span class="almacen-barra almacen-barra-disponible"
+                                  id="barraDisponible" style="width: #{almacenBean.porcentajeDisponible}%;"></span>
+                        </div>
+                    </div>
+
+                    <div class="almacen-barra-item">
+                        <div class="almacen-barra-meta">
+                            <span>Stock bajo</span>
+                            <strong id="cantidadStockBajo">#{almacenBean.textoProductos(almacenBean.productosStockBajo)}</strong>
+                        </div>
+
+                        <div class="almacen-barra-fondo">
+                            <span class="almacen-barra almacen-barra-bajo"
+                                  id="barraStockBajo" style="width: #{almacenBean.porcentajeStockBajo}%;"></span>
+                        </div>
+                    </div>
+
+                    <div class="almacen-barra-item">
+                        <div class="almacen-barra-meta">
+                            <span>Agotados</span>
+                            <strong id="cantidadAgotados">#{almacenBean.textoProductos(almacenBean.productosAgotados)}</strong>
+                        </div>
+
+                        <div class="almacen-barra-fondo">
+                            <span class="almacen-barra almacen-barra-agotado"
+                                  id="barraAgotados" style="width: #{almacenBean.porcentajeAgotado}%;"></span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="almacen-resumen-alerta">
+                    Se considera stock bajo cuando quedan 5 unidades o menos,
+                    siempre que el producto no esté agotado.
+                </p>
+            </article>
+
+            <!-- UBICACIONES DEL ALMACÉN -->
+            <article class="contenido-card almacen-nota-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Ubicaciones</h2>
+                        <p>Organización del almacén</p>
+                    </div>
+
+                    <i class="fa-solid fa-warehouse heading-icon"></i>
+                </div>
+
+                <div class="almacen-ubicaciones">
+
+                    <div class="almacen-ubicacion">
+                        <span class="ubicacion-chip">A</span>
+
+                        <span>
+                            <strong>Suplementos</strong>
+                            <small>Estantes A-01 a A-03</small>
+                        </span>
+                    </div>
+
+                    <div class="almacen-ubicacion">
+                        <span class="ubicacion-chip verde">B</span>
+
+                        <span>
+                            <strong>Accesorios</strong>
+                            <small>Estantes B-01 a B-02</small>
+                        </span>
+                    </div>
+
+                    <div class="almacen-ubicacion">
+                        <span class="ubicacion-chip morado">C</span>
+
+                        <span>
+                            <strong>Ropa deportiva</strong>
+                            <small>Estantes C-01 a C-02</small>
+                        </span>
+                    </div>
+
+                </div>
+            </article>
+
+        </section>
+
+        <!-- INVENTARIO -->
+        <section class="contenido-card almacen-listado">
+
+            <div class="card-heading movimientos-heading">
+                <div>
+                    <h2>Inventario del almacén</h2>
+                    <p>#{almacenBean.descripcionFiltro}</p>
+                </div>
+
+                <span class="movimientos-count" id="cantidadResultados">
+                    #{almacenBean.totalResultados} #{almacenBean.totalResultados eq 1 ? 'resultado' : 'resultados'}
+                </span>
+            </div>
+
+            <!-- BÚSQUEDA Y FILTROS: Por Nombre / Por Categoría / Por Marca + estado + Buscar / Limpiar / Reporte PDF -->
+            <h:form id="frmAlmacen" prependId="false" styleClass="almacen-filtros">
+
+                <!-- 1. Criterio: muestra el texto o el combo que corresponde (JS, sin ir al servidor) -->
+                <div class="filtros-criterio">
+                    <span class="filtros-titulo"><i class="fa-solid fa-sliders"></i> Buscar:</span>
+                    <h:selectOneRadio id="criterioAlmacen" value="#{almacenBean.criterio}" layout="lineDirection"
+                                      styleClass="chips criterio-chips">
+                        <f:selectItem itemValue="NOMBRE" itemLabel="Por Nombre" />
+                        <f:selectItem itemValue="CATEGORIA" itemLabel="Por Categoría" />
+                        <f:selectItem itemValue="MARCA" itemLabel="Por Marca" />
+                    </h:selectOneRadio>
+                </div>
+
+                <!-- 2. Campo según el criterio + acciones -->
+                <div class="filtros-fila">
+                    <label class="filtro-campo" id="campoNombre" for="buscarAlmacen"
+                           style="#{almacenBean.criterio eq 'NOMBRE' ? '' : 'display:none'}">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <h:inputText id="buscarAlmacen" value="#{almacenBean.textoBusqueda}"
+                                     pt:placeholder="Escriba el nombre del producto..."
+                                     pt:aria-label="Nombre del producto"
+                                     pt:autocomplete="off" />
+                        <kbd class="filtro-tecla" title="Pulse Enter para buscar">Enter</kbd>
+                    </label>
+
+                    <!-- Al elegir una categoría o marca se busca de inmediato -->
+                    <label class="filtro-campo" id="campoCategoria" for="categoriaAlmacen"
+                           style="#{almacenBean.criterio eq 'CATEGORIA' ? '' : 'display:none'}">
+                        <i class="fa-solid fa-tags"></i>
+                        <h:selectOneMenu id="categoriaAlmacen" value="#{almacenBean.categoriaId}" pt:aria-label="Categoría"
+                                         onchange="document.getElementById('btnBuscarAlmacen').click();">
+                            <f:selectItem itemValue="0" itemLabel="Todas las categorías" />
+                            <f:selectItems value="#{almacenBean.listaCategorias}" var="c"
+                                           itemValue="#{c.categoria_ID}" itemLabel="#{c.nombre}" />
+                        </h:selectOneMenu>
+                    </label>
+
+                    <label class="filtro-campo" id="campoMarca" for="marcaAlmacen"
+                           style="#{almacenBean.criterio eq 'MARCA' ? '' : 'display:none'}">
+                        <i class="fa-solid fa-copyright"></i>
+                        <h:selectOneMenu id="marcaAlmacen" value="#{almacenBean.marcaId}" pt:aria-label="Marca"
+                                         onchange="document.getElementById('btnBuscarAlmacen').click();">
+                            <f:selectItem itemValue="0" itemLabel="Todas las marcas" />
+                            <f:selectItems value="#{almacenBean.listaMarcas}" var="mc"
+                                           itemValue="#{mc.marca_ID}" itemLabel="#{mc.nombre}" />
+                        </h:selectOneMenu>
+                    </label>
+
+                    <div class="filtro-acciones">
+                        <h:commandLink id="btnBuscarAlmacen" action="#{almacenBean.buscar}" styleClass="btn-filtro btn-filtro-buscar">
+                            <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                        </h:commandLink>
+                        <h:commandLink id="btnLimpiarAlmacen" action="#{almacenBean.limpiar}" immediate="true"
+                                       styleClass="btn-filtro btn-filtro-limpiar" title="Quitar los filtros">
+                            <i class="fa-solid fa-eraser"></i> Limpiar
+                        </h:commandLink>
+                        <!-- Reporte PDF con JasperReports (ReporteExistenciasServlet): mismo filtro de la pantalla -->
+                        <h:outputLink id="btnReporteAlmacen" value="#{request.contextPath}/reportes/existencias-almacen.pdf"
+                                      target="_blank" styleClass="btn-filtro btn-filtro-reporte"
+                                      title="Reporte PDF de existencias con el filtro aplicado (otra pestaña)">
+                            <f:param name="criterio" value="#{almacenBean.criterio}" />
+                            <f:param name="texto" value="#{almacenBean.textoBusqueda}" />
+                            <f:param name="categoria" value="#{almacenBean.categoriaId}" />
+                            <f:param name="marca" value="#{almacenBean.marcaId}" />
+                            <f:param name="estado" value="#{almacenBean.estadoFiltro}" />
+                            <f:param name="desc" value="#{almacenBean.descripcionFiltro}" />
+                            <i class="fa-solid fa-file-pdf"></i> Reporte
+                        </h:outputLink>
+                    </div>
+                </div>
+
+                <!-- 3. Estado del stock (se combina con el criterio) -->
+                <div class="filtros-estado">
+                    <span class="filtros-titulo"><i class="fa-solid fa-filter"></i> Estado:</span>
+                    <h:selectOneRadio id="filtroEstado" value="#{almacenBean.estadoFiltro}" layout="lineDirection"
+                                      styleClass="chips estado-chips" onchange="document.getElementById('btnBuscarAlmacen').click();">
+                        <f:selectItem itemValue="" itemLabel="Todos" />
+                        <f:selectItem itemValue="disponible" itemLabel="Disponible" />
+                        <f:selectItem itemValue="bajo" itemLabel="Stock bajo" />
+                        <f:selectItem itemValue="agotado" itemLabel="Agotado" />
+                    </h:selectOneRadio>
+                </div>
+
+            </h:form>
+
+            <!-- TABLA -->
+            <div class="tabla-scroll" data-paginar="productos">
+
+                <table class="tabla-movimientos tabla-productos almacen-tabla">
+
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Marca</th>
+                            <th>Unidad</th>
+                            <th>Stock</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="filasAlmacen">
+                        <ui:repeat value="#{almacenBean.lista}" var="p">
+                            <tr>
+                                <td>
+                                    <div class="almacen-producto">
+                                        <span class="almacen-producto-icon">
+                                            <i class="fa-solid fa-box"></i>
+                                        </span>
+                                        <span class="almacen-producto-info">
+                                            <strong>#{p.productos}</strong>
+                                            <small>#{p.idproducto} · Código de producto</small>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>#{empty p.categoria ? '—' : p.categoria}</td>
+                                <td>#{empty p.marcaProducto ? '—' : p.marcaProducto}</td>
+                                <td>
+                                    <span class="ubicacion-tabla">
+                                        <i class="fa-solid fa-ruler"></i>
+                                        <span>#{empty p.unidadMedida ? '—' : p.unidadMedida}</span>
+                                    </span>
+                                </td>
+                                <td class="almacen-stock #{almacenBean.claseStock(p)}">
+                                    <h:outputText value="#{p.stockFinal}">
+                                        <f:convertNumber maxFractionDigits="2" />
+                                    </h:outputText>
+                                    unidades
+                                </td>
+                                <td>
+                                    <span class="almacen-estado #{almacenBean.estado(p)}">#{almacenBean.etiquetaEstado(p)}</span>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </tbody>
+
+                </table>
+
+                <h:panelGroup layout="block" styleClass="almacen-vacio"
+                              rendered="#{almacenBean.totalResultados eq 0}">
+                    No se encontraron productos con esos filtros.
+                </h:panelGroup>
+
+            </div>
+
+            <p class="almacen-nota">
+                <i class="fa-solid fa-circle-info"></i>
+                Vista de consulta: las existencias se leen de SQL Server
+                (sp_ReporteExistenciasProductos) y no se modifican desde aquí.
+            </p>
+
+        </section>
+
+    </main>
+    </ui:define>
+    <ui:define name="scripts">
+<script type="text/javascript">
+//<![CDATA[
+// Filtro de Inventario: Por Nombre / Por Categoría / Por Marca
+document.addEventListener("DOMContentLoaded", function () {
+    var campos = {
+        NOMBRE: document.getElementById("campoNombre"),
+        CATEGORIA: document.getElementById("campoCategoria"),
+        MARCA: document.getElementById("campoMarca")
+    };
+    var foco = {
+        NOMBRE: document.getElementById("buscarAlmacen"),
+        CATEGORIA: document.getElementById("categoriaAlmacen"),
+        MARCA: document.getElementById("marcaAlmacen")
+    };
+
+    // Al cambiar el criterio se muestra su campo (texto o combo) sin ir al servidor
+    document.querySelectorAll('input[name="criterioAlmacen"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+            if (!radio.checked) return;
+            Object.keys(campos).forEach(function (k) {
+                if (campos[k]) campos[k].style.display = k === radio.value ? "" : "none";
+            });
+            if (foco[radio.value]) foco[radio.value].focus();
+        });
+    });
+
+    // Enter en el nombre ejecuta Buscar (sin esto el navegador envía el formulario sin acción)
+    if (foco.NOMBRE) {
+        foco.NOMBRE.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                document.getElementById("btnBuscarAlmacen").click();
+            }
+        });
+    }
+});
+//]]>
+</script>
+    </ui:define>
+</ui:composition>

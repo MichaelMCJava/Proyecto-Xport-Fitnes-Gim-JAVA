@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuentas por Cobrar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="window-container">
+    <!-- Barra superior azul oscuro -->
+    <header class="top-header">
+      <h1>CUENTAS POR COBRAR</h1>
+      <span class="status-badge">Sin cuentas</span>
+    </header>
+
+    <main class="main-content">
+      <!-- Sección Búsqueda -->
+      <fieldset class="search-box">
+        <legend>Búsqueda</legend>
+        <div class="search-controls">
+          <div class="control-group">
+            <label for="estado">Estado:</label>
+            <select id="estado" name="estado">
+              <option value="pendientes" selected>Pendientes</option>
+              <option value="pagadas">Pagadas</option>
+              <option value="todas">Todas</option>
+            </select>
+          </div>
+
+          <div class="control-group flex-grow">
+            <label for="buscar">Buscar:</label>
+            <input type="text" id="buscar" name="buscar">
+          </div>
+
+          <div class="control-group date-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="emitidas">
+              Emitidas del
+            </label>
+            <input type="date" id="fecha-inicio" value="2026-11-01" disabled>
+            <span>al</span>
+            <input type="date" id="fecha-fin" value="2026-11-27" disabled>
+          </div>
+
+          <button type="button" class="btn btn-dark">Buscar <span>[F5]</span></button>
+        </div>
+      </fieldset>
+
+      <!-- Tabla principal de Cuentas -->
+      <section class="table-wrapper main-table">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 45px;">N°</th>
+              <th style="width: 90px;">Cód. clie...</th>
+              <th style="width: 22%;">Cliente</th>
+              <th style="width: 14%;">Documento</th>
+              <th style="width: 10%;">N° registro</th>
+              <th style="width: 9%;">Emisión</th>
+              <th style="width: 9%;">Vence</th>
+              <th class="num" style="width: 8%;">Monto</th>
+              <th class="num" style="width: 8%;">Cobrado</th>
+              <th class="num" style="width: 8%;">Saldo</th>
+              <th style="width: 45px;">M...</th>
+              <th style="width: 80px;">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Filas vacías para simular el área en blanco de la grilla -->
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Panel medio: Pestañas izquierda + Registrar cobro derecha -->
+      <section class="middle-split">
+        <!-- Panel izquierdo con pestañas -->
+        <div class="left-tabs-panel">
+          <div class="tabs-header">
+            <button type="button" class="tab-btn active">Cobros realizados</button>
+            <button type="button" class="tab-btn">Productos de la venta</button>
+          </div>
+          <div class="tab-content-box">
+            <!-- Área de detalle de cobros/productos -->
+          </div>
+        </div>
+
+        <!-- Panel derecho: Registrar cobro -->
+        <fieldset class="register-payment-box">
+          <legend>Registrar cobro</legend>
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Cuenta:</label>
+              <span class="readonly-value"></span>
+            </div>
+
+            <div class="form-row two-cols">
+              <div>
+                <label>Vence:</label>
+                <span class="readonly-value"></span>
+              </div>
+              <div>
+                <label>Mora:</label>
+                <span class="readonly-value"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>Saldo:</label>
+              <span class="readonly-value"></span>
+            </div>
+
+            <div class="form-row amount-row">
+              <label for="monto-cobrar">Monto a cobrar:</label>
+              <input type="text" id="monto-cobrar" class="input-highlight" disabled>
+              <button type="button" class="btn btn-disabled" disabled>Saldo total</button>
+            </div>
+
+            <div class="action-buttons-row">
+              <button type="button" class="btn btn-disabled" disabled>Registrar cobro <span>[F2]</span></button>
+              <button type="button" class="btn btn-disabled" disabled>Eliminar cobro <span>[F7]</span></button>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+    </main>
+
+    <!-- Barra inferior con botón Salir, instrucción y totales -->
+    <footer class="bottom-footer">
+      <div class="footer-left">
+        <button type="button" class="btn btn-dark btn-exit">Salir <span>[Esc]</span></button>
+        <p class="helper-text">
+          Elija una cuenta, escriba el monto y presione Enter. Doble clic en un cobro para eliminarlo.
+        </p>
+      </div>
+
+      <div class="totals-panel">
+        <div class="total-box">
+          <span class="total-label">TOTAL:</span>
+          <div class="total-value light">0.00</div>
+        </div>
+        <div class="total-box">
+          <span class="total-label">COBRADO:</span>
+          <div class="total-value light">0.00</div>
+        </div>
+        <div class="total-box">
+          <span class="total-label">SALDO:</span>
+          <div class="total-value dark">0.00</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

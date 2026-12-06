@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Ventas e Ingresos por rango de fechas (Administración > Reportes e Informes).
+    Grilla: VentasIngresosBean -> ConsultasVentasFACADE.Consulta_VentasXDiasF (sp_Consulta_VentasXDias).
+    Abajo: registros, SubTotal, IGV y Total (los anulados se muestran en rojo y no se suman).
+    Reporte: ReporteVentasIngresosServlet (/reportes/ventas-ingresos.pdf).
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core" xmlns:a="jakarta.faces.passthrough"
+    template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="ventasIngresos" />
+    <ui:param name="b" value="#{ventasIngresosBean}" />
+    <ui:define name="title">Ventas e Ingresos | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+        <link rel="stylesheet" href="#{request.contextPath}/css/consulta-rango.css?v=1" />
+    </ui:define>
+    <ui:define name="content">
+        <main class="cr-main">
+            <header class="cr-header">
+                <div>
+                    <p class="cr-eyebrow">REPORTES E INFORMES</p>
+                    <h1>Ventas e Ingresos</h1>
+                    <p>Comprobantes emitidos en el rango de fechas, con sus totales.</p>
+                </div>
+            </header>
+
+            <!-- Filtros: Desde / Hasta / Buscar (cliente, documento, pedido o comprobante) -->
+            <h:form id="frmVentasIngresos" prependId="false" styleClass="cr-filtros">
+                <label class="cr-campo">Desde
+                    <h:inputText id="desde" value="#{b.desde}" a:type="date" a:max="#{b.hoy}">
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                    </h:inputText>
+                </label>
+                <label class="cr-campo">Hasta
+                    <h:inputText id="hasta" value="#{b.hasta}" a:type="date" a:max="#{b.hoy}">
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                    </h:inputText>
+                </label>
+                <label class="cr-campo cr-campo-buscar">Buscar
+                    <h:inputText id="filtro" value="#{b.filtro}" a:placeholder="Cliente, DNI/RUC, pedido o comprobante" a:autocomplete="off" />
+                </label>
+                <div class="cr-acciones">
+                    <h:commandLink id="btnBuscar" action="#{b.consultar}" styleClass="cr-btn cr-btn-buscar">
+                        <i class="fa-solid fa-magnifying-glass"></i> Buscar [F5]
+                    </h:commandLink>
+                    <h:outputLink id="btnReporte" value="#{b.urlReporte}" target="_blank" styleClass="cr-btn cr-btn-reporte"
+                                  title="Reporte PDF con el mismo rango y búsqueda (otra pestaña)">
+                        <i class="fa-solid fa-file-pdf"></i> Reporte [F4]
+                    </h:outputLink>
+                </div>
+            </h:form>
+            <h:messages globalOnly="true" styleClass="cr-mensajes" />
+
+            <section class="cr-card">
+                <div class="cr-card-titulo">
+                    <h2>Ventas del período</h2>
+                    <span>#{b.periodo}</span>
+                </div>
+                <div class="cr-tabla-scroll">
+                    <table class="cr-tabla">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th class="centro">Hora</th>
+                                <th>Pedido</th>
+                                <th>Comprobante</th>
+                                <th>Cliente</th>
+                                <th>Condición</th>
+                                <th>Forma de pago</th>
+                                <th class="centro">Turno</th>
+                                <th>Vendedor</th>
+                                <th class="num">SubTotal</th>
+                                <th class="num">IGV</th>
+                                <th class="num">Total</th>
+                                <th class="centro">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:fragment rendered="#{empty b.lista}">
+                                <tr class="cr-vacio"><td colspan="13">No hay ventas #{b.periodo}.</td></tr>
+                            </ui:fragment>
+                            <ui:repeat value="#{b.lista}" var="d">
+                                <tr class="#{b.anulado(d) ? 'cr-anulado' : ''}">
+                                    <td>#{b.fecha(d.fecha)}</td>
+                                    <td class="centro">#{d.hora}</td>
+                                    <td class="cr-codigo">#{d.pedido}</td>
+                                    <td>#{d.comprobante}<span class="cr-sub">#{d.documento}</span></td>
+                                    <td class="ancha">#{d.cliente}</td>
+                                    <td>#{d.condicion}</td>
+                                    <td>#{d.formaPago}</td>
+                                    <td class="centro">#{d.turno}</td>
+                                    <td>#{d.vendedor}</td>
+                                    <td class="num"><h:outputText value="#{d.subTotal}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                    <td class="num"><h:outputText value="#{d.IGV}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                    <td class="num cr-destacado"><h:outputText value="#{d.total}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                    <td class="centro">#{d.estado}</td>
+                                </tr>
+                            </ui:repeat>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Totales abajo (sin anulados) -->
+                <div class="cr-totales">
+                    <div class="cr-registros">
+                        Cant. registros: <strong>#{b.totalRegistros}</strong>
+                        <small>#{b.anulados gt 0 ? b.anulados.toString().concat(b.anulados eq 1 ? ' anulado (no suma)' : ' anulados (no suman)') : 'Sin anulados'}</small>
+                    </div>
+                    <div class="cr-montos">
+                        <div class="cr-monto"><span>SUBTOTAL</span><strong>S/ <h:outputText value="#{b.subTotal}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                        <div class="cr-monto"><span>IGV</span><strong>S/ <h:outputText value="#{b.igv}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                        <div class="cr-monto cr-monto-principal"><span>TOTAL</span><strong>S/ <h:outputText value="#{b.total}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </ui:define>
+    <ui:define name="scripts">
+        <script src="#{request.contextPath}/js/consulta-rango.js?v=1"></script>
+    </ui:define>
+</ui:composition>

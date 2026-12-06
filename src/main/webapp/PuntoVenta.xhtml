@@ -1,0 +1,3348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:app="jakarta.faces.composite/components" template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="puntoVenta" />
+    <ui:param name="menuSubmenu" value="" />
+    <ui:define name="title">Punto de Venta | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+<link rel="stylesheet" href="#{request.contextPath}/css/gastos.css" />
+    <link rel="stylesheet" href="#{request.contextPath}/css/productos-dashboard.css" />
+    <link rel="stylesheet" href="#{request.contextPath}/css/catalogo.css" />
+    <link rel="stylesheet" href="#{request.contextPath}/css/formas-pago.css?v=20261201-2" />
+    <link rel="stylesheet" href="#{request.contextPath}/css/punto-venta.css?v=20261123-1" />
+    
+    
+
+   <style type="text/css">
+        * { box-sizing: border-box; }
+
+        .pv-main {
+            padding: 8px !important;
+            margin: 0 !important;
+            min-width: 0;
+            min-height: 0;
+            height: 100vh;
+            max-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+            background: #eef1f5;
+        }
+
+        .pv-topbar {
+            flex: 0 0 auto;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 5px 12px;
+            color: #fff;
+            background: #3e5f5b;
+            border-radius: 5px;
+        }
+
+        .pv-topbar-left,
+        .pv-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .pv-topbar strong,
+        .pv-topbar span {
+            font-size: 12px;
+        }
+
+        .pv-topbar .pv-store {
+            white-space: nowrap;
+        }
+
+        .pv-topbar button {
+            border: 0;
+            cursor: pointer;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 10px 14px;
+            border-radius: 4px;
+            background: transparent;
+        }
+
+        .pv-topbar button:hover {
+            background: rgba(255,255,255,.12);
+        }
+
+        .pv-topbar .pv-logout {
+            background: #c84635;
+        }
+
+        .pv-workspace {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
+            border: 1px solid #ccd4df;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .pv-products-pane {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            padding: 10px;
+            gap: 10px;
+            background: #e8e8e8;
+            border-right: 2px solid #d5dce6;
+        }
+
+        .pv-search-row {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) 40px;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .pv-pos-label {
+            color: #00a6a6;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .pv-search-row input {
+            width: 100%;
+            height: 33px;
+            min-width: 0;
+            padding: 6px 10px;
+            border: 1px solid #00a6a6;
+            outline: none;
+            background: #fff;
+            color: #243042;
+            font-size: 13px;
+        }
+
+        .pv-search-row input:focus {
+            box-shadow: 0 0 0 2px rgba(0,166,166,.16);
+        }
+
+        .pv-scan-button {
+            height: 33px;
+            border: 0;
+            color: #fff;
+            background: #555;
+            cursor: pointer;
+        }
+
+        .pv-filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+
+        .pv-filter {
+            flex: 1 1 auto;
+            min-height: 34px;
+            padding: 7px 10px;
+            border: 0;
+            color: #fff;
+            background: #00a6a6;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pv-filter:hover,
+        .pv-filter.active {
+            background: #087e83;
+        }
+
+        .pv-product-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-content: start;
+            gap: 10px;
+            padding: 0 3px 4px 0;
+        }
+
+        .pv-product-card {
+            position: relative;
+            min-width: 0;
+            height: 142px;
+            padding: 0;
+            border: 0;
+            background: #fff;
+            text-align: left;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,.06);
+        }
+
+        .pv-product-card:hover {
+            outline: 2px solid #00a6a6;
+        }
+
+        .pv-product-image {
+            height: 96px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            background: #f6f6f6;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .pv-product-card .pv-stock {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            padding: 3px 6px;
+            color: #fff;
+            background: #00a6a6;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .pv-product-card .pv-offer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 3px 6px;
+            color: #fff;
+            background: #e69614;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .pv-product-footer {
+            min-height: 46px;
+            height: 46px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 5px;
+            align-items: start;
+            padding: 6px;
+            color: #fff;
+            background: #686868;
+        }
+
+        .pv-product-name {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow-wrap: anywhere;
+            font-size: 10px;
+            line-height: 1.25;
+            font-weight: 800;
+        }
+
+        .pv-product-price {
+            white-space: nowrap;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .pv-add-card {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #bdbdbd;
+            color: white;
+            font-size: 48px;
+        }
+
+        .pv-add-card span {
+            font-size: 52px;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .pv-empty-products {
+            grid-column: 1 / -1;
+            padding: 35px 12px;
+            text-align: center;
+            color: #75829a;
+            font-size: 12px;
+        }
+
+        /* Carrito, cliente y dirección */
+        .pv-cart-pane {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            background: #fff;
+        }
+
+        .pv-tabs {
+            flex: 0 0 auto;
+            display: flex;
+            gap: 3px;
+            padding: 0 8px;
+            border-bottom: 1px solid #cad3df;
+            background: #f5f6f8;
+        }
+
+        .pv-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 12px;
+            border: 1px solid #c7ced8;
+            border-bottom: 0;
+            border-radius: 5px 5px 0 0;
+            background: #e6e8eb;
+            color: #3b4555;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pv-tab.active {
+            background: #fff;
+            color: #172c4b;
+        }
+
+        .pv-tab-content {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: none;
+            overflow: auto;
+        }
+
+        .pv-tab-content.active {
+            display: block;
+        }
+
+        .pv-cart-list {
+            min-height: 100%;
+            padding: 6px 10px;
+        }
+
+        .pv-cart-empty {
+            padding: 28px 12px;
+            text-align: center;
+            color: #8a94a4;
+            font-size: 12px;
+        }
+
+        .pv-cart-empty i {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 28px;
+            color: #b8c1cc;
+        }
+
+        .pv-cart-item {
+            display: grid;
+            grid-template-columns: 27px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 2px;
+            border-bottom: 1px solid #e4e7ec;
+        }
+
+        .pv-remove-item {
+            border: 0;
+            background: transparent;
+            color: #8a929d;
+            cursor: pointer;
+        }
+
+        .pv-remove-item:hover {
+            color: #c84635;
+        }
+
+        .pv-item-info {
+            min-width: 0;
+        }
+
+        .pv-item-info strong {
+            display: block;
+            color: #27364a;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .pv-item-info small {
+            display: block;
+            margin-top: 4px;
+            color: #788497;
+            font-size: 10px;
+        }
+
+        .pv-quantity {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .pv-quantity button {
+            width: 23px;
+            height: 23px;
+            border: 1px solid #d5dbe4;
+            border-radius: 4px;
+            background: #f7f9fb;
+            cursor: pointer;
+        }
+
+        .pv-quantity span {
+            min-width: 18px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pv-item-price {
+            color: #27364a;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .pv-form-pane {
+            padding: 22px;
+        }
+
+        .pv-form-pane h2 {
+            margin: 0 0 7px;
+            color: #233650;
+            font-size: 16px;
+        }
+
+        .pv-form-pane p {
+            margin: 0 0 18px;
+            color: #768398;
+            font-size: 11px;
+        }
+
+        .pv-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0,1fr));
+            gap: 14px;
+        }
+
+        .pv-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .pv-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .pv-field label {
+            color: #34435a;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pv-field input,
+        .pv-field textarea,
+        .pv-field select {
+            width: 100%;
+            min-height: 37px;
+            padding: 9px 10px;
+            border: 1px solid #d3dae4;
+            border-radius: 5px;
+            background: white;
+            color: #25364a;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .pv-field textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .pv-checkout {
+            flex: 0 0 auto;
+            padding: 8px 10px 10px;
+            border-top: 1px solid #e3e7ed;
+            background: #fff;
+        }
+
+        .pv-subtotal-row,
+        .pv-total-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .pv-subtotal-row {
+            padding: 2px 0 8px;
+            color: #3f4753;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .pv-total-row {
+            padding: 10px 0;
+            border-top: 1px solid #cfd5dd;
+        }
+
+        .pv-total-row strong {
+            color: #00a6a6;
+            font-size: 14px;
+        }
+
+        .pv-total-row span {
+            color: #00a6a6;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .pv-adjustments {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 8px;
+        }
+
+        .pv-clear-cart {
+            border: 0;
+            padding: 8px 12px;
+            color: #fff;
+            background: #c84635;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pv-action-grid {
+            display: grid;
+            grid-template-columns: .7fr 1fr .75fr .7fr 1.15fr 1.8fr;
+            gap: 4px;
+            min-height: 65px;
+        }
+
+        .pv-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 0;
+            padding: 6px 4px;
+            border: 0;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 800;
+            line-height: 1.25;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .pv-action i {
+            font-size: 14px;
+        }
+
+        .pv-action-note {
+            background: #555;
+        }
+
+        .pv-action-teal {
+            background: #00a6a6;
+        }
+
+        .pv-action-orange {
+            background: #e69614;
+        }
+
+        .pv-action-pay {
+            background: #9ab014;
+            font-size: clamp(16px, 1.7vw, 27px);
+            font-weight: 400;
+        }
+
+        .pv-action:hover {
+            filter: brightness(.92);
+        }
+
+        .pv-feedback {
+            display: none;
+            margin: 0 0 8px;
+            padding: 9px 11px;
+            border-radius: 5px;
+            color: #155e40;
+            background: #e6f8ee;
+            font-size: 11px;
+        }
+
+        .pv-feedback.show {
+            display: block;
+        }
+
+        /* Ventanas emergentes */
+        .pv-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(13,25,43,.48);
+        }
+
+        .pv-modal-backdrop.show {
+            display: flex;
+        }
+
+        .pv-modal {
+            width: min(100%, 480px);
+            max-height: 90vh;
+            overflow: auto;
+            padding: 22px;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 15px 50px rgba(0,0,0,.22);
+        }
+
+        .pv-modal h2 {
+            margin: 0 0 8px;
+            color: #142d53;
+            font-size: 18px;
+        }
+
+        .pv-modal p {
+            margin: 0 0 16px;
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .pv-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .pv-modal-actions button,
+        .pv-size-button {
+            border: 0;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pv-modal-cancel {
+            background: #edf1f7;
+            color: #34435e;
+        }
+
+        .pv-modal-save {
+            background: #00a6a6;
+            color: #fff;
+        }
+
+        /* ===== Cuadro "Imprimir" del comprobante (modelo ModeloImpresion.jpg) ===== */
+        .pv-print { width: min(100%, 520px); padding: 0; overflow: hidden; }
+        .pv-print-head {
+            display: flex; align-items: center; gap: 10px;
+            padding: 18px 20px; border-bottom: 1px solid #e8ecf1;
+        }
+        .pv-print-head h2 { flex: 1; margin: 0; font-size: 17px; color: #0f172a; }
+        .pv-print-head .fa-print { color: #0f172a; font-size: 17px; }
+        .pv-print-x {
+            border: 0; background: transparent; color: #64748b; font-size: 18px;
+            width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
+        }
+        .pv-print-x:hover { background: #f1f5f9; }
+        .pv-print-body { padding: 18px 20px 20px; }
+        .pv-print-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .pv-print-opcion {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 22px 10px 18px; border: 1px solid #d6dce5; border-radius: 10px;
+            background: #fff; color: #0f172a; cursor: pointer; font: inherit;
+            transition: border-color .15s, background .15s;
+        }
+        .pv-print-opcion:hover { background: #f8fafc; }
+        .pv-print-opcion:focus-visible, .pv-print-opcion.activa {
+            outline: none; border: 2px solid #2563eb; background: #eff6ff; padding: 21px 9px 17px;
+        }
+        .pv-print-opcion i { font-size: 34px; color: #2563eb; margin-bottom: 6px; }
+        .pv-print-opcion strong { font-size: 15px; }
+        .pv-print-opcion span { font-size: 12.5px; color: #64748b; }
+        .pv-tecla {
+            display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 4px;
+            border: 1px solid #cbd5e1; border-radius: 4px; background: #fff;
+            font-size: 11px; font-weight: 700; line-height: 17px; color: #475569; text-align: center;
+        }
+        .pv-print-pdf {
+            display: flex; justify-content: center; align-items: center; gap: 6px;
+            margin: 18px auto 0; border: 0; background: transparent; cursor: pointer;
+            color: #2563eb; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline;
+        }
+        .pv-print-pdf:hover { color: #1d4ed8; }
+        .pv-print-aviso { margin: 12px 0 0 !important; text-align: center; font-size: 11.5px !important; }
+        .pv-topbar button:disabled { opacity: .5; cursor: not-allowed; }
+        .pv-history-acciones button.pv-btn-imprimir { color: #1d4ed8; border-color: #93c5fd; }
+        .pv-history-acciones button.pv-btn-imprimir:hover { background: #eff6ff; }
+
+        .pv-size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .pv-size-button {
+            min-width: 72px;
+            color: #0b7d80;
+            background: #e6f8f7;
+        }
+
+        .pv-size-button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .pv-history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .pv-history-table th,
+        .pv-history-table td {
+            padding: 9px 7px;
+            border-bottom: 1px solid #e4e8ef;
+            text-align: left;
+        }
+
+        .pv-history-table th {
+            color: #33445d;
+            background: #f4f6fa;
+        }
+
+        @media (max-width: 1100px) {
+            .pv-action-grid {
+                grid-template-columns: repeat(3, minmax(0,1fr));
+            }
+
+            .pv-action-pay {
+                grid-column: span 3;
+                min-height: 48px;
+            }
+
+            .pv-products-pane {
+                padding: 8px;
+            }
+
+            .pv-product-grid {
+                grid-template-columns: repeat(2, minmax(0,1fr));
+            }
+        }
+
+        @media (max-width: 780px) {
+            .pv-main {
+                height: auto;
+                min-height: calc(100vh - 20px);
+                overflow: visible;
+            }
+
+            .pv-topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .pv-topbar-left,
+            .pv-topbar-right {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .pv-workspace {
+                grid-template-columns: minmax(0,1fr);
+                overflow: visible;
+            }
+
+            .pv-products-pane {
+                min-height: 520px;
+                border-right: 0;
+                border-bottom: 2px solid #d5dce6;
+            }
+
+            .pv-cart-pane {
+                min-height: 600px;
+            }
+
+            .pv-product-grid {
+                grid-template-columns: repeat(3, minmax(0,1fr));
+            }
+
+            .pv-product-card {
+                height: 135px;
+            }
+
+            .pv-product-image {
+                height: 89px;
+            }
+
+            .pv-action-grid {
+                grid-template-columns: repeat(3, minmax(0,1fr));
+            }
+
+            .pv-action-pay {
+                grid-column: span 3;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .pv-product-grid {
+                grid-template-columns: repeat(2, minmax(0,1fr));
+            }
+
+            .pv-search-row {
+                grid-template-columns: minmax(0,1fr) 38px;
+            }
+
+            .pv-pos-label {
+                grid-column: 1 / -1;
+            }
+
+            .pv-form-grid {
+                grid-template-columns: minmax(0,1fr);
+            }
+
+            .pv-field.full {
+                grid-column: auto;
+            }
+
+            .pv-cart-item {
+                grid-template-columns: 23px minmax(0,1fr);
+            }
+
+            .pv-item-price {
+                grid-column: 2;
+            }
+        }
+
+        /* ==========================================================
+           PALETA DEL DASHBOARD: azul, azul marino y fondos claros
+           ========================================================== */
+        :root {
+            --pv-navy: #102653;
+            --pv-blue: #2864F0;
+            --pv-blue-dark: #174CC5;
+            --pv-blue-light: #EAF0FF;
+            --pv-page: #EEF2F8;
+            --pv-border: #DCE5F1;
+            --pv-text: #102653;
+            --pv-muted: #75829A;
+        }
+
+        .pv-main {
+            background: var(--pv-page);
+        }
+
+        .pv-topbar {
+            background: var(--pv-navy);
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(16, 38, 83, .12);
+        }
+
+        .pv-topbar .pv-logout {
+            background: #D94343;
+            border-radius: 6px;
+        }
+
+        .pv-workspace {
+            border: 1px solid var(--pv-border);
+            border-radius: 12px;
+            box-shadow: 0 5px 18px rgba(16, 38, 83, .07);
+        }
+
+        .pv-products-pane {
+            background: #F0F4FB;
+            border-right: 1px solid var(--pv-border);
+        }
+
+        .pv-pos-label {
+            color: var(--pv-blue);
+        }
+
+        .pv-search-row input {
+            border: 1px solid #C9D8F5;
+            border-radius: 7px;
+        }
+
+        .pv-search-row input:focus {
+            border-color: var(--pv-blue);
+            box-shadow: 0 0 0 3px rgba(40, 100, 240, .13);
+        }
+
+        .pv-scan-button {
+            background: var(--pv-navy);
+            border-radius: 7px;
+        }
+
+        .pv-filter {
+            background: var(--pv-blue);
+            border-radius: 6px;
+        }
+
+        .pv-filter:hover,
+        .pv-filter.active {
+            background: var(--pv-blue-dark);
+        }
+
+        .pv-product-card {
+            border: 1px solid #E4EAF4;
+            border-radius: 8px;
+            box-shadow: 0 2px 7px rgba(16, 38, 83, .06);
+        }
+
+        .pv-product-card:hover {
+            outline: 2px solid var(--pv-blue);
+        }
+
+        .pv-product-image {
+            background: #F7F9FD;
+            color: #8A9AB4;
+            overflow: hidden;
+        }
+
+        .pv-product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .pv-product-card .pv-stock {
+            background: var(--pv-blue);
+            border-radius: 0 0 5px 0;
+        }
+
+        .pv-product-footer {
+            background: #666A5E;
+            color: #FFFFFF;
+        }
+
+        .pv-add-card {
+            background: #DFE9FC;
+            color: var(--pv-blue);
+            border: 1px dashed #9CB8F5;
+            border-radius: 8px;
+        }
+
+        .pv-add-card:hover {
+            background: #D2E0FC;
+        }
+
+        .pv-cart-pane {
+            background: #FFFFFF;
+        }
+
+        .pv-tabs {
+            border-bottom-color: var(--pv-border);
+            background: #F2F5FB;
+        }
+
+        .pv-tab {
+            border-color: var(--pv-border);
+            background: #EAF0FA;
+            color: #52627D;
+        }
+
+        .pv-tab.active {
+            background: #FFFFFF;
+            color: var(--pv-blue);
+            border-top: 2px solid var(--pv-blue);
+        }
+
+        .pv-cart-item {
+            border-bottom-color: #E7EDF6;
+        }
+
+        .pv-item-info strong,
+        .pv-item-price,
+        .pv-form-pane h2 {
+            color: var(--pv-navy);
+        }
+
+        .pv-quantity button {
+            border-color: #D6E1F2;
+            background: #F3F6FC;
+            color: var(--pv-navy);
+        }
+
+        .pv-quantity button:hover {
+            border-color: var(--pv-blue);
+            color: var(--pv-blue);
+            background: var(--pv-blue-light);
+        }
+
+        .pv-field input,
+        .pv-field textarea,
+        .pv-field select {
+            border-color: #D6E1F2;
+            border-radius: 7px;
+        }
+
+        .pv-field input:focus,
+        .pv-field textarea:focus,
+        .pv-field select:focus {
+            outline: none;
+            border-color: var(--pv-blue);
+            box-shadow: 0 0 0 3px rgba(40, 100, 240, .12);
+        }
+
+        .pv-checkout {
+            border-top-color: var(--pv-border);
+        }
+
+        .pv-total-row {
+            border-top-color: var(--pv-border);
+        }
+
+        .pv-total-row strong,
+        .pv-total-row span {
+            color: var(--pv-blue);
+        }
+
+        .pv-action-note {
+            background: var(--pv-navy);
+        }
+
+        .pv-action-teal {
+            background: var(--pv-blue);
+        }
+
+        .pv-action-orange {
+            background: #1F55D5;
+        }
+
+        .pv-action-pay {
+            background: linear-gradient(135deg, #438AF8 0%, #2864F0 60%, #2056D8 100%);
+            color: #FFFFFF;
+            border-radius: 7px;
+            box-shadow: 0 3px 8px rgba(40, 100, 240, .2);
+            font-weight: 700;
+        }
+
+        .pv-action-pay:hover {
+            filter: brightness(.96);
+        }
+
+        .pv-modal h2 {
+            color: var(--pv-navy);
+        }
+
+        .pv-modal-save {
+            background: var(--pv-blue);
+        }
+
+        .pv-modal-save:hover {
+            background: var(--pv-blue-dark);
+        }
+
+        .pv-size-button {
+            color: var(--pv-blue-dark);
+            background: var(--pv-blue-light);
+            border: 1px solid #D3E0FA;
+        }
+
+        .pv-size-button:hover:not(:disabled) {
+            color: #FFFFFF;
+            background: var(--pv-blue);
+        }
+
+        .pv-history-table th {
+            color: var(--pv-navy);
+            background: #EDF3FF;
+        }
+
+        .pv-history-table th,
+        .pv-history-table td {
+            border-bottom-color: #E2EAF5;
+        }
+        /* Bloqueos: productos durante el cobro de una membresía y toda la venta mientras se graba */
+        .pv-products-pane.pv-bloqueado,
+        .pv-cart-pane.pv-grabando { opacity: .55; pointer-events: none; user-select: none; }
+        .pv-products-pane.pv-bloqueado { filter: grayscale(.5); }
+        .pv-cart-pane.pv-grabando { cursor: progress; }
+        #pvPanelCliente input[readonly],
+        #pvPanelDireccion input[readonly],
+        #pvPanelDireccion textarea[readonly] { background: #f1f5f9; color: #475569; cursor: not-allowed; }
+        .pv-aviso-socio {
+            display: flex; gap: 8px; align-items: center; margin: 0 0 12px; padding: 8px 10px;
+            border-radius: 8px; background: #eff5ff; color: #1e3a8a; font-size: 12px; font-weight: 600;
+        }
+        .pv-aviso-socio[hidden] { display: none; }
+    
+        /* Solo la etiqueta de stock cambia de color: amarilla en el stock mínimo, roja sin stock.
+           La tarjeta y la imagen del producto se mantienen blancas. */
+        .pv-product-card.pv-card-stock-bajo .pv-stock { background: #F5B700 !important; color: #3D2E00; }
+        .pv-product-card.pv-card-agotado .pv-stock { background: #C84635 !important; color: #FFFFFF; }
+    </style>
+    </ui:define>
+    <ui:define name="content">
+<main class="gastos-main pv-main">
+
+        <!-- Datos del servidor (PuntoVentaBean): productos activos de la BD y estado de la caja -->
+        <div id="pvDatosServidor" hidden="hidden"
+             data-productos="#{puntoVentaBean.productosJson}"
+             data-error-productos="#{puntoVentaBean.errorProductos}"
+             data-error-caja="#{puntoVentaBean.errorCaja}"
+             data-suscripcion="#{puntoVentaBean.suscripcionJson}"></div>
+        <ui:fragment rendered="#{not empty puntoVentaBean.errorCaja}">
+            <div class="pv-aviso-servidor"><i class="fa-solid fa-triangle-exclamation"></i> #{puntoVentaBean.errorCaja}</div>
+        </ui:fragment>
+        <ui:fragment rendered="#{not empty puntoVentaBean.avisoSuscripcion}">
+            <div class="pv-aviso-servidor"><i class="fa-solid fa-triangle-exclamation"></i> #{puntoVentaBean.avisoSuscripcion}</div>
+        </ui:fragment>
+        <ui:fragment rendered="#{not empty puntoVentaBean.errorProductos}">
+            <div class="pv-aviso-servidor"><i class="fa-solid fa-triangle-exclamation"></i> #{puntoVentaBean.errorProductos}</div>
+        </ui:fragment>
+
+        <header class="pv-topbar">
+            <div class="pv-topbar-left">
+                <span class="pv-store">
+                    <i class="fa-solid fa-store"></i>
+                    <strong>Tienda:</strong> SEDE 1
+                </span>
+
+                <span><strong>Caja registradora:</strong> Caja1</span>
+
+                <span class="pv-turno"><i class="fa-solid fa-clock"></i> #{puntoVentaBean.turnoTexto}</span>
+
+                <button type="button" id="btnHistorialVentas">
+                    <i class="fa-solid fa-receipt"></i> Ventas del turno
+                </button>
+
+                <button type="button" id="btnImprimirUltima" disabled="disabled" title="Grabe una venta para imprimir su comprobante">
+                    <i class="fa-solid fa-print"></i> Imprimir
+                </button>
+            </div>
+
+            <div class="pv-topbar-right">
+                <span><i class="fa-solid fa-user"></i> <strong>Administrador</strong></span>
+
+                <button type="button" class="pv-logout" id="btnCerrarVenta">
+                    CERRAR SESIÓN
+                </button>
+            </div>
+        </header>
+
+        <section class="pv-workspace" aria-label="Punto de venta">
+
+            <!-- CATÁLOGO DE PRODUCTOS -->
+            <section class="pv-products-pane">
+
+                <div class="pv-search-row">
+                    <label class="pv-pos-label" for="pvBuscar">Busqueda de Articulos</label>
+
+                    <input type="search"
+                           id="pvBuscar"
+                           autocomplete="off"
+                           placeholder="Buscar producto o escanear código..."
+                           aria-label="Buscar producto o código de barras" />
+
+                    <button type="button"
+                            class="pv-scan-button"
+                            id="pvEscanear"
+                            title="Buscar y agregar al detalle (Enter)">
+                        <i class="fa-solid fa-barcode"></i>
+                    </button>
+                </div>
+
+                <div class="pv-filter-row" role="group" aria-label="Filtros del catálogo">
+                    <button type="button" class="pv-filter active" data-filtro="Todo">Todo</button>
+                    <button type="button" class="pv-filter" data-filtro="descuento">En descuento</button>
+                    <button type="button" class="pv-filter" data-filtro="destacado">Destacado</button>
+
+                    <button type="button" class="pv-filter" id="pvNuevoProducto">
+                        <i class="fa-solid fa-plus"></i> Añadir producto
+                    </button>
+
+                    <button type="button" class="pv-filter" id="pvEscanearBtn">
+                        <i class="fa-solid fa-barcode"></i> Escanear producto
+                    </button>
+                </div>
+
+                <div class="pv-product-grid" id="pvProductGrid" aria-live="polite"></div>
+
+            </section>
+
+            <!-- CARRITO / CLIENTE / DIRECCIÓN -->
+            <section class="pv-cart-pane">
+
+                <div class="pv-tabs" role="tablist" aria-label="Datos de venta">
+                    <button type="button"
+                            class="pv-tab active"
+                            data-tab="carrito"
+                            role="tab"
+                            aria-selected="true">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        Carrito <span id="pvCantidadItems"></span>
+                    </button>
+
+                    <button type="button"
+                            class="pv-tab"
+                            data-tab="cliente"
+                            role="tab"
+                            aria-selected="false">
+                        <i class="fa-solid fa-user"></i> Cliente
+                    </button>
+
+                    <button type="button"
+                            class="pv-tab"
+                            data-tab="direccion"
+                            role="tab"
+                            aria-selected="false">
+                        <i class="fa-solid fa-location-dot"></i> Dirección
+                    </button>
+                </div>
+
+                <div class="pv-tab-content active" id="pvPanelCarrito" role="tabpanel">
+                    <div class="pv-cart-list" id="pvCartList"></div>
+                </div>
+
+                <div class="pv-tab-content" id="pvPanelCliente" role="tabpanel">
+                    <div class="pv-form-pane">
+                        <h2>Datos del cliente</h2>
+                        <p>Opcional. Sin documento la venta va a CLIENTE general (código 01).
+                           El documento es obligatorio para emitir factura o vender al crédito.</p>
+                        <div class="pv-aviso-socio" id="pvAvisoSocio" hidden="hidden">
+                            <i class="fa-solid fa-lock"></i>
+                            Cobro de membresía: los datos son los del socio de la suscripción y no se pueden cambiar.
+                        </div>
+
+                        <div class="pv-form-grid">
+                            <div class="pv-field full">
+                                <label for="pvClienteNombre">Nombre completo</label>
+                                <input id="pvClienteNombre" type="text" maxlength="120"
+                                       placeholder="Nombre del cliente" />
+                            </div>
+
+                            <div class="pv-field">
+                                <label for="pvClienteDocumento">DNI / Código (máx. 8)</label>
+                                <input id="pvClienteDocumento" type="text" maxlength="8"
+                                       placeholder="DNI" />
+                            </div>
+
+                            <div class="pv-field">
+                                <label for="pvClienteTelefono">Teléfono</label>
+                                <input id="pvClienteTelefono" type="tel" maxlength="25"
+                                       placeholder="999 999 999" />
+                            </div>
+
+                            <div class="pv-field full">
+                                <label for="pvClienteEmail">Correo electrónico</label>
+                                <input id="pvClienteEmail" type="email" maxlength="120"
+                                       placeholder="cliente@correo.com" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pv-tab-content" id="pvPanelDireccion" role="tabpanel">
+                    <div class="pv-form-pane">
+                        <h2>Dirección de entrega</h2>
+                        <p>Completa estos datos si la venta requiere envío.</p>
+
+                        <div class="pv-form-grid">
+                            <div class="pv-field full">
+                                <label for="pvDireccion">Dirección</label>
+                                <input id="pvDireccion" type="text" maxlength="180"
+                                       placeholder="Av., calle, número, referencia..." />
+                            </div>
+
+                            <div class="pv-field full">
+                                <label for="pvCiudad">Ciudad / distrito</label>
+                                <input id="pvCiudad" type="text" maxlength="80"
+                                       placeholder="Lima, San Miguel..." />
+                            </div>
+
+                            <div class="pv-field full">
+                                <label for="pvReferencia">Referencia</label>
+                                <textarea id="pvReferencia" maxlength="250"
+                                          placeholder="Referencia para encontrar la dirección"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOTALES Y ACCIONES -->
+                <footer class="pv-checkout">
+                    <div id="pvFeedback" class="pv-feedback" role="status" aria-live="polite"></div>
+
+                    <!-- Venta cargada desde "Ventas del turno" para modificarla -->
+                    <div class="pv-edicion" id="pvEdicion" hidden="hidden">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Modificando la venta <b id="pvEdicionNro"></b></span>
+                        <button type="button" id="pvCancelarEdicion">Cancelar</button>
+                    </div>
+
+                    <!-- Tipo de comprobante: PuntoVentaFACADE.Lista_TiposDocF (sp_Lista_TiposDoc) -->
+                    <div class="pv-tipodoc">
+                        <label for="pvTipoDoc">Comprobante</label>
+                        <select id="pvTipoDoc">
+                            <ui:repeat value="#{puntoVentaBean.tiposDoc}" var="t">
+                                <option value="#{t.documento_ID}">#{t.descripcion}</option>
+                            </ui:repeat>
+                        </select>
+                    </div>
+
+                    <div class="pv-subtotal-row">
+                        <span>SUBTOTAL (INCL. IMPUESTO)</span>
+                        <strong id="pvSubtotal">S/ 0.00</strong>
+                    </div>
+
+                    <div class="pv-total-row">
+                        <strong>TOTAL</strong>
+                        <span id="pvTotal">S/ 0.00</span>
+                    </div>
+
+                    <div class="pv-adjustments">
+                        <button type="button" class="pv-clear-cart" id="pvVaciar">
+                            <i class="fa-solid fa-xmark"></i> VACIAR CARRITO
+                        </button>
+                    </div>
+
+                    <div class="pv-action-grid">
+                        <button type="button" class="pv-action pv-action-note" id="pvNota">
+                            <i class="fa-solid fa-note-sticky"></i> AÑADIR NOTA
+                        </button>
+
+                        <button type="button" class="pv-action pv-action-teal" id="pvDescuento">
+                            <i class="fa-solid fa-percent"></i> AÑADIR RECARGO O DESCUENTO
+                        </button>
+
+                        <button type="button" class="pv-action pv-action-teal" id="pvCupon">
+                            <i class="fa-solid fa-ticket"></i> APLICAR CUPÓN
+                        </button>
+
+                        <button type="button" class="pv-action pv-action-teal" id="pvEnvio">
+                            <i class="fa-solid fa-truck"></i> ENVÍO
+                        </button>
+
+                        <button type="button" class="pv-action pv-action-orange" id="pvSuspender">
+                            <i class="fa-solid fa-box-archive"></i> SUSPENDER Y GUARDAR EL CARRITO
+                        </button>
+
+                        <button type="button" class="pv-action pv-action-pay" id="pvPagar">
+                            PAGAR
+                        </button>
+                    </div>
+                </footer>
+
+            </section>
+        </section>
+    </main>
+
+<!-- MODAL DE TALLAS -->
+<div class="pv-modal-backdrop"
+     id="pvModalTalla"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="pvTituloTalla">
+    <div class="pv-modal">
+        <h2 id="pvTituloTalla">Seleccionar talla</h2>
+        <p id="pvTextoTalla">Selecciona una talla disponible.</p>
+        <div class="pv-size-options" id="pvTallasOpciones"></div>
+        <div class="pv-modal-actions">
+            <button type="button" class="pv-modal-cancel" data-cerrar="pvModalTalla">
+                Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE NUEVO PRODUCTO (DEMO) -->
+<div class="pv-modal-backdrop"
+     id="pvModalProducto"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="pvTituloProducto">
+    <div class="pv-modal">
+        <h2 id="pvTituloProducto">Añadir producto de demostración</h2>
+        <p>El producto se agregará únicamente al catálogo de demostración de este navegador.</p>
+
+        <form id="pvFormProducto">
+            <div class="pv-form-grid">
+                <div class="pv-field full">
+                    <label for="pvNuevoNombre">Nombre *</label>
+                    <input id="pvNuevoNombre" required="required" maxlength="100" />
+                </div>
+
+                <div class="pv-field">
+                    <label for="pvNuevoCodigo">Código de barras</label>
+                    <input id="pvNuevoCodigo" maxlength="40" />
+                </div>
+
+                <div class="pv-field">
+                    <label for="pvNuevoPrecio">Precio (S/) *</label>
+                    <input id="pvNuevoPrecio" type="number" min="0" step="0.01" required="required" />
+                </div>
+
+                <div class="pv-field">
+                    <label for="pvNuevoStock">Stock total *</label>
+                    <input id="pvNuevoStock" type="number" min="0" max="99999" value="40" required="required" />
+                </div>
+
+                <div class="pv-field">
+                    <label for="pvNuevoCategoria">Categoría</label>
+                    <select id="pvNuevoCategoria">
+                        <option>Ropa deportiva</option>
+                        <option>Suplementos</option>
+                        <option>Accesorios</option>
+                        <option>Bebidas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pv-modal-actions">
+                <button type="button" class="pv-modal-cancel" data-cerrar="pvModalProducto">
+                    Cancelar
+                </button>
+                <button type="submit" class="pv-modal-save">Añadir al catálogo</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL DE HISTORIAL -->
+<div class="pv-modal-backdrop"
+     id="pvModalVentas"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="pvTituloVentas">
+    <div class="pv-modal" style="width:min(100%,800px)">
+        <h2 id="pvTituloVentas">Ventas del turno</h2>
+        <p id="pvHistorialTurno">Ventas grabadas en la base de datos en el turno de caja abierto.</p>
+        <div id="pvHistorialContenido"></div>
+        <div class="pv-modal-actions">
+            <button type="button" class="pv-modal-cancel" data-cerrar="pvModalVentas">
+                Cerrar
+            </button>
+        </div>
+    </div>
+    </div>
+
+<!-- MODAL IMPRIMIR COMPROBANTE: Ticket 80 mm / A4 / PDF (ComprobanteVentaServlet, /reportes/comprobante.pdf) -->
+<div class="pv-modal-backdrop"
+     id="pvModalImprimir"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="pvTituloImprimir">
+    <div class="pv-modal pv-print">
+        <div class="pv-print-head">
+            <i class="fa-solid fa-print" aria-hidden="true"></i>
+            <h2 id="pvTituloImprimir">Imprimir comprobante</h2>
+            <button type="button" class="pv-print-x" data-cerrar="pvModalImprimir" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="pv-print-body">
+            <div class="pv-print-opciones">
+                <button type="button" class="pv-print-opcion activa" id="pvImprimirTicket" data-formato="ticket">
+                    <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                    <strong>Formato Ticket</strong>
+                    <span>Rollo de 80 mm <kbd class="pv-tecla">T</kbd></span>
+                </button>
+                <button type="button" class="pv-print-opcion" id="pvImprimirA4" data-formato="a4">
+                    <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                    <strong>Formato A4</strong>
+                    <span>Hoja completa <kbd class="pv-tecla">A</kbd></span>
+                </button>
+            </div>
+            <button type="button" class="pv-print-pdf" id="pvImprimirPdf">
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar en PDF <kbd class="pv-tecla">P</kbd>
+            </button>
+            <p class="pv-print-aviso">El comprobante se abre en una pestaña nueva: use el botón imprimir del visor (Ctrl + P).</p>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Ventana FORMAS DE PAGO (plantilla formas_de_pago.html; lógica en js/formas-pago.js) ===== -->
+<div id="fpOverlay">
+    <div class="fp-ventana" role="dialog" aria-modal="true" aria-label="Formas de pago">
+        <div class="fp-titulo">
+            <span><i class="fa-solid fa-wallet"></i> Forma de Pago</span>
+            <button type="button" class="fp-x" id="fpCerrarX" title="Cerrar [Esc]">✕</button>
+        </div>
+        <div class="fp-cuerpo">
+            <div class="fp-cabecera">
+                <!-- Imagen alusiva a la forma de pago elegida (cambia en formas-pago.js) -->
+                <div class="fp-ilustracion" id="fpIlustracion" data-m="efectivo">
+                    <img id="fpImagen" src="#{request.contextPath}/images/formas-pago/efectivo.svg" alt="Efectivo"
+                         data-base="#{request.contextPath}/images/formas-pago/" />
+                    <div class="fp-ilustracion-texto">
+                        <small>FORMA DE PAGO</small>
+                        <b id="fpImagenTitulo">Efectivo</b>
+                        <span id="fpImagenAyuda">Pago en billetes y monedas</span>
+                    </div>
+                </div>
+                <div class="fp-totalbox">
+                    <small>TOTAL</small>
+                    <strong id="fpTotal">0.00</strong>
+                    <span class="fp-desglose" id="fpDesglose"></span>
+                </div>
+            </div>
+
+            <!-- Dos pestañas que bordean la elección de la forma de pago:
+                 CONTADO = formas de pago (una o varias: pago mixto); CRÉDITO = fecha de vencimiento y monto a crédito.
+                 La condición de la venta es la de la última pestaña elegida (js/formas-pago.js). -->
+            <div class="fp-pestanas" role="tablist">
+                <button type="button" class="fp-pestana activo" id="fpTabContado" role="tab" aria-selected="true" data-cond="contado">
+                    <i class="fa-solid fa-money-bill-wave"></i> Contado <small>Formas de pago</small>
+                </button>
+                <button type="button" class="fp-pestana" id="fpTabCredito" role="tab" aria-selected="false" data-cond="credito">
+                    <i class="fa-solid fa-calendar-days"></i> Crédito <small>Fecha de vencimiento</small>
+                </button>
+            </div>
+            <div class="fp-principal fp-contenedor" data-cond="contado" id="fpContenedor">
+                <!-- Formas de pago ACTIVAS: FormasPagoVentaBean -> PuntoVentaFACADE.ListaFormasPagoActivoF (sp_ListaFormasPagoActivo)
+                     data-m = clave única, data-tipo = panel que se muestra, data-id = IDFormaPago -->
+                <div class="fp-menu" id="fpMenu">
+                    <ui:repeat value="#{formasPagoVentaBean.activas}" var="f" varStatus="st">
+                        <button type="button" class="#{st.first ? 'activo' : ''}" data-m="#{f.clave}" data-tipo="#{f.tipo}"
+                                data-id="#{f.id}" data-nombre="#{f.nombre}">#{f.nombre} <span class="fp-menu-monto"></span></button>
+                    </ui:repeat>
+                </div>
+
+                <div class="fp-detalle">
+                    <ui:fragment rendered="#{not empty formasPagoVentaBean.error}">
+                        <div class="fp-aviso-fp"><i class="fa-solid fa-circle-info"></i> #{formasPagoVentaBean.error}</div>
+                    </ui:fragment>
+
+                    <div class="fp-panel activo" id="fp-efectivo">
+                        <label>MONTO :</label>
+                        <input class="fp-monto" data-m="efectivo" type="number" step="0.01" min="0" value="0.00" />
+                        <div class="fp-extra">
+                            <label>Recibido del cliente<input id="fpRecibido" type="number" step="0.01" min="0" placeholder="0.00" /></label>
+                        </div>
+                    </div>
+
+                    <div class="fp-panel" id="fp-virtual">
+                        <label>MONTO :</label>
+                        <input class="fp-monto" data-m="virtual" type="number" step="0.01" min="0" value="0.00" />
+                        <div class="fp-extra">
+                            <label>Medio virtual
+                                <div class="fp-chips">
+                                    <label><input type="radio" name="fpVirtual" value="Yape" checked="checked" /><span>Yape</span></label>
+                                    <label><input type="radio" name="fpVirtual" value="Plin" /><span>Plin</span></label>
+                                    <label><input type="radio" name="fpVirtual" value="Agora" /><span>Agora</span></label>
+                                    <label><input type="radio" name="fpVirtual" value="PagoEfectivo (CIP)" /><span>PagoEfectivo (CIP)</span></label>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="fp-extra">
+                            <label>N° de operación / CIP<input id="fpOpVirtual" placeholder="Ej. 00123456" /></label>
+                        </div>
+                    </div>
+
+                    <div class="fp-panel" id="fp-tarjeta">
+                        <label>MONTO :</label>
+                        <input class="fp-monto" data-m="tarjeta" type="number" step="0.01" min="0" value="0.00" />
+                        <!-- Tarjetas de la tabla TarjetasPago (solo ACTIVO): TarjetasVentaBean -> ConfiguracionesFACADE.ListaTarjetasPagoActivoF -->
+                        <div class="fp-extra">
+                            <label>Tipo de tarjeta
+                                <div class="fp-chips" id="fpTarjetas">
+                                    <ui:repeat value="#{tarjetasVentaBean.activas}" var="t" varStatus="st">
+                                        <label><input type="radio" name="fpTarjeta" value="#{t.IDTarjeta}"
+                                                      data-nombre="#{t.nombreTarjetaPago}" data-porcom="#{t.porCom}"
+                                                      checked="#{st.first ? 'checked' : null}" /><span>#{t.nombreTarjetaPago}</span></label>
+                                    </ui:repeat>
+                                </div>
+                                <ui:fragment rendered="#{empty tarjetasVentaBean.activas}">
+                                    <span class="fp-sin-tarjetas">#{empty tarjetasVentaBean.error ? 'No hay tarjetas activas. Regístrelas en Configuración → Tarjetas de Pago.' : tarjetasVentaBean.error}</span>
+                                </ui:fragment>
+                            </label>
+                        </div>
+                        <!-- Porcentaje de comisión de la tarjeta elegida (PorCom) -->
+                        <div class="fp-comision-info" id="fpComisionInfo" hidden="hidden">
+                            <i class="fa-solid fa-percent"></i>
+                            <span id="fpComisionTexto"></span>
+                        </div>
+                        <div class="fp-extra">
+                            <label>Modalidad
+                                <div class="fp-chips">
+                                    <label><input type="radio" name="fpModo" value="Débito" checked="checked" /><span>Débito</span></label>
+                                    <label><input type="radio" name="fpModo" value="Crédito" /><span>Crédito</span></label>
+                                </div>
+                            </label>
+                            <label>N° de voucher<input id="fpVoucher" placeholder="Ej. 004512" /></label>
+                        </div>
+                    </div>
+
+                    <div class="fp-panel" id="fp-deposito">
+                        <label>MONTO :</label>
+                        <input class="fp-monto" data-m="deposito" type="number" step="0.01" min="0" value="0.00" />
+                        <div class="fp-extra">
+                            <label>Banco
+                                <div class="fp-chips">
+                                    <label><input type="radio" name="fpBanco" value="BCP" checked="checked" /><span>BCP</span></label>
+                                    <label><input type="radio" name="fpBanco" value="BBVA" /><span>BBVA</span></label>
+                                    <label><input type="radio" name="fpBanco" value="Interbank" /><span>Interbank</span></label>
+                                    <label><input type="radio" name="fpBanco" value="Scotiabank" /><span>Scotiabank</span></label>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="fp-extra">
+                            <label>Tipo
+                                <div class="fp-chips">
+                                    <label><input type="radio" name="fpDep" value="Depósito" checked="checked" /><span>Depósito</span></label>
+                                    <label><input type="radio" name="fpDep" value="Transferencia" /><span>Transferencia</span></label>
+                                </div>
+                            </label>
+                            <label>N° de operación<input id="fpOpDeposito" placeholder="Ej. 9876543" /></label>
+                        </div>
+                    </div>
+
+                    <div class="fp-panel" id="fp-nota">
+                        <label>MONTO :</label>
+                        <input class="fp-monto" data-m="nota" type="number" step="0.01" min="0" value="0.00" />
+                        <div class="fp-extra">
+                            <label>Serie-Número de la nota de crédito<input id="fpNotaCredito" placeholder="FC01-000123" /></label>
+                        </div>
+                    </div>
+
+                    <!-- Pestaña CRÉDITO (Crédito/Deuda, IDFormaPago "06"): monto = total - lo pagado al contado,
+                         fecha de vencimiento y CondPago = "Credito". Se registra en Cuentas por Cobrar. -->
+                    <div class="fp-panel" id="fp-credito">
+                        <div class="fp-credito-resumen" id="fpCreditoResumen"></div>
+                        <label>MONTO A CRÉDITO :</label>
+                        <input class="fp-monto" data-m="credito" type="number" step="0.01" min="0" value="0.00" readonly="readonly"
+                               title="Se calcula solo: total menos lo pagado al contado" />
+                        <div class="fp-extra fp-credito-fecha">
+                            <label for="fpFechaVenc">Fecha de vencimiento del crédito
+                                <input id="fpFechaVenc" type="date" />
+                            </label>
+                        </div>
+                        <div class="fp-credito-info">
+                            <i class="fa-solid fa-calendar-days"></i>
+                            <span>Condición de pago: <b>Crédito</b>. <span id="fpCreditoTexto">El saldo se cobra hasta la fecha de vencimiento.</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Otra forma de pago de la tabla (sin panel propio): solo el monto -->
+                    <div class="fp-panel" id="fp-otro">
+                        <label>MONTO :</label>
+                        <input class="fp-monto" id="fpMontoOtro" data-m="" type="number" step="0.01" min="0" value="0.00" />
+                        <div class="fp-extra">
+                            <label>N° de operación / referencia<input id="fpOpOtro" placeholder="Opcional" /></label>
+                        </div>
+                    </div>
+
+                    <div class="fp-resumen">
+                        <div class="fp-imp"><small>IMPORTE A PAGAR</small><span id="fpImporte">0.00</span></div>
+                        <span>MONTO:</span><b id="fpMontoSel">0.00</b>
+                        <span>COMISION:</span><b id="fpComision">0.00</b>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fp-pie">
+                <div style="display:flex;gap:16px;align-items:flex-end">
+                    <div class="fp-campo"><label for="fpPagado">PAGADO :</label><input id="fpPagado" readonly="readonly" value="0.00" /></div>
+                    <button type="button" id="fpBtnCalc" title="Calculadora">🧮</button>
+                </div>
+                <div class="fp-campo fp-saldo" style="min-width:250px">
+                    <label for="fpSaldo" id="fpSaldoLbl">SALDO (VUELTO):</label><input id="fpSaldo" readonly="readonly" value="0.00" />
+                </div>
+            </div>
+
+            <div class="fp-acciones">
+                <button type="button" class="fp-btn" id="fpAceptar">Aceptar</button>
+                <button type="button" class="fp-btn gris" id="fpCancelar">Cancelar</button>
+                <span id="fpMsg"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Puente con el servidor (PuntoVentaBean): la página envía JSON en pvDatos y lee la respuesta en pvResultado -->
+<h:form id="pvServidor" prependId="false" style="display:none">
+    <h:inputHidden id="pvDatos" value="#{puntoVentaBean.datos}" />
+    <h:commandButton id="pvBtnGrabar" action="#{puntoVentaBean.grabar}" tabindex="-1">
+        <f:ajax execute="pvDatos" render="pvResultado" onevent="PVServidor.evento" onerror="PVServidor.error" />
+    </h:commandButton>
+    <h:commandButton id="pvBtnCargar" action="#{puntoVentaBean.cargarVenta}" tabindex="-1">
+        <f:ajax execute="pvDatos" render="pvResultado" onevent="PVServidor.evento" onerror="PVServidor.error" />
+    </h:commandButton>
+    <h:commandButton id="pvBtnEliminar" action="#{puntoVentaBean.eliminar}" tabindex="-1">
+        <f:ajax execute="pvDatos" render="pvResultado" onevent="PVServidor.evento" onerror="PVServidor.error" />
+    </h:commandButton>
+    <h:commandButton id="pvBtnListar" action="#{puntoVentaBean.listarVentas}" tabindex="-1">
+        <f:ajax execute="pvDatos" render="pvResultado" onevent="PVServidor.evento" onerror="PVServidor.error" />
+    </h:commandButton>
+    <h:outputText id="pvResultado" value="#{puntoVentaBean.resultado}" />
+</h:form>
+
+<!-- Calculadora de la ventana Formas de pago -->
+<div id="fpCalc">
+    <input id="fpCalcPantalla" readonly="readonly" value="0" />
+    <div class="fp-teclas" id="fpCalcTeclas"></div>
+    <button type="button" class="fp-cerrar" id="fpCalcCerrar">Cerrar</button>
+</div>
+    </ui:define>
+    <ui:define name="scripts">
+<script type="text/javascript" src="#{request.contextPath}/js/formas-pago.js?v=20261201-3"></script>
+<script type="text/javascript">
+/*
+ * Puente con PuntoVentaBean (ajax de Jakarta Faces): llamar("Grabar" | "Cargar" | "Eliminar" | "Listar", datos)
+ * devuelve una promesa con la respuesta JSON del servidor ({ ok, mensaje, ... }).
+ */
+window.PVServidor = (function () {
+    "use strict";
+    let pendiente = null;
+
+    function llamar(accion, datos) {
+        return new Promise(function (resolver, rechazar) {
+            if (pendiente) {
+                rechazar(new Error("Espere a que termine la operación anterior."));
+                return;
+            }
+            const boton = document.getElementById("pvBtn" + accion);
+            if (!boton) {
+                rechazar(new Error("Acción no disponible: " + accion));
+                return;
+            }
+            document.getElementById("pvDatos").value = JSON.stringify(datos || {});
+            pendiente = { resolver: resolver, rechazar: rechazar };
+            boton.click();
+        });
+    }
+
+    function evento(data) {
+        if (data.status !== "success" || !pendiente) return;
+        const p = pendiente;
+        pendiente = null;
+        let r;
+        try {
+            r = JSON.parse(document.getElementById("pvResultado").textContent || "{}");
+        } catch (e) {
+            p.rechazar(new Error("Respuesta no válida del servidor."));
+            return;
+        }
+        p.resolver(r);
+    }
+
+    function error(data) {
+        if (!pendiente) return;
+        const p = pendiente;
+        pendiente = null;
+        p.rechazar(new Error("No se pudo comunicar con el servidor (" + (data.errorName || data.status || "error") + ")."));
+    }
+
+    return { llamar: llamar, evento: evento, error: error };
+})();
+
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const contexto = '#{request.contextPath}';
+    const KEY_SUSPENDED = "pv_carritos_suspendidos";
+
+    let filtroActual = "Todo";
+    let carrito = [];
+    let descuentoManual = 0;
+    let descuentoCupon = 0;
+    let envio = 0;
+    let notaVenta = "";
+
+    const inputBuscar = document.getElementById("pvBuscar");
+    const grid = document.getElementById("pvProductGrid");
+    const listaCarrito = document.getElementById("pvCartList");
+    const feedback = document.getElementById("pvFeedback");
+
+ 
+    function todosVerdaderos() {
+        for (let i = 0; arguments.length > i; i++) {
+            if (!arguments[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function algunoVerdadero() {
+        for (let i = 0; arguments.length > i; i++) {
+            if (arguments[i]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Productos activos de la base de datos (PuntoVentaBean.productosJson). */
+    const datosServidor = document.getElementById("pvDatosServidor");
+    let productos = leerProductosServidor();
+
+    /** Venta cargada para modificar: { pedido, documento, reservado: { productoId: cantidad } } o null. */
+    let ventaEnEdicion = null;
+
+    /*
+     * Bloqueos de la pantalla (el servidor también valida; esto evita que el usuario manipule la venta):
+     *  - grabando: mientras se espera la respuesta del servidor no se puede tocar nada de la venta.
+     *  - cobroMembresia: con una membresía en el carrito no se agregan productos y el DNI / código del
+     *    cliente queda fijo (es el socio de la suscripción).
+     */
+    let grabando = false;
+    let cobroMembresia = false;
+    const panelProductos = document.querySelector(".pv-products-pane");
+    const panelVenta = document.querySelector(".pv-cart-pane");
+
+    function esMembresia(p) {
+        return p ? algunoVerdadero(p.suscripcion, String(p.nombre || "").indexOf("(SUSC. ") !== -1) : false;
+    }
+
+    function productosBloqueados() {
+        return algunoVerdadero(grabando, cobroMembresia);
+    }
+
+    /** Desactiva los controles del panel; al reactivar solo vuelven los que desactivó este bloqueo. */
+    function bloquearControles(panel, marca, bloquear) {
+        if (!panel) return;
+        panel.querySelectorAll("button, input, select, textarea").forEach(function (el) {
+            if (bloquear) {
+                if (!el.disabled) {
+                    el.disabled = true;
+                    el.dataset[marca] = "1";
+                }
+            } else if (el.dataset[marca]) {
+                el.disabled = false;
+                delete el.dataset[marca];
+            }
+        });
+    }
+
+    function aplicarBloqueos() {
+        const sinProductos = productosBloqueados();
+        if (panelProductos) {
+            panelProductos.classList.toggle("pv-bloqueado", sinProductos);
+            panelProductos.setAttribute("aria-disabled", sinProductos ? "true" : "false");
+            panelProductos.title = cobroMembresia
+                ? "Cobro de membresía: no se pueden agregar productos a esta venta" : "";
+        }
+        bloquearControles(panelProductos, "bloqueoProductos", sinProductos);
+        if (panelVenta) {
+            panelVenta.classList.toggle("pv-grabando", grabando);
+            panelVenta.setAttribute("aria-busy", grabando ? "true" : "false");
+        }
+        bloquearControles(panelVenta, "bloqueoGrabar", grabando);
+        // Cobro de membresía: los datos del cliente y de la dirección son los del socio y no se editan
+        const fijos = algunoVerdadero(grabando, cobroMembresia);
+        CAMPOS_CLIENTE.forEach(function (id) {
+            const campo = document.getElementById(id);
+            if (!campo) return;
+            campo.readOnly = fijos;
+            campo.title = cobroMembresia ? "Datos del socio de la membresía; no se pueden cambiar" : "";
+        });
+        const aviso = document.getElementById("pvAvisoSocio");
+        if (aviso) aviso.hidden = !cobroMembresia;
+    }
+
+    const CAMPOS_CLIENTE = ["pvClienteNombre", "pvClienteDocumento", "pvClienteTelefono", "pvClienteEmail",
+                            "pvDireccion", "pvCiudad", "pvReferencia"];
+
+    function ponerGrabando(valor) {
+        grabando = valor;
+        aplicarBloqueos();
+    }
+
+    function leerProductosServidor() {
+        try {
+            const lista = JSON.parse(datosServidor ? datosServidor.dataset.productos || "[]" : "[]");
+            return Array.isArray(lista) ? lista : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    /** Reemplaza los productos con los que devuelve el servidor (stock actualizado). */
+    function aplicarProductos(lista) {
+        if (!Array.isArray(lista)) return;
+        // La membresía que está en el carrito no es un producto de la BD: se conserva
+        const membresias = productos.filter(function (p) {
+            return todosVerdaderos(p.suscripcion, carrito.some(function (it) { return String(it.productoId) === String(p.id); }));
+        });
+        productos = lista.concat(membresias);
+        // La venta en edición sigue "reservando" sus cantidades (al grabar vuelven al stock)
+        if (ventaEnEdicion) {
+            Object.keys(ventaEnEdicion.reservado).forEach(function (id) {
+                const p = obtenerProductoPorId(id);
+                if (p) p.stock = (Number(p.stock) || 0) + ventaEnEdicion.reservado[id];
+            });
+        }
+    }
+
+    /** Precio de la línea del carrito: el de la venta original (al modificar) o el del producto. */
+    function precioItem(item, p) {
+        return item.precio !== undefined ? Number(item.precio) : (p ? Number(p.precio) : 0);
+    }
+
+    function leerJSON(clave, predeterminado) {
+        try {
+            const valor = localStorage.getItem(clave);
+            return valor === null ? predeterminado : JSON.parse(valor);
+        } catch (e) {
+            return predeterminado;
+        }
+    }
+
+    function obtenerProductos() {
+        return productos;
+    }
+
+    function guardarProductos(lista) {
+        productos = lista;
+    }
+
+    function stockTotal(producto) {
+        if (todosVerdaderos(
+            producto.tallas,
+            typeof producto.tallas === "object"
+        )) {
+            return Object.keys(producto.tallas).reduce(function (s, talla) {
+                return s + Math.max(
+                    0,
+                    Number(producto.tallas[talla]) || 0
+                );
+            }, 0);
+        }
+
+        return Math.max(0, Number(producto.stock) || 0);
+    }
+
+    function obtenerEstado(producto) {
+        const s = stockTotal(producto);
+
+        if (!(s > 0)) {
+            return "agotado";
+        }
+
+        if (!(s > 5)) {
+            return "bajo";
+        }
+
+        return "disponible";
+    }
+
+    function formatoDinero(valor) {
+        return "S/ " + (Number(valor) || 0).toLocaleString("es-PE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function escapar(texto) {
+        return String(texto == null ? "" : texto).replace(
+            /[\u0026\u003c>"']/g,
+            function (c) {
+                return {
+                    "\u0026": "\u0026amp;",
+                    "\u003c": "\u0026lt;",
+                    ">": "\u0026gt;",
+                    "\"": "\u0026quot;",
+                    "'": "\u0026#39;"
+                }[c];
+            }
+        );
+    }
+
+    function mostrarFeedback(texto) {
+        if (!feedback) {
+            return;
+        }
+
+        feedback.textContent = texto;
+        feedback.classList.add("show");
+    }
+
+    function ocultarFeedback() {
+        if (!feedback) {
+            return;
+        }
+
+        feedback.textContent = "";
+        feedback.classList.remove("show");
+    }
+
+    function crearBoton(texto, clase, alClick) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = clase || "";
+        b.textContent = texto;
+        b.addEventListener("click", alClick);
+        return b;
+    }
+
+    function renderizarProductos() {
+        if (!grid || !inputBuscar) {
+            return;
+        }
+
+        const lista = obtenerProductos();
+        const q = inputBuscar.value.trim().toLocaleLowerCase("es");
+
+        grid.replaceChildren();
+
+        const filtrados = lista.filter(function (p) {
+            const texto = [
+                p.nombre,
+                p.codigo,
+                p.categoria,
+                p.marca
+            ].join(" ").toLocaleLowerCase("es");
+
+            const coincideTexto = texto.includes(q);
+
+            const coincideFiltro = algunoVerdadero(
+                filtroActual === "Todo",
+                todosVerdaderos(
+                    filtroActual === "descuento",
+                    p.descuento
+                ),
+                todosVerdaderos(
+                    filtroActual === "destacado",
+                    p.destacado
+                )
+            );
+
+            return todosVerdaderos(coincideTexto, coincideFiltro, !p.suscripcion);
+        });
+
+        filtrados.forEach(function (p) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "pv-product-card";
+            card.title = "Agregar " + p.nombre + " al carrito";
+
+            const stock = document.createElement("span");
+            stock.className = "pv-stock";
+
+            stock.textContent = stockTotal(p) === 0
+                ? "AGOTADO"
+                : "Stock: " + stockTotal(p);
+
+            // Sin stock: rojo; stock igual o menor al stock mínimo: amarillo
+            const minimo = Math.max(0, Number(p.stockMinimo) || 0);
+            if (stockTotal(p) === 0) {
+                card.classList.add("pv-card-agotado");
+                card.title = p.nombre + " · sin stock";
+            } else if (!(stockTotal(p) > minimo)) {
+                card.classList.add("pv-card-stock-bajo");
+                card.title = p.nombre + " · stock bajo (mínimo " + minimo + ")";
+            }
+
+            card.appendChild(stock);
+
+            if (p.descuento) {
+                const oferta = document.createElement("span");
+                oferta.className = "pv-offer";
+                oferta.textContent = "OFERTA";
+                card.appendChild(oferta);
+            }
+
+            const imagen = document.createElement("div");
+            imagen.className = "pv-product-image";
+            if (p.imagen) {
+                // loading="lazy": solo se descargan las imágenes de las tarjetas visibles (y quedan en caché)
+                const img = document.createElement("img");
+                img.src = p.imagen;
+                img.alt = p.nombre;
+                img.loading = "lazy";
+                img.decoding = "async";
+                img.referrerPolicy = "no-referrer";
+                img.onerror = function () {
+                    img.remove();
+                    imagen.textContent = "SIN IMAGEN";
+                };
+                imagen.appendChild(img);
+            } else {
+                imagen.textContent = "SIN IMAGEN";
+            }
+
+            card.appendChild(imagen);
+
+            const footer = document.createElement("div");
+            footer.className = "pv-product-footer";
+
+            const nombre = document.createElement("span");
+            nombre.className = "pv-product-name";
+            nombre.textContent = p.nombre;
+
+            const precio = document.createElement("span");
+            precio.className = "pv-product-price";
+            precio.textContent = formatoDinero(p.precio);
+
+            footer.appendChild(nombre);
+            footer.appendChild(precio);
+            card.appendChild(footer);
+
+            card.disabled = productosBloqueados();
+            card.addEventListener("click", function () {
+                seleccionarProducto(p.id);
+            });
+
+            grid.appendChild(card);
+        });
+
+        if (filtrados.length === 0) {
+            const vacio = document.createElement("p");
+            vacio.className = "pv-empty-products";
+            vacio.textContent =
+                "No se encontraron productos con ese filtro.";
+
+            grid.appendChild(vacio);
+        }
+    }
+
+    function obtenerProductoPorId(id) {
+        return obtenerProductos().find(function (p) {
+            return String(p.id) === String(id);
+        });
+    }
+
+    function seleccionarProducto(id) {
+        if (productosBloqueados()) return;
+        const p = obtenerProductoPorId(id);
+
+        if (!p) {
+            return;
+        }
+
+        if (!(stockTotal(p) > 0)) {
+            alert("Este producto está agotado.");
+            return;
+        }
+
+        const opciones = document.getElementById("pvTallasOpciones");
+
+        if (!opciones) {
+            return;
+        }
+
+        opciones.replaceChildren();
+
+        document.getElementById("pvTituloTalla").textContent = p.nombre;
+
+        document.getElementById("pvTextoTalla").textContent =
+            todosVerdaderos(
+                p.tallas,
+                Object.keys(p.tallas || {}).length
+            )
+                ? "Selecciona una talla disponible. El número indica unidades restantes."
+                : "Confirma para agregar el producto al carrito.";
+
+        const tallas = todosVerdaderos(
+            p.tallas,
+            Object.keys(p.tallas || {}).length
+        )
+            ? Object.keys(p.tallas)
+            : [""];
+
+        tallas.forEach(function (talla) {
+            const stock = talla
+                ? Number(p.tallas[talla]) || 0
+                : stockTotal(p);
+
+            let enCarrito = 0;
+
+            carrito.forEach(function (it) {
+                if (todosVerdaderos(
+                    String(it.productoId) === String(p.id),
+                    it.talla === talla
+                )) {
+                    enCarrito += it.cantidad;
+                }
+            });
+
+            const libre = Math.max(0, stock - enCarrito);
+            const etiqueta = talla
+                ? talla + " · " + libre
+                : "Agregar";
+
+            const btn = crearBoton(
+                etiqueta,
+                "pv-size-button",
+                function () {
+                    if (!(libre > 0)) {
+                        return;
+                    }
+
+                    agregarAlCarrito(p.id, talla);
+                    cerrarModal("pvModalTalla");
+                }
+            );
+
+            btn.disabled = !(libre > 0);
+            opciones.appendChild(btn);
+        });
+
+        abrirModal("pvModalTalla");
+    }
+
+    function agregarAlCarrito(productoId, talla) {
+        if (productosBloqueados()) return false;
+        const p = obtenerProductoPorId(productoId);
+
+        if (!p) {
+            return false;
+        }
+
+        const claveTalla = talla || "";
+
+        const existencia = todosVerdaderos(claveTalla, p.tallas)
+            ? Number(p.tallas[claveTalla]) || 0
+            : stockTotal(p);
+
+        const existente = carrito.find(function (it) {
+            return todosVerdaderos(
+                String(it.productoId) === String(productoId),
+                it.talla === claveTalla
+            );
+        });
+
+        if (existente) {
+            if (existente.cantidad + 1 > existencia) {
+                alert(
+                    "No hay más unidades disponibles de este producto/talla."
+                );
+                return false;
+            }
+
+            existente.cantidad++;
+        } else {
+            carrito.push({
+                productoId: p.id,
+                talla: claveTalla,
+                cantidad: 1
+            });
+        }
+
+        ocultarFeedback();
+        renderizarCarrito();
+        return true;
+    }
+
+    function cambiarCantidad(productoId, talla, delta) {
+        if (grabando) return;
+        const item = carrito.find(function (it) {
+            return todosVerdaderos(
+                String(it.productoId) === String(productoId),
+                it.talla === talla
+            );
+        });
+
+        if (!item) {
+            return;
+        }
+
+        if (todosVerdaderos(
+            Math.sign(delta) === -1,
+            !(item.cantidad > 1)
+        )) {
+            carrito = carrito.filter(function (it) {
+                return it !== item;
+            });
+        } else if (delta > 0) {
+            const p = obtenerProductoPorId(productoId);
+
+            const stock = todosVerdaderos(talla, p, p.tallas)
+                ? Number(p.tallas[talla]) || 0
+                : (p ? stockTotal(p) : 0);
+
+            if (item.cantidad + 1 > stock) {
+                alert("No hay stock suficiente.");
+                return;
+            }
+
+            item.cantidad++;
+        } else {
+            item.cantidad--;
+        }
+
+        renderizarCarrito();
+    }
+
+    function subtotal() {
+        return carrito.reduce(function (s, item) {
+            const p = obtenerProductoPorId(item.productoId);
+
+            return s + (p ? precioItem(item, p) * item.cantidad : 0);
+        }, 0);
+    }
+
+    function calcularTotal() {
+        return Math.max(
+            0,
+            subtotal() - descuentoManual - descuentoCupon + envio
+        );
+    }
+
+    function renderizarCarrito() {
+        if (!listaCarrito) {
+            return;
+        }
+
+        listaCarrito.replaceChildren();
+
+        let cantidad = 0;
+
+        carrito.forEach(function (item) {
+            const p = obtenerProductoPorId(item.productoId);
+
+            if (!p) {
+                return;
+            }
+
+            cantidad += item.cantidad;
+
+            const fila = document.createElement("div");
+            fila.className = "pv-cart-item";
+
+            const quitar = crearBoton(
+                "×",
+                "pv-remove-item",
+                function () {
+                    if (grabando) return;
+                    carrito = carrito.filter(function (it) {
+                        return it !== item;
+                    });
+
+                    renderizarCarrito();
+                }
+            );
+
+            quitar.title = "Quitar del carrito";
+            fila.appendChild(quitar);
+
+            const info = document.createElement("div");
+            info.className = "pv-item-info";
+
+            const nombre = document.createElement("strong");
+            nombre.textContent = p.nombre;
+            info.appendChild(nombre);
+
+            const detalle = document.createElement("small");
+            detalle.textContent = "Código: " + (p.codigo || "—")
+                + (item.talla ? " · Talla: " + item.talla : "");
+
+            info.appendChild(detalle);
+
+            const controles = document.createElement("div");
+            controles.className = "pv-quantity";
+
+            controles.appendChild(crearBoton("−", "", function () {
+                cambiarCantidad(item.productoId, item.talla, -1);
+            }));
+
+            const qty = document.createElement("span");
+            qty.textContent = item.cantidad;
+            controles.appendChild(qty);
+
+            controles.appendChild(crearBoton("+", "", function () {
+                cambiarCantidad(item.productoId, item.talla, 1);
+            }));
+
+            info.appendChild(controles);
+            fila.appendChild(info);
+
+            const precio = document.createElement("strong");
+            precio.className = "pv-item-price";
+            precio.textContent = formatoDinero(
+                precioItem(item, p) * item.cantidad
+            );
+
+            fila.appendChild(precio);
+            listaCarrito.appendChild(fila);
+        });
+
+        if (carrito.length === 0) {
+            const vacio = document.createElement("div");
+            vacio.className = "pv-cart-empty";
+
+            const icono = document.createElement("i");
+            icono.className = "fa-solid fa-cart-shopping";
+
+            vacio.appendChild(icono);
+
+            vacio.appendChild(document.createTextNode(
+                "El carrito está vacío. Selecciona un producto para comenzar."
+            ));
+
+            listaCarrito.appendChild(vacio);
+        }
+
+        document.getElementById("pvCantidadItems").textContent =
+            cantidad ? "(" + cantidad + ")" : "";
+
+        document.getElementById("pvSubtotal").textContent =
+            formatoDinero(subtotal());
+
+        document.getElementById("pvTotal").textContent =
+            formatoDinero(calcularTotal());
+
+        // Con una membresía en el carrito se bloquean los productos y el DNI; al quitarla se liberan
+        const habiaMembresia = cobroMembresia;
+        cobroMembresia = carrito.some(function (it) { return esMembresia(obtenerProductoPorId(it.productoId)); });
+        if (habiaMembresia !== cobroMembresia) {
+            aplicarBloqueos();
+            renderizarProductos();
+        }
+    }
+
+    function cambiarPestana(nombre) {
+        document.querySelectorAll(".pv-tab").forEach(function (tab) {
+            const activa = tab.getAttribute("data-tab") === nombre;
+
+            tab.classList.toggle("active", activa);
+            tab.setAttribute("aria-selected", activa ? "true" : "false");
+        });
+
+        document.querySelectorAll(".pv-tab-content").forEach(function (panel) {
+            panel.classList.toggle(
+                "active",
+                panel.id === "pvPanel"
+                    + nombre.charAt(0).toUpperCase()
+                    + nombre.slice(1)
+            );
+        });
+    }
+
+    function abrirModal(id) {
+        const modal = document.getElementById(id);
+
+        if (modal) {
+            modal.classList.add("show");
+        }
+    }
+
+    function cerrarModal(id) {
+        const modal = document.getElementById(id);
+
+        if (modal) {
+            modal.classList.remove("show");
+        }
+    }
+
+    document.querySelectorAll("[data-cerrar]").forEach(function (b) {
+        b.addEventListener("click", function () {
+            cerrarModal(b.getAttribute("data-cerrar"));
+        });
+    });
+
+    document.querySelectorAll(".pv-modal-backdrop").forEach(function (fondo) {
+        fondo.addEventListener("click", function (e) {
+            if (e.target === fondo) {
+                fondo.classList.remove("show");
+            }
+        });
+    });
+
+    document.querySelectorAll(".pv-filter[data-filtro]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            filtroActual = btn.getAttribute("data-filtro");
+
+            document.querySelectorAll(".pv-filter[data-filtro]").forEach(function (otro) {
+                otro.classList.toggle("active", otro === btn);
+            });
+
+            renderizarProductos();
+        });
+    });
+
+    document.querySelectorAll(".pv-tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            cambiarPestana(tab.getAttribute("data-tab"));
+        });
+    });
+
+    if (inputBuscar) {
+        // El filtro de la grilla espera 150 ms sin teclear: el lector escribe el código muy rápido
+        // y así no se redibuja la grilla en cada carácter
+        let esperaFiltro = null;
+        inputBuscar.addEventListener("input", function () {
+            clearTimeout(esperaFiltro);
+            esperaFiltro = setTimeout(renderizarProductos, 150);
+        });
+
+        // Enter (el lector de códigos lo envía solo al terminar de leer) = botón de búsqueda del costado
+        inputBuscar.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter") {
+                return;
+            }
+
+            e.preventDefault();
+            clearTimeout(esperaFiltro);
+            if (botonEscanear) {
+                botonEscanear.click();
+            } else {
+                buscarYAgregar();
+            }
+        });
+    }
+
+    function activarEscaneo() {
+        if (!inputBuscar) {
+            return;
+        }
+
+        inputBuscar.focus();
+        inputBuscar.select();
+
+        mostrarFeedback(
+            "Escribe o escanea el código de barras y pulsa Enter."
+        );
+    }
+
+    const botonEscanear = document.getElementById("pvEscanear");
+    const botonEscanearBtn = document.getElementById("pvEscanearBtn");
+
+    /** Devuelve el cursor a la caja del lector, lista para el siguiente código. */
+    function enfocarLector() {
+        if (inputBuscar) {
+            if (!inputBuscar.disabled) inputBuscar.focus();
+        }
+    }
+
+    /**
+     * Botón de búsqueda del costado (también lo pulsa el Enter del lector de códigos).
+     * Igual que txtbusqueda_KeyPress / CalculoCodBarra de frm_Facturacion:
+     *  - Código de barras exacto (o código de producto / nombre exacto): agrega 1 unidad directo al detalle;
+     *    si el producto ya está, ACUMULA la cantidad (respetando el stock).
+     *  - Si no hay coincidencia exacta: la grilla queda filtrada con lo escrito para elegir el producto
+     *    (como frm_BusquedaProductosVentas).
+     * Al terminar se limpia la caja y el cursor vuelve a ella.
+     */
+    function buscarYAgregar() {
+        if (!inputBuscar) return;
+        const texto = inputBuscar.value.trim().toLocaleLowerCase("es");
+
+        if (!texto) {
+            activarEscaneo();
+            return;
+        }
+        if (productosBloqueados()) {
+            mostrarFeedback(cobroMembresia
+                ? "Cobro de membresía: no se pueden agregar productos a esta venta."
+                : "Espere: se está grabando la venta.");
+            return;
+        }
+
+        const lista = obtenerProductos().filter(function (x) { return !x.suscripcion; });
+        const igual = function (valor) { return String(valor || "").toLocaleLowerCase("es") === texto; };
+        // Primero el código de barras (lo que envía el lector); luego el código del producto o el nombre exacto
+        const p = lista.find(function (x) { return igual(x.codigo); })
+            || lista.find(function (x) { return algunoVerdadero(igual(x.id), igual(x.nombre)); });
+
+        if (!p) {
+            renderizarProductos();
+            mostrarFeedback("No hay un producto con ese código. Elija el producto en la lista.");
+            enfocarLector();
+            return;
+        }
+
+        if (todosVerdaderos(p.tallas, Object.keys(p.tallas || {}).length)) {
+            seleccionarProducto(p.id);       // con tallas se elige la talla en la ventana
+        } else if (!(stockTotal(p) > 0)) {
+            alert("El producto " + p.nombre + " está agotado.");
+        } else {
+            const agregado = agregarAlCarrito(p.id, "");
+            const item = carrito.find(function (it) { return String(it.productoId) === String(p.id); });
+            mostrarFeedback(agregado
+                ? "Agregado: " + p.nombre + " · Cantidad en el detalle: " + (item ? item.cantidad : 1)
+                : "La cantidad es mayor al stock de " + p.nombre + " (stock: " + stockTotal(p) + ").");
+        }
+
+        inputBuscar.value = "";
+        renderizarProductos();
+        enfocarLector();
+    }
+
+    if (botonEscanear) {
+        botonEscanear.addEventListener("click", buscarYAgregar);
+    }
+
+    if (botonEscanearBtn) {
+        botonEscanearBtn.addEventListener("click", activarEscaneo);
+    }
+
+    function abrirNuevoProducto() {
+        const formulario = document.getElementById("pvFormProducto");
+
+        if (!formulario) {
+            return;
+        }
+
+        formulario.reset();
+        document.getElementById("pvNuevoStock").value = "40";
+
+        abrirModal("pvModalProducto");
+        document.getElementById("pvNuevoNombre").focus();
+    }
+
+    // Los productos vienen de la base de datos: se registran en Catálogo → Productos
+    const botonNuevoProducto = document.getElementById("pvNuevoProducto");
+
+    if (botonNuevoProducto) {
+        botonNuevoProducto.hidden = true;
+    }
+
+    const formularioProducto = document.getElementById("pvFormProducto");
+
+    if (formularioProducto) {
+        formularioProducto.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const nombre = document.getElementById("pvNuevoNombre").value.trim();
+            const codigo = document.getElementById("pvNuevoCodigo").value.trim();
+            const precio = Number(
+                document.getElementById("pvNuevoPrecio").value
+            );
+            const stock = Number(
+                document.getElementById("pvNuevoStock").value
+            );
+            const categoria = document.getElementById("pvNuevoCategoria").value;
+
+            if (!nombre
+                    || !Number.isFinite(precio)
+                    || !(precio >= 0)
+                    || !Number.isInteger(stock)
+                    || !(stock >= 0)) {
+                alert("Revisa el nombre, precio y stock del producto.");
+                return;
+            }
+
+            const lista = obtenerProductos();
+
+            if (todosVerdaderos(codigo, lista.some(function (p) {
+                return String(p.codigo || "").toLowerCase()
+                    === codigo.toLowerCase();
+            }))) {
+                alert("Ya existe un producto con ese código de barras.");
+                return;
+            }
+
+            const tallas = {};
+            const base = Math.floor(stock / 4);
+            const resto = stock % 4;
+
+            ["S", "M", "L", "XL"].forEach(function (t, i) {
+                tallas[t] = base + (resto > i ? 1 : 0);
+            });
+
+            lista.push({
+                id: "pv-" + Date.now(),
+                nombre: nombre.toUpperCase(),
+                codigo: codigo,
+                precio: precio,
+                destacado: false,
+                descuento: false,
+                categoria: categoria,
+                marca: "Sin marca",
+                tallas: tallas
+            });
+
+            guardarProductos(lista);
+            cerrarModal("pvModalProducto");
+            renderizarProductos();
+
+            mostrarFeedback(
+                "Producto agregado al catálogo de demostración."
+            );
+        });
+    }
+
+    const botonVaciar = document.getElementById("pvVaciar");
+
+    if (botonVaciar) {
+        botonVaciar.addEventListener("click", function () {
+            if (grabando) return;
+            if (carrito.length === 0) {
+                mostrarFeedback("El carrito ya está vacío.");
+                return;
+            }
+
+            if (!confirm("¿Deseas vaciar todos los productos del carrito?")) {
+                return;
+            }
+
+            carrito = [];
+            descuentoManual = 0;
+            descuentoCupon = 0;
+            envio = 0;
+            notaVenta = "";
+
+            renderizarCarrito();
+            mostrarFeedback("Carrito vaciado.");
+        });
+    }
+
+    const botonNota = document.getElementById("pvNota");
+
+    if (botonNota) {
+        botonNota.addEventListener("click", function () {
+            const valor = prompt("Nota del pedido:", notaVenta);
+
+            if (valor !== null) {
+                notaVenta = valor.trim();
+
+                mostrarFeedback(
+                    notaVenta ? "Nota agregada a la venta." : "Nota eliminada."
+                );
+            }
+        });
+    }
+
+    const botonDescuento = document.getElementById("pvDescuento");
+
+    if (botonDescuento) {
+        botonDescuento.addEventListener("click", function () {
+            const valor = prompt(
+                "Importe en S/. Usa positivo para descuento y negativo para recargo:",
+                String(descuentoManual)
+            );
+
+            if (valor === null) {
+                return;
+            }
+
+            const n = Number(valor.replace(",", "."));
+
+            if (!Number.isFinite(n)) {
+                alert("Ingresa un importe numérico válido.");
+                return;
+            }
+
+            descuentoManual = n;
+            renderizarCarrito();
+
+            mostrarFeedback(
+                n > 0
+                    ? "Descuento aplicado."
+                    : (Math.sign(n) === -1
+                        ? "Recargo aplicado."
+                        : "Descuento/recargo quitado.")
+            );
+        });
+    }
+
+    const botonCupon = document.getElementById("pvCupon");
+
+    if (botonCupon) {
+        botonCupon.addEventListener("click", function () {
+            const codigo = prompt("Código del cupón (demo: DESC10):");
+
+            if (codigo === null) {
+                return;
+            }
+
+            if (codigo.trim().toUpperCase() === "DESC10") {
+                descuentoCupon = subtotal() * 0.10;
+
+                renderizarCarrito();
+                mostrarFeedback(
+                    "Cupón DESC10 aplicado: 10% de descuento."
+                );
+            } else {
+                descuentoCupon = 0;
+
+                renderizarCarrito();
+
+                alert(
+                    "Cupón no válido. Para esta demostración puedes usar DESC10."
+                );
+            }
+        });
+    }
+
+    const botonEnvio = document.getElementById("pvEnvio");
+
+    if (botonEnvio) {
+        botonEnvio.addEventListener("click", function () {
+            const valor = prompt("Costo de envío en S/:", String(envio));
+
+            if (valor === null) {
+                return;
+            }
+
+            const n = Number(valor.replace(",", "."));
+
+            if (!Number.isFinite(n) || !(n >= 0)) {
+                alert(
+                    "El costo de envío debe ser un número mayor o igual a cero."
+                );
+                return;
+            }
+
+            envio = n;
+            renderizarCarrito();
+            mostrarFeedback("Costo de envío actualizado.");
+        });
+    }
+
+    const botonSuspender = document.getElementById("pvSuspender");
+
+    if (botonSuspender) {
+        botonSuspender.addEventListener("click", function () {
+            if (carrito.length === 0) {
+                alert("No puedes suspender un carrito vacío.");
+                return;
+            }
+
+            const suspendidos = leerJSON(KEY_SUSPENDED, []);
+
+            suspendidos.push({
+                fecha: new Date().toLocaleString("es-PE"),
+                items: carrito,
+                cliente: document.getElementById("pvClienteNombre").value.trim(),
+                direccion: document.getElementById("pvDireccion").value.trim(),
+                descuentoManual: descuentoManual,
+                descuentoCupon: descuentoCupon,
+                envio: envio,
+                nota: notaVenta,
+                subtotal: subtotal(),
+                total: calcularTotal()
+            });
+
+            localStorage.setItem(
+                KEY_SUSPENDED,
+                JSON.stringify(suspendidos)
+            );
+
+            carrito = [];
+            descuentoManual = 0;
+            descuentoCupon = 0;
+            envio = 0;
+            notaVenta = "";
+
+            renderizarCarrito();
+
+            mostrarFeedback(
+                "Carrito suspendido y guardado temporalmente en este navegador."
+            );
+        });
+    }
+
+    const botonPagar = document.getElementById("pvPagar");
+
+    if (botonPagar) {
+        botonPagar.addEventListener("click", function () {
+            if (grabando) return;
+            if (carrito.length === 0) {
+                alert("El carrito está vacío.");
+                return;
+            }
+
+            const lista = obtenerProductos();
+
+            for (let i = 0; carrito.length > i; i++) {
+                const item = carrito[i];
+
+                const p = lista.find(function (x) {
+                    return String(x.id) === String(item.productoId);
+                });
+
+                if (!p) {
+                    alert("No se encontró uno de los productos del carrito.");
+                    return;
+                }
+
+                if (todosVerdaderos(item.talla, p.tallas)) {
+                    const stockDisponible =
+                        Number(p.tallas[item.talla]) || 0;
+
+                    if (item.cantidad > stockDisponible) {
+                        alert(
+                            "Stock insuficiente para " + p.nombre
+                            + " talla " + item.talla + "."
+                        );
+                        return;
+                    }
+                }
+            }
+
+            // Ventana FORMAS DE PAGO: la venta se registra solo al presionar Aceptar
+            // Cobro de membresía: el crédito vence según la tolerancia de pago del plan (no editable)
+            FormasPago.abrir(calcularTotal(), function (pago) {
+                registrarVenta(lista, pago);
+            }, opcionesPagoMembresia());
+        });
+    }
+
+    const selTipoDoc = document.getElementById("pvTipoDoc");
+    const avisoEdicion = document.getElementById("pvEdicion");
+
+    function redondear2(n) {
+        return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function valor(id) {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+    }
+
+    /** Limpia el carrito y los datos del cliente después de grabar, eliminar o cancelar. */
+    function limpiarVenta() {
+        carrito = [];
+        descuentoManual = 0;
+        descuentoCupon = 0;
+        envio = 0;
+        notaVenta = "";
+        ["pvClienteNombre", "pvClienteDocumento", "pvClienteTelefono", "pvClienteEmail",
+         "pvDireccion", "pvCiudad", "pvReferencia"].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
+        renderizarCarrito();
+        renderizarProductos();
+    }
+
+    function mostrarEdicion() {
+        const editando = ventaEnEdicion !== null;
+        if (avisoEdicion) {
+            avisoEdicion.hidden = !editando;
+            document.getElementById("pvEdicionNro").textContent = editando
+                ? "N° " + ventaEnEdicion.pedido + " (" + ventaEnEdicion.documento + ")" : "";
+        }
+        if (selTipoDoc) selTipoDoc.disabled = editando;       // el tipo de comprobante no cambia al modificar
+        if (botonPagar) botonPagar.textContent = editando ? "PAGAR Y GUARDAR CAMBIOS" : "PAGAR";
+    }
+
+    /** Sale del modo edición; si restaurar = true, quita del stock local lo que la venta tenía reservado. */
+    function salirEdicion(restaurar) {
+        if (!ventaEnEdicion) return;
+        if (restaurar) {
+            Object.keys(ventaEnEdicion.reservado).forEach(function (id) {
+                const p = obtenerProductoPorId(id);
+                if (p) p.stock = Math.max(0, (Number(p.stock) || 0) - ventaEnEdicion.reservado[id]);
+            });
+        }
+        ventaEnEdicion = null;
+        mostrarEdicion();
+    }
+
+    /**
+     * Graba la venta en la base de datos (PuntoVentaBean.grabar -> PuntoVentaFACADE):
+     * nueva -> RegistrarVentaF; en edición -> ModificarVentaF.
+     */
+    function registrarVenta(lista, pago) {
+        const modificar = ventaEnEdicion !== null;
+        const venta = {
+            pedidoId: modificar ? ventaEnEdicion.pedido : "",
+            tipoDoc: selTipoDoc ? selTipoDoc.value : "01",
+            cliente: {
+                documento: valor("pvClienteDocumento"),
+                nombre: valor("pvClienteNombre"),
+                telefono: valor("pvClienteTelefono"),
+                email: valor("pvClienteEmail"),
+                direccion: [valor("pvDireccion"), valor("pvCiudad")].filter(Boolean).join(" - ")
+            },
+            items: carrito.map(function (item) {
+                const p = obtenerProductoPorId(item.productoId);
+                return {
+                    productoId: item.productoId,
+                    cantidad: item.cantidad,
+                    precio: precioItem(item, p),
+                    costo: p ? Number(p.costo) || 0 : 0,
+                    descripcion: p ? p.nombre : "",
+                    suscripcion: p ? p.suscripcion || "" : ""
+                };
+            }),
+            total: redondear2(calcularTotal()),
+            pago: {
+                condPago: pago.condPago,
+                fechaVencimiento: pago.fechaVencimiento || "",
+                vuelto: pago.vuelto,
+                detalle: pago.detalle.map(function (d) {
+                    return {
+                        idFormaPago: d.idFormaPago, tipo: d.tipo, metodo: d.metodo, monto: d.monto,
+                        info: d.info, idTarjeta: d.idTarjeta || "", porCom: d.porCom || 0, comision: d.comision || 0
+                    };
+                })
+            }
+        };
+
+        ponerGrabando(true);
+        mostrarFeedback(modificar ? "Guardando los cambios de la venta..." : "Grabando la venta...");
+
+        PVServidor.llamar("Grabar", venta).then(function (r) {
+            ponerGrabando(false);
+            if (!r.ok) {
+                mostrarFeedback("La venta no se grabó: " + r.mensaje);
+                alert(r.mensaje);
+                return;
+            }
+            salirEdicion(false);
+            limpiarVenta();
+            aplicarProductos(r.productos);       // stock actualizado desde la base de datos
+            renderizarProductos();
+            if (todosVerdaderos(window.history.replaceState, window.location.search.indexOf("suscripcion=") !== -1)) {
+                window.history.replaceState(null, "", window.location.pathname);
+            }
+            enfocarLector();
+            cambiarPestana("carrito");
+            mostrarFeedback(r.mensaje
+                + (pago.condPago === "Credito" ? " · Crédito, vence " + pago.fechaVencimiento : "")
+                + (pago.vuelto > 0 ? " · Vuelto " + formatoDinero(pago.vuelto) : ""));
+            // Comprobante: Formato Ticket / Formato A4 / Descargar en PDF (como frm_Facturacion)
+            recordarUltimaVenta(r.pedido, r.documento);
+            abrirImpresion(r.pedido, r.documento);
+        }).catch(function (e) {
+            ponerGrabando(false);
+            mostrarFeedback(e.message);
+            alert(e.message);
+        });
+    }
+
+    /** Carga una venta del turno en el carrito para modificarla. */
+    function cargarVentaParaModificar(pedido) {
+        const otraVenta = ventaEnEdicion === null || ventaEnEdicion.pedido !== pedido;
+        if (todosVerdaderos(carrito.length, otraVenta)
+                ? !confirm("Se reemplazará el carrito actual por la venta N° " + pedido + ". ¿Continuar?")
+                : false) {
+            return;
+        }
+        PVServidor.llamar("Cargar", { pedidoId: pedido }).then(function (r) {
+            if (!r.ok) {
+                alert(r.mensaje);
+                return;
+            }
+            salirEdicion(true);
+            const v = r.venta;
+            const reservado = {};
+            carrito = [];
+            let suma = 0;
+            v.items.forEach(function (it) {
+                let p = obtenerProductoPorId(it.productoId);
+                if (!p) {                      // producto que ya no está activo: se muestra con sus datos de la venta
+                    p = { id: it.productoId, nombre: it.descripcion, codigo: "", precio: it.precio,
+                          costo: it.costo, stock: 0, categoria: "", marca: "" };
+                    productos.push(p);
+                }
+                p.stock = (Number(p.stock) || 0) + Number(it.cantidad);
+                reservado[p.id] = (reservado[p.id] || 0) + Number(it.cantidad);
+                carrito.push({ productoId: p.id, talla: "", cantidad: Number(it.cantidad), precio: Number(it.precio) });
+                suma += Number(it.precio) * Number(it.cantidad);
+            });
+            // Si la venta tuvo descuento, el total grabado es menor que la suma de productos
+            descuentoManual = redondear2(suma - Number(v.total));
+            descuentoCupon = 0;
+            envio = 0;
+            document.getElementById("pvClienteDocumento").value = v.clienteId || "";
+            document.getElementById("pvClienteNombre").value = v.clienteNombre || "";
+            if (selTipoDoc) selTipoDoc.value = v.tipoDoc;
+            ventaEnEdicion = { pedido: v.pedido, documento: v.documento, reservado: reservado };
+            mostrarEdicion();
+            cerrarModal("pvModalVentas");
+            cambiarPestana("carrito");
+            renderizarCarrito();
+            renderizarProductos();
+            mostrarFeedback(r.mensaje + " Cambie los productos y pulse PAGAR Y GUARDAR CAMBIOS.");
+        }).catch(function (e) {
+            alert(e.message);
+        });
+    }
+
+    /** Elimina una venta del turno (devuelve el stock). */
+    function eliminarVenta(pedido, documento) {
+        if (!confirm("¿Desea eliminar la venta N° " + pedido + " (" + documento + ")?\n"
+                + "Se devolverá el stock de sus productos.")) {
+            return;
+        }
+        PVServidor.llamar("Eliminar", { pedidoId: pedido }).then(function (r) {
+            if (!r.ok) {
+                alert(r.mensaje);
+                return;
+            }
+            const eraLaEditada = todosVerdaderos(ventaEnEdicion, ventaEnEdicion ? ventaEnEdicion.pedido === pedido : false);
+            if (eraLaEditada) salirEdicion(false);
+            aplicarProductos(r.productos);
+            if (eraLaEditada) limpiarVenta(); else renderizarProductos();
+            // La venta eliminada ya no se puede reimprimir desde la barra superior
+            if (ultimaVenta ? ultimaVenta.pedido === String(pedido).trim() : false) {
+                ultimaVenta = null;
+                botonImprimirUltima.disabled = true;
+                botonImprimirUltima.title = "Grabe una venta para imprimir su comprobante";
+            }
+            mostrarFeedback(r.mensaje);
+            mostrarHistorial();
+        }).catch(function (e) {
+            alert(e.message);
+        });
+    }
+
+    /** Ventas del turno abierto, con Modificar y Eliminar. */
+    function mostrarHistorial() {
+        const contenedor = document.getElementById("pvHistorialContenido");
+        contenedor.replaceChildren();
+        const cargando = document.createElement("p");
+        cargando.textContent = "Cargando las ventas del turno...";
+        contenedor.appendChild(cargando);
+        abrirModal("pvModalVentas");
+
+        PVServidor.llamar("Listar", {}).then(function (r) {
+            contenedor.replaceChildren();
+            if (!r.ok) {
+                const p = document.createElement("p");
+                p.textContent = r.mensaje;
+                contenedor.appendChild(p);
+                return;
+            }
+            if (r.turno) {
+                document.getElementById("pvHistorialTurno").textContent =
+                    "Ventas grabadas en la base de datos en el " + r.turno + ".";
+            }
+            if (!r.ventas.length) {
+                const p = document.createElement("p");
+                p.textContent = "Todavía no hay ventas en este turno.";
+                contenedor.appendChild(p);
+                return;
+            }
+
+            const table = document.createElement("table");
+            table.className = "pv-history-table";
+            const thead = document.createElement("thead");
+            const trh = document.createElement("tr");
+            ["N.º pedido", "Hora", "Comprobante", "Cliente", "Condición", "Total", ""].forEach(function (t) {
+                const th = document.createElement("th");
+                th.textContent = t;
+                trh.appendChild(th);
+            });
+            thead.appendChild(trh);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+            r.ventas.forEach(function (v) {
+                const tr = document.createElement("tr");
+                if (ventaEnEdicion ? ventaEnEdicion.pedido === v.pedido : false) tr.className = "pv-en-edicion";
+                [v.pedido, v.hora, v.documento, v.cliente].forEach(function (t) {
+                    const td = document.createElement("td");
+                    td.textContent = t;
+                    tr.appendChild(td);
+                });
+                const cond = document.createElement("td");
+                cond.textContent = v.condPago;
+                if (String(v.condPago).toUpperCase() === "CREDITO") cond.className = "pv-credito";
+                tr.appendChild(cond);
+                const total = document.createElement("td");
+                total.className = "pv-num";
+                total.textContent = formatoDinero(v.total);
+                tr.appendChild(total);
+
+                const acciones = document.createElement("td");
+                const caja = document.createElement("div");
+                caja.className = "pv-history-acciones";
+                const bImp = crearBoton("Imprimir", "pv-btn-imprimir", function () {
+                    cerrarModal("pvModalVentas");
+                    abrirImpresion(v.pedido, v.documento);
+                });
+                caja.appendChild(bImp);
+                const bMod = crearBoton("Modificar", "pv-btn-modificar", function () { cargarVentaParaModificar(v.pedido); });
+                const bEli = crearBoton("Eliminar", "pv-btn-eliminar", function () { eliminarVenta(v.pedido, v.documento); });
+                if (v.impreso) {
+                    bMod.disabled = true;
+                    bEli.disabled = true;
+                    bMod.title = bEli.title = "El comprobante ya se imprimió";
+                }
+                caja.appendChild(bMod);
+                caja.appendChild(bEli);
+                acciones.appendChild(caja);
+                tr.appendChild(acciones);
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            contenedor.appendChild(table);
+        }).catch(function (e) {
+            contenedor.replaceChildren();
+            const p = document.createElement("p");
+            p.textContent = e.message;
+            contenedor.appendChild(p);
+        });
+    }
+
+    /* ======================================================================================
+     *  Impresión del comprobante (modelo ModeloImpresion.jpg): /reportes/comprobante.pdf
+     *  Formato Ticket [T] y Formato A4 [A] abren el PDF en una pestaña nueva para imprimirlo;
+     *  Descargar en PDF [P] descarga el A4. Esc o la X cierran el cuadro.
+     * ====================================================================================== */
+    const modalImprimir = document.getElementById("pvModalImprimir");
+    const botonImprimirUltima = document.getElementById("btnImprimirUltima");
+    let ventaImpresion = null;      // { pedido, documento } del comprobante que se va a imprimir
+    let ultimaVenta = null;         // última venta grabada (botón Imprimir de la barra superior)
+
+    function urlComprobante(formato, descargar) {
+        return contexto + "/reportes/comprobante.pdf?pedido=" + encodeURIComponent(ventaImpresion.pedido)
+            + "&amp;formato=" + formato + (descargar ? "&amp;descargar=1" : "");
+    }
+
+    function abrirImpresion(pedido, documento) {
+        if (!pedido) return;
+        ventaImpresion = { pedido: String(pedido).trim(), documento: documento || "" };
+        document.getElementById("pvTituloImprimir").textContent =
+            "Imprimir " + (documento ? documento.toUpperCase() : "VENTA N° " + ventaImpresion.pedido);
+        marcarFormato("ticket");
+        abrirModal("pvModalImprimir");
+        document.getElementById("pvImprimirTicket").focus();
+    }
+
+    /** La última venta grabada se puede reimprimir con el botón Imprimir de la barra superior. */
+    function recordarUltimaVenta(pedido, documento) {
+        if (!pedido) return;
+        ultimaVenta = { pedido: String(pedido).trim(), documento: documento || "" };
+        if (botonImprimirUltima) {
+            botonImprimirUltima.disabled = false;
+            botonImprimirUltima.title = "Imprimir " + (documento || "la venta N° " + ultimaVenta.pedido);
+        }
+    }
+
+    function marcarFormato(formato) {
+        modalImprimir.querySelectorAll(".pv-print-opcion").forEach(function (b) {
+            b.classList.toggle("activa", b.getAttribute("data-formato") === formato);
+        });
+    }
+
+    function imprimirComo(formato) {
+        if (!ventaImpresion) return;
+        cerrarModal("pvModalImprimir");
+        if (formato === "pdf") {
+            const a = document.createElement("a");
+            a.href = urlComprobante("a4", true);
+            a.download = "";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        } else {
+            const w = window.open(urlComprobante(formato, false), "_blank");
+            if (!w) alert("El navegador bloqueó la ventana emergente. Permita las ventanas emergentes de este sitio para imprimir.");
+        }
+        enfocarLector();
+    }
+
+    if (modalImprimir) {
+        document.getElementById("pvImprimirTicket").addEventListener("click", function () { imprimirComo("ticket"); });
+        document.getElementById("pvImprimirA4").addEventListener("click", function () { imprimirComo("a4"); });
+        document.getElementById("pvImprimirPdf").addEventListener("click", function () { imprimirComo("pdf"); });
+        modalImprimir.querySelectorAll(".pv-print-opcion").forEach(function (b) {
+            b.addEventListener("focus", function () { marcarFormato(b.getAttribute("data-formato")); });
+        });
+        // Teclas rápidas solo con el cuadro abierto (antes que el lector de código de barras)
+        window.addEventListener("keydown", function (e) {
+            if (!modalImprimir.classList.contains("show") || e.ctrlKey || e.altKey || e.metaKey) return;
+            const tecla = e.key.toLowerCase();
+            const accion = { t: "ticket", a: "a4", p: "pdf" }[tecla];
+            if (accion) imprimirComo(accion);
+            else if (e.key === "Escape") cerrarModal("pvModalImprimir");
+            else if (e.key === "ArrowLeft") document.getElementById("pvImprimirTicket").focus();
+            else if (e.key === "ArrowRight") document.getElementById("pvImprimirA4").focus();
+            else return;
+            e.preventDefault();
+            e.stopPropagation();
+        }, true);
+    }
+
+    if (botonImprimirUltima) {
+        botonImprimirUltima.addEventListener("click", function () {
+            if (ultimaVenta) abrirImpresion(ultimaVenta.pedido, ultimaVenta.documento);
+        });
+    }
+
+    const botonCancelarEdicion = document.getElementById("pvCancelarEdicion");
+
+    if (botonCancelarEdicion) {
+        botonCancelarEdicion.addEventListener("click", function () {
+            if (!confirm("¿Cancelar la modificación? La venta queda como estaba.")) return;
+            salirEdicion(true);
+            limpiarVenta();
+            mostrarFeedback("Modificación cancelada.");
+        });
+    }
+
+    // Caja cerrada o productos sin cargar: se avisa y no se deja pagar
+    if (datosServidor ? datosServidor.dataset.errorCaja : false) {
+        if (botonPagar) botonPagar.disabled = true;
+        mostrarFeedback(datosServidor.dataset.errorCaja);
+    }
+
+    const botonHistorial = document.getElementById("btnHistorialVentas");
+
+    if (botonHistorial) {
+        botonHistorial.addEventListener("click", mostrarHistorial);
+    }
+
+    const botonCerrarVenta = document.getElementById("btnCerrarVenta");
+
+    if (botonCerrarVenta) {
+        botonCerrarVenta.addEventListener("click", function () {
+            if (confirm("¿Deseas cerrar la sesión?")) {
+                window.location.href =
+                    contexto + "/UsuarioController?accion=cerrarSesion";
+            }
+        });
+    }
+
+    /**
+     * Cobro de una membresía (PuntoVenta.xhtml?suscripcion=NRO): la línea de la membresía va al carrito
+     * (cantidad 1, precio = total de la suscripción) y los datos del socio a la pestaña Cliente,
+     * como frm_Facturacion con OpcRegC = 1. El servidor vuelve a armar la línea con los datos de la BD.
+     */
+    /** Suscripción que se está cobrando (con su toleranciaPago), o null en una venta normal. */
+    let suscripcionEnCobro = null;
+
+    /** { diasCreditoFijo } si el carrito tiene la membresía en cobro; undefined en una venta normal. */
+    function opcionesPagoMembresia() {
+        const s = suscripcionEnCobro;
+        if (!s || !carrito.some(function (it) { return String(it.productoId) === String(s.productoId); })) return undefined;
+        return { diasCreditoFijo: Math.max(1, Number(s.toleranciaPago) || 0) };   // tolerancia 0 = 1 día
+    }
+
+    function cargarSuscripcionParaCobrar() {
+        let s = null;
+        try {
+            s = JSON.parse(datosServidor ? datosServidor.dataset.suscripcion || "null" : "null");
+        } catch (e) {
+            s = null;
+        }
+        if (!s) return;
+        suscripcionEnCobro = s;
+        productos.push({ id: s.productoId, nombre: s.descripcion, codigo: s.productoId, precio: Number(s.precio),
+                         costo: 0, stock: 1, categoria: "Membresía", marca: "", suscripcion: s.nro });
+        carrito = [{ productoId: s.productoId, talla: "", cantidad: 1, precio: Number(s.precio) }];
+        [["pvClienteDocumento", s.clienteId], ["pvClienteNombre", s.clienteNombre], ["pvClienteTelefono", s.telefono],
+         ["pvClienteEmail", s.email], ["pvDireccion", s.direccion]].forEach(function (c) {
+            const el = document.getElementById(c[0]);
+            if (el) el.value = c[1] || "";
+        });
+        if (!datosServidor.dataset.errorCaja) {          // sin caja abierta se deja ver ese aviso
+            mostrarFeedback("Membresía N° " + s.nro + " de " + (s.clienteNombre || s.clienteId)
+                    + " lista para cobrar. Elija el comprobante y pulse PAGAR.");
+        }
+    }
+
+    // Inicialización de la pantalla.
+    cargarSuscripcionParaCobrar();
+    renderizarProductos();
+    renderizarCarrito();
+    enfocarLector();          // el cursor queda listo para leer códigos de barras
+});
+</script>
+    </ui:define>
+</ui:composition>

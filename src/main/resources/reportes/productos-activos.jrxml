@@ -1,0 +1,212 @@
+<!-- Lista de precios de productos activos. Formato JasperReports 7.0.8 (editable en Jaspersoft Studio 7). -->
+<!-- Datos: ReporteProductosServlet entrega la lista de CatalogoDTO (CatalogoFACADE.ListaProductosActivos) -->
+<!-- con JRBeanCollectionDataSource: cada field es una propiedad del DTO (getNombreProducto -> nombreProducto). -->
+<!-- Solo precios (costo, venta, límite) y estado; sin stock ni valorizado. -->
+<jasperReport name="ListaPreciosProductos" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="NoDataSection" uuid="89e6e6ed-9b9a-4e99-9664-b65d4facf984">
+	<parameter name="EMPRESA" class="java.lang.String"/>
+	<parameter name="USUARIO" class="java.lang.String"/>
+	<parameter name="FECHA" class="java.lang.String"/>
+	<field name="producto_ID" class="java.lang.String"/>
+	<field name="nombreProducto" class="java.lang.String"/>
+	<field name="codigoBarra" class="java.lang.String"/>
+	<field name="categoria" class="java.lang.String"/>
+	<field name="marca" class="java.lang.String"/>
+	<field name="unidadMedida" class="java.lang.String"/>
+	<field name="precioCosto" class="java.lang.Double"/>
+	<field name="precioVenta" class="java.lang.Double"/>
+	<field name="precioLimite" class="java.lang.Double"/>
+	<field name="nivelStock" class="java.lang.String"/>
+	<!-- Resumen: categorías distintas y productos por estado -->
+	<variable name="CATEGORIAS" calculation="DistinctCount" class="java.lang.Integer">
+		<expression><![CDATA[$F{categoria} == null ? "" : $F{categoria}.trim().toUpperCase()]]></expression>
+	</variable>
+	<variable name="DISPONIBLES" calculation="Sum" class="java.lang.Integer">
+		<expression><![CDATA["disponible".equals($F{nivelStock}) ? 1 : 0]]></expression>
+	</variable>
+	<variable name="SIN_STOCK" calculation="Sum" class="java.lang.Integer">
+		<expression><![CDATA["agotado".equals($F{nivelStock}) ? 1 : 0]]></expression>
+	</variable>
+	<variable name="STOCK_BAJO" calculation="Sum" class="java.lang.Integer">
+		<expression><![CDATA["bajo".equals($F{nivelStock}) ? 1 : 0]]></expression>
+	</variable>
+	<!-- Agrupado por categoría (el servlet ordena la lista por categoría y nombre) -->
+	<group name="Categoria">
+		<expression><![CDATA[$F{categoria} == null ? "" : $F{categoria}.trim().toUpperCase()]]></expression>
+		<groupHeader>
+			<band height="26" splitType="Prevent">
+				<element kind="rectangle" uuid="413d2840-edab-4499-814a-fb3b2ab0f562" x="0" y="4" width="555" height="20" mode="Opaque" backcolor="#EAF0FF" forecolor="#C9D7F8"/>
+				<element kind="rectangle" uuid="a1b00ea0-4b41-4a43-8ce2-99d318dbf574" x="0" y="4" width="4" height="20" mode="Opaque" backcolor="#2864F0" forecolor="#2864F0"/>
+				<element kind="textField" uuid="6daaa6a4-3b80-4508-a19f-755ed8fbf5d2" x="10" y="4" width="400" height="20" forecolor="#102653" fontSize="9.0" bold="true" vTextAlign="Middle">
+					<expression><![CDATA["Categoría: " + ($F{categoria} == null || $F{categoria}.trim().isEmpty() ? "Sin categoría" : $F{categoria}.trim())]]></expression>
+				</element>
+				<element kind="textField" uuid="2d169050-80d8-4695-bc7a-c86a1aeead00" x="410" y="4" width="138" height="20" forecolor="#2864F0" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" evaluationTime="Group" evaluationGroup="Categoria">
+					<expression><![CDATA[$V{Categoria_COUNT} + ($V{Categoria_COUNT} == 1 ? " producto" : " productos")]]></expression>
+				</element>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="8" splitType="Prevent"/>
+		</groupFooter>
+	</group>
+	<background splitType="Stretch"/>
+	<title height="104" splitType="Stretch">
+		<!-- Encabezado azul marino -->
+		<element kind="rectangle" uuid="9d16d7b3-d52b-404e-99a1-e6db66709f6b" x="0" y="0" width="555" height="58" mode="Opaque" backcolor="#102653" forecolor="#102653"/>
+		<element kind="textField" uuid="16f3581c-7356-4de3-88c5-aa9a575feaba" x="14" y="6" width="360" height="16" forecolor="#BFD0F5" fontSize="9.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA[$P{EMPRESA} == null ? "XPORT FITNESS GYM" : $P{EMPRESA}.toUpperCase()]]></expression>
+		</element>
+		<element kind="staticText" uuid="2161160b-23d6-4519-8ca1-05ccb4e740ad" x="14" y="22" width="360" height="30" forecolor="#FFFFFF" fontSize="18.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Lista de Precios de Productos]]></text>
+		</element>
+		<element kind="textField" uuid="ad18adad-0f01-4575-b38c-cd6950fc4ba2" x="374" y="8" width="170" height="20" forecolor="#FFFFFF" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Emitido: " + $P{FECHA}]]></expression>
+		</element>
+		<element kind="textField" uuid="da92d774-83e2-4cba-834a-05157b5ec7eb" x="374" y="28" width="170" height="20" forecolor="#FFFFFF" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$P{USUARIO} == null ? "" : "Usuario: " + $P{USUARIO}]]></expression>
+		</element>
+		<!-- Tarjetas de resumen (se calculan al final del reporte: evaluationTime="Report") -->
+		<element kind="rectangle" uuid="21afa9fa-0851-43d6-88a0-3c5a18ebf4e4" x="0" y="66" width="135" height="34" radius="4" mode="Opaque" backcolor="#F1F5FB" forecolor="#DCE5F1"/>
+		<element kind="staticText" uuid="da96f73d-0a8d-4144-9bb6-7938ed988320" x="8" y="68" width="120" height="12" forecolor="#64748B" fontSize="7.0" bold="true">
+			<text><![CDATA[PRODUCTOS ACTIVOS]]></text>
+		</element>
+		<element kind="textField" uuid="fe8441b1-581f-49ed-9856-a631d3da9257" x="8" y="80" width="120" height="18" forecolor="#102653" fontSize="13.0" bold="true" evaluationTime="Report">
+			<expression><![CDATA[$V{REPORT_COUNT}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="8a44938c-1ae6-41f9-9f05-d4e528484305" x="140" y="66" width="135" height="34" radius="4" mode="Opaque" backcolor="#F1F5FB" forecolor="#DCE5F1"/>
+		<element kind="staticText" uuid="c0af0f46-b469-4a02-add9-5369b8115656" x="148" y="68" width="120" height="12" forecolor="#64748B" fontSize="7.0" bold="true">
+			<text><![CDATA[CATEGORÍAS]]></text>
+		</element>
+		<element kind="textField" uuid="ce24098c-38a9-473a-886c-b39cc77282d1" x="148" y="80" width="120" height="18" forecolor="#102653" fontSize="13.0" bold="true" evaluationTime="Report">
+			<expression><![CDATA[$V{CATEGORIAS}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="0f0f3d09-01d7-4557-985b-3ded50cecfa7" x="280" y="66" width="135" height="34" radius="4" mode="Opaque" backcolor="#ECFDF3" forecolor="#A6E3BD"/>
+		<element kind="staticText" uuid="0628f24a-04d1-4ba4-a6c3-d6fbf4c0359b" x="288" y="68" width="120" height="12" forecolor="#067647" fontSize="7.0" bold="true">
+			<text><![CDATA[DISPONIBLES]]></text>
+		</element>
+		<element kind="textField" uuid="9feecb8c-82ff-406f-a416-0ea75ff3c815" x="288" y="80" width="120" height="18" forecolor="#067647" fontSize="13.0" bold="true" evaluationTime="Report">
+			<expression><![CDATA[$V{DISPONIBLES}]]></expression>
+		</element>
+		<element kind="rectangle" uuid="f41965fa-bb52-4281-822c-53b801f2ced3" x="420" y="66" width="135" height="34" radius="4" mode="Opaque" backcolor="#FFF1F1" forecolor="#F3B4B4"/>
+		<element kind="staticText" uuid="37a9d32d-63ca-4bac-a0be-02b1f8a918eb" x="428" y="68" width="120" height="12" forecolor="#B42318" fontSize="7.0" bold="true">
+			<text><![CDATA[SIN STOCK / STOCK BAJO]]></text>
+		</element>
+		<element kind="textField" uuid="803a083c-afb6-468a-a674-e1faaf68b4b3" x="428" y="80" width="120" height="18" forecolor="#B42318" fontSize="13.0" bold="true" evaluationTime="Report">
+			<expression><![CDATA[$V{SIN_STOCK} + " / " + $V{STOCK_BAJO}]]></expression>
+		</element>
+	</title>
+	<columnHeader height="22" splitType="Stretch">
+		<element kind="staticText" uuid="3acc0179-0b04-46e1-8035-b916ec120968" x="0" y="0" width="48" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Código]]></text>
+		</element>
+		<element kind="staticText" uuid="43f6b589-3105-4913-a63b-e7c2182bf9e0" x="48" y="0" width="175" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Producto]]></text>
+			<box leftPadding="5"/>
+		</element>
+		<element kind="staticText" uuid="5a6cafba-0484-4152-a0ba-be361588e072" x="223" y="0" width="80" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Marca]]></text>
+			<box leftPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="12db8f97-625f-428e-ab26-b2e2cf31872f" x="303" y="0" width="34" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[U.M.]]></text>
+		</element>
+		<element kind="staticText" uuid="818c87d6-3ebc-46b8-9f27-c9e0874999a5" x="337" y="0" width="55" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<text><![CDATA[P. Costo S/]]></text>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="cbfad283-a8f0-4494-8480-15a10f4f43f6" x="392" y="0" width="55" height="22" mode="Opaque" backcolor="#1B3A7A" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<text><![CDATA[P. Venta S/]]></text>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="5e72b8ba-dffc-40d1-b058-2dc4709dad88" x="447" y="0" width="55" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<text><![CDATA[P. Límite S/]]></text>
+			<box rightPadding="4"/>
+		</element>
+		<element kind="staticText" uuid="546c2c06-e9ac-4978-8640-ee22057aa02e" x="502" y="0" width="53" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Estado]]></text>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<!-- Filas alternadas -->
+			<element kind="rectangle" uuid="1fb19772-aa16-47ed-926a-d50ff8de8f67" x="0" y="0" width="555" height="22" mode="Opaque" backcolor="#F8FAFD" forecolor="#F8FAFD">
+				<printWhenExpression><![CDATA[$V{Categoria_COUNT} % 2 == 0]]></printWhenExpression>
+			</element>
+			<!-- Columna P. Venta resaltada (el precio principal de la lista) -->
+			<element kind="rectangle" uuid="7632a786-a92b-4cf4-afee-554e09df11fc" x="392" y="0" width="55" height="22" mode="Opaque" backcolor="#EEF3FF" forecolor="#EEF3FF"/>
+			<element kind="textField" uuid="29b26a3f-cc08-476b-9f1e-5c98115a51c5" x="0" y="0" width="48" height="22" forecolor="#275EF5" fontSize="7.5" bold="true" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{producto_ID}]]></expression>
+			</element>
+			<element kind="textField" uuid="71f484f8-0192-4e86-ba94-ec7956fb3149" x="48" y="1" width="175" height="12" forecolor="#102653" fontSize="7.5" bold="true" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{nombreProducto}]]></expression>
+				<printWhenExpression><![CDATA[$F{codigoBarra} != null && !$F{codigoBarra}.trim().isEmpty()]]></printWhenExpression>
+				<box leftPadding="5"/>
+			</element>
+			<element kind="textField" uuid="2d0cb662-e769-4e7d-92e3-0c8a46fc470e" x="48" y="12" width="175" height="9" forecolor="#94A3B8" fontSize="6.0" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{codigoBarra} == null || $F{codigoBarra}.trim().isEmpty() ? "" : "CB: " + $F{codigoBarra}.trim()]]></expression>
+				<box leftPadding="5"/>
+			</element>
+			<!-- Sin código de barra: el nombre centrado en la fila -->
+			<element kind="textField" uuid="9c615420-50b6-4f0e-b214-50d7c1db9a98" x="48" y="0" width="175" height="22" forecolor="#102653" fontSize="7.5" bold="true" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{nombreProducto}]]></expression>
+				<printWhenExpression><![CDATA[$F{codigoBarra} == null || $F{codigoBarra}.trim().isEmpty()]]></printWhenExpression>
+				<box leftPadding="5"/>
+			</element>
+			<element kind="textField" uuid="04ed2036-390d-4424-87f6-5cd16591cc09" x="223" y="0" width="80" height="22" forecolor="#334155" fontSize="7.5" vTextAlign="Middle" textAdjust="ScaleFont" blankWhenNull="true">
+				<expression><![CDATA[$F{marca}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="a3d44d7a-68e9-42c3-9c30-14a55b136708" x="303" y="0" width="34" height="22" forecolor="#334155" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true">
+				<expression><![CDATA[$F{unidadMedida}]]></expression>
+			</element>
+			<element kind="textField" uuid="b559bbfe-06e6-489a-9cad-302e7a1622d4" x="337" y="0" width="55" height="22" forecolor="#334155" fontSize="7.5" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{precioCosto}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="textField" uuid="c49df28a-324d-4894-aa23-8edb00ff1b82" x="392" y="0" width="55" height="22" forecolor="#102653" fontSize="8.0" bold="true" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{precioVenta}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="textField" uuid="f9de685b-35d6-4ad7-a46a-9669a4cf845d" x="447" y="0" width="55" height="22" forecolor="#334155" fontSize="7.5" hTextAlign="Right" vTextAlign="Middle" pattern="#,##0.00">
+				<expression><![CDATA[$F{precioLimite}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<!-- Estado: un texto por nivel, cada uno con su color -->
+			<element kind="staticText" uuid="c3c72f06-8dc3-44b0-9210-bff8be1428db" x="502" y="0" width="53" height="22" forecolor="#16A34A" fontSize="6.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA["disponible".equals($F{nivelStock})]]></printWhenExpression>
+				<text><![CDATA[DISPONIBLE]]></text>
+			</element>
+			<element kind="staticText" uuid="24e346c6-bed2-405d-a10a-d80409b09ed6" x="502" y="0" width="53" height="22" forecolor="#B7791F" fontSize="6.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA["bajo".equals($F{nivelStock})]]></printWhenExpression>
+				<text><![CDATA[STOCK BAJO]]></text>
+			</element>
+			<element kind="staticText" uuid="6adb84a7-20df-4897-ad2b-3451978289dc" x="502" y="0" width="53" height="22" forecolor="#DC2626" fontSize="6.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA["agotado".equals($F{nivelStock})]]></printWhenExpression>
+				<text><![CDATA[SIN STOCK]]></text>
+			</element>
+			<element kind="line" uuid="0207a5f4-6f77-4bd1-9d65-607005f69120" x="0" y="21" width="555" height="1" forecolor="#E2E8F0"/>
+		</band>
+	</detail>
+	<pageFooter height="22" splitType="Stretch">
+		<element kind="line" uuid="80a87f2c-0d84-4520-b1ab-66d49bce1802" x="0" y="2" width="555" height="1" forecolor="#CBD5E1"/>
+		<element kind="staticText" uuid="2d32f747-bf39-45d2-955d-d4b550af3a87" x="0" y="4" width="300" height="16" forecolor="#94A3B8" fontSize="7.0" vTextAlign="Middle">
+			<text><![CDATA[Xport Fitness Gym · Lista de precios de productos · Precios en soles (S/)]]></text>
+		</element>
+		<element kind="textField" uuid="e5cde3a3-c001-4caf-94b1-7f6c2f80cc6e" x="400" y="4" width="120" height="16" forecolor="#64748B" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+		</element>
+		<element kind="textField" uuid="b4cea9c2-cd8d-4476-80cc-1d6fcab21ce5" x="520" y="4" width="35" height="16" forecolor="#64748B" fontSize="8.0" vTextAlign="Middle" evaluationTime="Report">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="40" splitType="Prevent">
+		<element kind="rectangle" uuid="01b7ade3-36a7-431f-a3e9-1b377c97658c" x="0" y="10" width="555" height="24" mode="Opaque" backcolor="#102653" forecolor="#102653"/>
+		<element kind="textField" uuid="5e053bd1-fddc-4086-ad91-8ffe4df97fc6" x="10" y="10" width="535" height="24" forecolor="#FFFFFF" fontSize="9.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA["TOTAL: " + $V{REPORT_COUNT} + ($V{REPORT_COUNT} == 1 ? " producto" : " productos") + " en " + $V{CATEGORIAS} + ($V{CATEGORIAS} == 1 ? " categoría" : " categorías")]]></expression>
+		</element>
+	</summary>
+	<noData height="60" splitType="Stretch">
+		<element kind="staticText" uuid="986e0034-2d94-419b-a9f4-f873b6932e40" x="0" y="20" width="555" height="24" forecolor="#64748B" fontSize="11.0" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No hay productos activos registrados.]]></text>
+		</element>
+	</noData>
+</jasperReport>

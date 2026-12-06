@@ -1,0 +1,79 @@
+/* =========================================================
+   Ver Créditos Pendientes (CreditosPendientes.xhtml). Se apoya en consulta-rango.css (cr-*).
+   Colores como el WinForm frm_CuentasPorCobrar: vencidas en rojo, canceladas/anuladas en gris.
+   ========================================================= */
+
+.cp-select {
+    height: 40px; min-width: 150px; padding: 0 10px; border: 1px solid #CFD9EA; border-radius: 9px;
+    background: #FFFFFF; color: #10234D; font: inherit; font-weight: 400; font-size: 13px;
+}
+.cp-select:focus { outline: none; border-color: #2864F0; box-shadow: 0 0 0 4px rgba(40, 100, 240, .12); }
+
+.cp-fechas { gap: 5px; }
+.cp-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.cp-check input { width: 15px; height: 15px; accent-color: #2864F0; }
+.cp-rango { display: flex; align-items: center; gap: 6px; }
+.cp-rango span { color: #75829A; font-weight: 600; }
+.cp-rango input:disabled { background: #F1F5F9; color: #94A3B8; }
+
+/* Grilla */
+.cp-grilla { max-height: 44vh; }
+.cp-tabla tbody tr.cp-fila { cursor: pointer; }
+.cp-tabla .cp-numero { color: #2864F0; font-weight: 800; text-decoration: none; }
+.cp-tabla .cp-cliente { font-weight: 700; color: #10234D; }
+.cp-tabla .cp-cobrado { color: #067647; }
+.cp-tabla .cp-saldo { font-weight: 800; color: #B45309; }
+.cp-estado { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FFF7E6; color: #B45309; font-size: 10.5px; font-weight: 800; }
+
+/* Vencidas (con saldo y fecha pasada): rojo */
+.cp-tabla tr.cp-vencida td,
+.cp-tabla tr.cp-vencida .cp-cliente,
+.cp-tabla tr.cp-vencida .cp-numero,
+.cp-tabla tr.cp-vencida .cp-saldo,
+.cp-tabla tr.cp-vencida .cp-cobrado { color: #B42318; }
+.cp-tabla tr.cp-vencida .cp-estado { background: #FEE4E2; color: #B42318; }
+/* Canceladas / anuladas: gris */
+.cp-tabla tr.cp-cerrada td,
+.cp-tabla tr.cp-cerrada .cp-cliente,
+.cp-tabla tr.cp-cerrada .cp-numero,
+.cp-tabla tr.cp-cerrada .cp-saldo,
+.cp-tabla tr.cp-cerrada .cp-cobrado { color: #94A3B8; }
+.cp-tabla tr.cp-cerrada .cp-estado { background: #F1F5F9; color: #64748B; }
+
+/* Fila elegida */
+.cp-tabla tbody tr.cp-sel td { background: #DCE8FF !important; }
+.cp-tabla tbody tr.cp-sel td:first-child { box-shadow: inset 4px 0 0 #2864F0; }
+
+/* Detalle de la cuenta */
+.cp-detalle { margin-top: 14px; }
+.cp-sin-cuenta { padding: 16px; color: #75829A; font-size: 13px; }
+.cp-resumen-cuenta { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #E8EEF7; }
+.cp-dato { display: flex; flex-direction: column; gap: 3px; min-width: 110px; padding: 8px 12px; border-radius: 9px; background: #F8FAFD; border: 1px solid #E8EEF7; }
+.cp-dato span { color: #75829A; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+.cp-dato strong { color: #10234D; font-size: 13.5px; }
+.cp-dato strong small { color: #75829A; font-weight: 600; font-size: 11px; }
+.cp-dato-ancho { flex: 1 1 260px; }
+.cp-dato-mora { background: #FEF3F2; border-color: #FECDCA; }
+.cp-dato-mora strong { color: #B42318; }
+.cp-dato-saldo { background: #FFF7E6; border-color: #FCD9A0; }
+.cp-dato-saldo strong { color: #B45309; }
+
+/* Pestañas: Cobros realizados / Productos de la venta */
+.cp-tab-botones { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid #E8EEF7; }
+.cp-tab-boton {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border: 1px solid transparent; border-bottom: 0;
+    border-radius: 9px 9px 0 0; background: transparent; color: #75829A; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.cp-tab-boton:hover { color: #2864F0; }
+.cp-tabs[data-tab="pagos"] .cp-tab-boton[data-tab="pagos"],
+.cp-tabs[data-tab="productos"] .cp-tab-boton[data-tab="productos"] {
+    background: #FFFFFF; border-color: #E8EEF7; color: #2864F0; margin-bottom: -1px;
+}
+.cp-tab-panel { display: none; max-height: 30vh; }
+.cp-tabs[data-tab="pagos"] .cp-tab-panel[data-tab="pagos"],
+.cp-tabs[data-tab="productos"] .cp-tab-panel[data-tab="productos"] { display: block; }
+
+@media (max-width: 760px) {
+    .cp-fechas { flex-basis: 100%; }
+    .cp-rango input { flex: 1; min-width: 0; }
+}

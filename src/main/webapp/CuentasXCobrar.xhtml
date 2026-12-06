@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Cuentas por Cobrar - cobranzas por rango de fechas (Administración > Cuentas por Cobrar).
+    Grilla: CuentasXCobrarBean -> ConsultasVentasFACADE.Consulta_HistorialCobranzasClientesF
+    (sp_Consulta_HistorialCobranzasClientes): un pago por fila.
+    Abajo: TOTAL (deuda), COBRADO y SALDO (CuentasXCobrarBean.totales).
+    Reporte: ReporteCobranzasServlet (/reportes/cuentas-cobrar.pdf).
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core" xmlns:a="jakarta.faces.passthrough"
+    template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="cuentasCobrar" />
+    <ui:param name="b" value="#{cuentasXCobrarBean}" />
+    <ui:define name="title">Cuentas por Cobrar | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+        <link rel="stylesheet" href="#{request.contextPath}/css/consulta-rango.css?v=1" />
+    </ui:define>
+    <ui:define name="content">
+        <main class="cr-main">
+            <header class="cr-header">
+                <div>
+                    <p class="cr-eyebrow">CUENTAS POR COBRAR</p>
+                    <h1>Cobranzas a clientes</h1>
+                    <p>Pagos recibidos de las ventas al crédito en el rango de fechas.</p>
+                </div>
+            </header>
+
+            <!-- Filtros: Desde / Hasta / Buscar (cliente, DNI/RUC o N° de cuenta) -->
+            <h:form id="frmCuentasCobrar" prependId="false" styleClass="cr-filtros">
+                <label class="cr-campo">Desde
+                    <h:inputText id="desde" value="#{b.desde}" a:type="date" a:max="#{b.hoy}">
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                    </h:inputText>
+                </label>
+                <label class="cr-campo">Hasta
+                    <h:inputText id="hasta" value="#{b.hasta}" a:type="date" a:max="#{b.hoy}">
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                    </h:inputText>
+                </label>
+                <label class="cr-campo cr-campo-buscar">Buscar
+                    <h:inputText id="filtro" value="#{b.filtro}" a:placeholder="Cliente, DNI/RUC o N° de cuenta" a:autocomplete="off" />
+                </label>
+                <div class="cr-acciones">
+                    <h:commandLink id="btnBuscar" action="#{b.consultar}" styleClass="cr-btn cr-btn-buscar">
+                        <i class="fa-solid fa-magnifying-glass"></i> Buscar [F5]
+                    </h:commandLink>
+                    <h:outputLink id="btnReporte" value="#{b.urlReporte}" target="_blank" styleClass="cr-btn cr-btn-reporte"
+                                  title="Reporte PDF con el mismo rango y búsqueda (otra pestaña)">
+                        <i class="fa-solid fa-file-pdf"></i> Reporte [F4]
+                    </h:outputLink>
+                </div>
+            </h:form>
+            <h:messages globalOnly="true" styleClass="cr-mensajes" />
+
+            <section class="cr-card">
+                <div class="cr-card-titulo">
+                    <h2>Cobranzas del período</h2>
+                    <span>#{b.periodo}</span>
+                </div>
+                <div class="cr-tabla-scroll">
+                    <table class="cr-tabla">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Cuenta</th>
+                                <th class="centro">Pago</th>
+                                <th>Cliente</th>
+                                <th>Venta</th>
+                                <th class="num">Deuda</th>
+                                <th class="num">Cobrado</th>
+                                <th class="num">Saldo</th>
+                                <th>Usuario</th>
+                                <th class="centro">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:fragment rendered="#{empty b.lista}">
+                                <tr class="cr-vacio"><td colspan="10">No hay cobranzas #{b.periodo}.</td></tr>
+                            </ui:fragment>
+                            <ui:repeat value="#{b.lista}" var="d">
+                                <tr>
+                                    <td>#{b.fecha(d.fecha)}</td>
+                                    <td class="cr-codigo">#{d.cuenta}</td>
+                                    <td class="centro">#{d.pago}</td>
+                                    <td class="ancha">#{d.cliente}<span class="cr-sub">#{empty d.documento ? '' : 'DNI/RUC: '.concat(d.documento)}</span></td>
+                                    <td>#{d.comprobante}</td>
+                                    <td class="num"><h:outputText value="#{d.deuda}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                    <td class="num cr-verde"><h:outputText value="#{d.cobrado}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                    <td class="num cr-ambar"><h:outputText value="#{d.saldo}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></td>
+                                    <td>#{d.usuario}</td>
+                                    <td class="centro">#{d.estado}</td>
+                                </tr>
+                            </ui:repeat>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Totales abajo: TOTAL (deuda de cada cuenta) / COBRADO / SALDO (saldo de cada cuenta) -->
+                <div class="cr-totales">
+                    <div class="cr-registros">
+                        Cant. registros: <strong>#{b.totalRegistros}</strong>
+                        <small>#{b.cuentas} #{b.cuentas eq 1 ? 'cuenta' : 'cuentas'} con pagos en el período</small>
+                    </div>
+                    <div class="cr-montos">
+                        <div class="cr-monto"><span>TOTAL</span><strong>S/ <h:outputText value="#{b.totalDeuda}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                        <div class="cr-monto cr-monto-principal"><span>COBRADO</span><strong>S/ <h:outputText value="#{b.totalCobrado}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                        <div class="cr-monto"><span>SALDO</span><strong>S/ <h:outputText value="#{b.totalSaldo}"><f:convertNumber pattern="#,##0.00" locale="en_US" /></h:outputText></strong></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </ui:define>
+    <ui:define name="scripts">
+        <script src="#{request.contextPath}/js/consulta-rango.js?v=1"></script>
+    </ui:define>
+</ui:composition>

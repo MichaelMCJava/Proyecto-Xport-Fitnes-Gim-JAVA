@@ -1,0 +1,955 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:pt="jakarta.faces.passthrough"
+    xmlns:app="jakarta.faces.composite/components" template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="listarProductos" />
+    <ui:param name="menuSubmenu" value="catalogo" />
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{catalogoBean.prepararListado}" />
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Productos | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+<link rel="stylesheet"
+          href="#{request.contextPath}/css/gastos.css" />
+    <link rel="stylesheet"
+          href="#{request.contextPath}/css/productos-dashboard.css" />
+    
+    
+    
+    <style>
+        .foto-producto-avatar {
+            border-radius: 12px !important;
+            background-color: #f1f5f9 !important;
+            border: 2px dashed #cbd5e1 !important;
+            color: #94a3b8;
+        }
+
+        .tabla-productos-registro {
+            overflow-x: auto;
+        }
+
+        .nota-productos {
+            margin-bottom: 20px;
+        }
+
+        /* ---------- Filtros de búsqueda ---------- */
+        .criterios-busqueda {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            color: #17233C;
+        }
+
+        .criterios-titulo {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: #10234D;
+        }
+
+        .criterios-opciones,
+        .criterios-opciones tbody,
+        .criterios-opciones tr {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border: 0;
+            margin: 0;
+        }
+
+        .criterios-opciones td {
+            display: inline-flex;
+            align-items: center;
+            padding: 0;
+            border: 0;
+        }
+
+        .criterios-opciones input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            margin: 0;
+        }
+
+        .criterios-opciones label {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border: 1px solid #D8DFEA;
+            border-radius: 999px;
+            background: #FFFFFF;
+            color: #475569;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .criterios-opciones label:hover {
+            border-color: #2864F0;
+            color: #2864F0;
+        }
+
+        .criterios-opciones input[type="radio"]:checked + label {
+            background: #2864F0;
+            border-color: #2864F0;
+            color: #FFFFFF;
+        }
+
+        .criterios-opciones input[type="radio"]:focus-visible + label {
+            outline: 2px solid #2864F0;
+            outline-offset: 2px;
+        }
+
+        /* Campo según la condición + botones compactos */
+        .productos-main .productos-toolbar.toolbar-busqueda {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .productos-main .toolbar-busqueda .busqueda-productos,
+        .productos-main .toolbar-busqueda .filtro-productos {
+            flex: 0 1 380px;
+        }
+
+        .btn-toolbar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-toolbar.btn-buscar { background: #2864F0; border: 1px solid #2864F0; color: #FFFFFF; }
+        .btn-toolbar.btn-buscar:hover { background: #174CC5; }
+        .btn-toolbar.btn-listar { background: #FFFFFF; border: 1px solid #2864F0; color: #2864F0; }
+        .btn-toolbar.btn-listar:hover { background: #EAF0FF; }
+        .btn-toolbar.btn-reporte { background: #102653; border: 1px solid #102653; color: #FFFFFF; }
+        .btn-toolbar.btn-reporte:hover { background: #1B3A7A; }
+
+        /* Mensajes */
+        .mensajes-productos {
+            list-style: none;
+            margin: 0 0 14px;
+            padding: 0;
+            font-size: 13px;
+        }
+
+        .mensajes-productos li {
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+
+        .mensajes-productos .msj-info { background: #ECFDF3; color: #067647; border: 1px solid #A6E3BD; }
+        .mensajes-productos .msj-error { background: #FFF1F1; color: #B42318; border: 1px solid #F3B4B4; }
+
+        /* Paginación: mismo estilo que ListaClientes (css/listaclientes.css) */
+        .clientes-paginacion {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border: 1px solid #dfe6f2;
+            border-radius: 10px;
+            background: #f7f9fd;
+            font-size: 13px;
+            color: #4a5670;
+        }
+
+        .clientes-paginacion .pag-info strong {
+            color: #0d214f;
+        }
+
+        .clientes-paginacion .pag-botones {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .clientes-paginacion .pag-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border: 1px solid #cfd9ea;
+            border-radius: 8px;
+            background: #fff;
+            color: #2864f0;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .15s, color .15s;
+        }
+
+        .clientes-paginacion .pag-btn:hover {
+            background: #e8efff;
+        }
+
+        .clientes-paginacion .pag-btn.pag-actual {
+            background: #2864f0;
+            border-color: #2864f0;
+            color: #fff;
+        }
+
+        .clientes-paginacion .pag-btn.pag-deshabilitado {
+            pointer-events: none;
+            opacity: .4;
+        }
+
+        .clientes-paginacion .pag-tamano {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .clientes-paginacion .pag-tamano select {
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid #cfd9ea;
+            border-radius: 8px;
+            background: #fff;
+            color: #0d214f;
+        }
+
+        @media (max-width: 760px) {
+            .clientes-paginacion {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .clientes-paginacion .pag-botones,
+            .clientes-paginacion .pag-tamano {
+                justify-content: center;
+            }
+        }
+
+        .productos-main .accion-btn { text-decoration: none; }
+
+        /* Celda Stock: amarilla si StockFinal es igual o menor al StockMinimo, roja si no hay stock */
+        .productos-main .tabla-productos td.celda-stock { font-weight: 700; white-space: nowrap; }
+        .productos-main .tabla-productos td.celda-stock .stock-minimo { display: block; font-size: 10px; font-weight: 600; opacity: .8; }
+        .productos-main .tabla-productos td.stock-bajo { background: #FFF3BF; color: #8A6100; }
+        .productos-main .tabla-productos td.stock-agotado { background: #FFE3E3; color: #C92A2A; }
+        .productos-main .barra-agotado { background: #E5484D; }
+
+        /* ---------- Actualizar Categorías y Marcas (edición en la grilla) ---------- */
+        .barra-catmarca {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin: 4px 0 12px;
+        }
+        .barra-catmarca.en-edicion {
+            padding: 10px 12px;
+            border: 1px solid #F5D48A;
+            border-radius: 10px;
+            background: #FFF9EB;
+        }
+        .barra-catmarca .catmarca-ayuda { font-size: 12.5px; color: #8A6100; flex: 1 1 260px; }
+        .barra-catmarca .catmarca-contador {
+            font-size: 12.5px; font-weight: 700; color: #10234D;
+            padding: 5px 10px; border-radius: 999px; background: #FFFFFF; border: 1px solid #D8DFEA;
+        }
+        .btn-toolbar.btn-catmarca { background: #FFFFFF; border: 1px solid #10234D; color: #10234D; }
+        .btn-toolbar.btn-catmarca:hover { background: #EEF2F9; }
+        .btn-toolbar.btn-guardar-catmarca { background: #067647; border: 1px solid #067647; color: #FFFFFF; }
+        .btn-toolbar.btn-guardar-catmarca:hover { background: #05603A; }
+        .btn-toolbar.btn-cancelar-catmarca { background: #FFFFFF; border: 1px solid #B42318; color: #B42318; }
+        .btn-toolbar.btn-cancelar-catmarca:hover { background: #FFF1F1; }
+        .productos-main .tabla-productos select.combo-catmarca {
+            width: 100%;
+            min-width: 140px;
+            height: 32px;
+            padding: 0 6px;
+            border: 1px solid #CFD9EA;
+            border-radius: 7px;
+            background: #FFFFFF;
+            color: #0D214F;
+            font-size: 12.5px;
+        }
+        .productos-main .tabla-productos select.combo-catmarca.combo-cambiado {
+            border-color: #2864F0;
+            background: #EAF0FF;
+            font-weight: 700;
+        }
+        .productos-main .tabla-productos tr.fila-cambiada td { background: #F5F8FF; }
+        /* Celda con el cursor (navegación con Enter / flechas) */
+        .productos-main .tabla-productos select.combo-catmarca:focus {
+            outline: 2px solid #2864F0;
+            outline-offset: 1px;
+            box-shadow: 0 0 0 4px rgba(40, 100, 240, .15);
+        }
+
+        /* ---------- Productos por categoría (barra de composición + ranking) ---------- */
+        .productos-main .catdist { padding: 4px 22px 22px; }
+
+        .productos-main .catdist-kpis {
+            display: flex;
+            gap: 28px;
+            margin-bottom: 14px;
+        }
+        .productos-main .catdist-kpis div { display: flex; align-items: baseline; gap: 6px; }
+        .productos-main .catdist-kpis strong {
+            color: #10234D;
+            font-size: 22px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+        .productos-main .catdist-kpis span { color: #75829A; font-size: 12px; }
+
+        /* Barra al 100%: un tramo por categoría */
+        .productos-main .catdist-barra {
+            display: flex;
+            height: 12px;
+            overflow: hidden;
+            margin-bottom: 18px;
+            border-radius: 6px;
+            background: #EDF1F7;
+        }
+        .productos-main .catdist-barra span {
+            display: block;
+            height: 100%;
+            border-right: 2px solid #FFFFFF;
+        }
+        .productos-main .catdist-barra span:last-child { border-right: 0; }
+
+        /* Ranking */
+        .productos-main .catdist-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .productos-main .catdist-lista li {
+            display: grid;
+            grid-template-columns: minmax(110px, 1.3fr) 2fr 34px 50px;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+        }
+        .productos-main .catdist-nombre {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            overflow: hidden;
+            color: #10234D;
+            font-weight: 600;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .productos-main .catdist-nombre i {
+            flex-shrink: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+        .productos-main .catdist-pista {
+            height: 8px;
+            overflow: hidden;
+            border-radius: 4px;
+            background: #EDF1F7;
+        }
+        .productos-main .catdist-pista span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            transition: width .4s ease;
+        }
+        .productos-main .catdist-cantidad {
+            color: #10234D;
+            font-weight: 700;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .productos-main .catdist-porcentaje {
+            color: #75829A;
+            font-weight: 600;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .productos-main .catdist-vacio {
+            padding: 30px 22px;
+            color: #75829A;
+            text-align: center;
+        }
+        @media (max-width: 760px) {
+            .productos-main .catdist { padding: 4px 16px 18px; }
+            .productos-main .catdist-lista li { grid-template-columns: minmax(90px, 1fr) 1fr 30px 46px; gap: 8px; }
+        }
+    </style>
+    </ui:define>
+    <ui:define name="content">
+<!-- CONTENIDO PRINCIPAL -->
+    <main class="gastos-main productos-main">
+
+        <header class="gastos-header">
+            <div>
+                <p class="gastos-eyebrow">CONTROL DE INVENTARIO</p>
+                <h1>Dashboard de productos</h1>
+                <p class="gastos-subtitle">
+                    Revisa el catálogo, las categorías y la disponibilidad
+                    de tu inventario.
+                </p>
+            </div>
+
+            <a class="periodo productos-nuevo"
+                href="#{request.contextPath}/RegistrarProducto.xhtml">
+                 <i class="fa-solid fa-plus"></i>
+                 <span>Registrar producto</span>
+            </a>
+        </header>
+
+        <!-- RESUMEN -->
+        <section class="resumen-grid" aria-label="Resumen de productos">
+
+            <article class="resumen-card productos-card-total">
+                <div class="resumen-icon">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <p class="resumen-label">Productos registrados</p>
+                <p class="resumen-value" id="metric-total">#{catalogoBean.resumenTotal}</p>
+                <span class="resumen-foot">
+                    <i class="fa-solid fa-layer-group"></i>
+                    En el catálogo
+                </span>
+            </article>
+
+            <article class="resumen-card productos-card-stock">
+                <div class="resumen-icon">
+                    <i class="fa-solid fa-cubes-stacked"></i>
+                </div>
+                <p class="resumen-label">Unidades disponibles</p>
+                <p class="resumen-value" id="metric-stock">
+                    <h:outputText value="#{catalogoBean.resumenUnidades}"><f:convertNumber maxFractionDigits="2" /></h:outputText>
+                </p>
+                <span class="resumen-foot">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Stock total actual
+                </span>
+            </article>
+
+            <article class="resumen-card productos-card-agotados">
+                <div class="resumen-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <p class="resumen-label">Productos sin stock</p>
+                <p class="resumen-value" id="metric-agotados">#{catalogoBean.resumenSinStock}</p>
+                <span class="resumen-foot">
+                    <i class="fa-solid fa-arrow-rotate-right"></i>
+                    Requieren reposición
+                </span>
+            </article>
+
+        </section>
+
+        <!-- ANÁLISIS -->
+        <section class="analisis-grid productos-analisis">
+
+            <!-- PRODUCTOS POR CATEGORÍA: datos reales (catalogoBean.resumenCategorias), barra de composición
+                 al 100% + ranking con la participación de cada categoría -->
+            <article class="contenido-card categorias-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Productos por categoría</h2>
+                        <p>Participación de cada categoría en los productos activos</p>
+                    </div>
+                    <i class="fa-solid fa-chart-bar heading-icon"></i>
+                </div>
+
+                <h:panelGroup layout="block" styleClass="catdist" rendered="#{not empty catalogoBean.resumenCategorias}">
+                    <div class="catdist-kpis">
+                        <div>
+                            <strong>#{catalogoBean.resumenTotal}</strong>
+                            <span>#{catalogoBean.resumenTotal eq 1 ? 'producto activo' : 'productos activos'}</span>
+                        </div>
+                        <div>
+                            <strong>#{catalogoBean.totalCategorias}</strong>
+                            <span>#{catalogoBean.totalCategorias eq 1 ? 'categoría' : 'categorías'}</span>
+                        </div>
+                    </div>
+
+                    <!-- Composición del catálogo: cada tramo mide el % real de la categoría -->
+                    <div class="catdist-barra" role="img" aria-label="Composición del catálogo por categoría">
+                        <ui:repeat value="#{catalogoBean.resumenCategorias}" var="c">
+                            <span style="width: #{c.porcentaje}%; background: #{c.color};"
+                                  title="#{c.nombre}: #{c.cantidad} (#{c.porcentajeTexto})"></span>
+                        </ui:repeat>
+                    </div>
+
+                    <!-- Ranking: de la categoría con más productos a la de menos -->
+                    <ol class="catdist-lista">
+                        <ui:repeat value="#{catalogoBean.resumenCategorias}" var="c">
+                            <li>
+                                <span class="catdist-nombre" title="#{c.nombre}">
+                                    <i style="background: #{c.color};"></i>#{c.nombre}
+                                </span>
+                                <span class="catdist-pista">
+                                    <span style="width: #{c.porcentaje}%; background: #{c.color};"></span>
+                                </span>
+                                <span class="catdist-cantidad">#{c.cantidad}</span>
+                                <span class="catdist-porcentaje">#{c.porcentajeTexto}</span>
+                            </li>
+                        </ui:repeat>
+                    </ol>
+                </h:panelGroup>
+
+                <h:panelGroup layout="block" styleClass="catdist-vacio" rendered="#{empty catalogoBean.resumenCategorias}">
+                    No hay productos activos registrados.
+                </h:panelGroup>
+            </article>
+
+            <article class="contenido-card comparativo-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Estado del inventario</h2>
+                        <p>Disponibilidad y nivel de reposición</p>
+                    </div>
+                    <i class="fa-solid fa-chart-column heading-icon"></i>
+                </div>
+
+                <!-- Productos activos según su stock mínimo (catalogoBean.calcularResumen) -->
+                <div class="barras-categorias">
+                    <div class="barra-item">
+                        <div class="barra-meta">
+                            <span>Con stock <small>(sobre el stock mínimo)</small></span>
+                            <strong>#{catalogoBean.resumenConStock} #{catalogoBean.resumenConStock eq 1 ? 'producto' : 'productos'}</strong>
+                        </div>
+                        <div class="barra-fondo">
+                            <span class="barra barra-disponible" style="width: #{catalogoBean.porcConStock}%"></span>
+                        </div>
+                    </div>
+
+                    <div class="barra-item">
+                        <div class="barra-meta">
+                            <span>Stock bajo <small>(igual o debajo del stock mínimo)</small></span>
+                            <strong>#{catalogoBean.resumenStockBajo} #{catalogoBean.resumenStockBajo eq 1 ? 'producto' : 'productos'}</strong>
+                        </div>
+                        <div class="barra-fondo">
+                            <span class="barra barra-bajo" style="width: #{catalogoBean.porcStockBajo}%"></span>
+                        </div>
+                    </div>
+
+                    <div class="barra-item">
+                        <div class="barra-meta">
+                            <span>Sin stock</span>
+                            <strong>#{catalogoBean.resumenSinStock} #{catalogoBean.resumenSinStock eq 1 ? 'producto' : 'productos'}</strong>
+                        </div>
+                        <div class="barra-fondo">
+                            <span class="barra barra-agotado" style="width: #{catalogoBean.porcSinStock}%"></span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- LISTADO DE PRODUCTOS (datos reales: catalogoBean) -->
+        <section class="contenido-card movimientos-card productos-listado">
+
+            <div class="card-heading movimientos-heading">
+                <div>
+                    <h2>Lista de productos</h2>
+                    <p>#{catalogoBean.descripcionFiltro}</p>
+                </div>
+                <span class="movimientos-count" id="result-count">#{catalogoBean.totalItems} #{catalogoBean.totalItems eq 1 ? 'producto' : 'productos'}</span>
+            </div>
+
+            <h:messages globalOnly="true" layout="list" styleClass="mensajes-productos"
+                        infoClass="msj-info" errorClass="msj-error" />
+
+            <h:form id="frmListaProductos" prependId="false">
+
+                <!-- Condición de filtro -->
+                <div class="criterios-busqueda" role="radiogroup" aria-label="Condición de búsqueda">
+                    <span class="criterios-titulo"><i class="fa-solid fa-filter"></i> Buscar por:</span>
+                    <h:selectOneRadio id="criterioBusqueda" value="#{catalogoBean.criterioBusqueda}"
+                                      layout="lineDirection" styleClass="criterios-opciones">
+                        <f:selectItem itemLabel="Nombre" itemValue="NOMBRE" />
+                        <f:selectItem itemLabel="Código de Barra" itemValue="BARRA" />
+                        <f:selectItem itemLabel="Categoría" itemValue="CATEGORIA" />
+                        <f:selectItem itemLabel="Marca" itemValue="MARCA" />
+                    </h:selectOneRadio>
+                </div>
+
+                <div class="productos-toolbar toolbar-busqueda">
+                    <!-- Nombre o código de barra -->
+                    <label class="busqueda-productos" id="busquedaTexto"
+                           style="#{catalogoBean.criterioBusqueda eq 'CATEGORIA' or catalogoBean.criterioBusqueda eq 'MARCA' ? 'display:none' : ''}">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <h:inputText id="textoBusqueda" value="#{catalogoBean.textoBusqueda}"
+                                     pt:aria-label="Texto a buscar"
+                                     pt:placeholder="#{catalogoBean.criterioBusqueda eq 'BARRA' ? 'Escanee o escriba el código de barra...' : 'Buscar por nombre o descripción...'}" />
+                    </label>
+
+                    <!-- Categoría -->
+                    <label class="filtro-productos" id="busquedaCategoria"
+                           style="#{catalogoBean.criterioBusqueda eq 'CATEGORIA' ? '' : 'display:none'}">
+                        <i class="fa-solid fa-tags"></i>
+                        <h:selectOneMenu id="categoriaBusqueda" value="#{catalogoBean.categoriaBusqueda}"
+                                         pt:aria-label="Categoría">
+                            <f:selectItem itemLabel="Seleccione la categoría" itemValue="0" />
+                            <f:selectItems value="#{catalogoBean.listaCategorias}" var="c"
+                                           itemValue="#{c.categoria_ID}" itemLabel="#{c.nombre}" />
+                        </h:selectOneMenu>
+                    </label>
+
+                    <!-- Marca -->
+                    <label class="filtro-productos" id="busquedaMarca"
+                           style="#{catalogoBean.criterioBusqueda eq 'MARCA' ? '' : 'display:none'}">
+                        <i class="fa-solid fa-copyright"></i>
+                        <h:selectOneMenu id="marcaBusqueda" value="#{catalogoBean.marcaBusqueda}"
+                                         pt:aria-label="Marca">
+                            <f:selectItem itemLabel="Seleccione la marca" itemValue="0" />
+                            <f:selectItems value="#{catalogoBean.listaMarcas}" var="m"
+                                           itemValue="#{m.marca_ID}" itemLabel="#{m.nombre}" />
+                        </h:selectOneMenu>
+                    </label>
+
+                    <!-- Mientras se editan categorías y marcas no se busca: así no se pierden los cambios -->
+                    <h:commandLink id="btnBuscarProducto" action="#{catalogoBean.buscar}" styleClass="btn-toolbar btn-buscar"
+                                   rendered="#{not catalogoBean.modoCategoriaMarca}">
+                        <i class="fa-solid fa-magnifying-glass"></i>&#160;Buscar (F5)
+                    </h:commandLink>
+                    <h:commandLink id="btnListarProductos" action="#{catalogoBean.listar}" styleClass="btn-toolbar btn-listar"
+                                   rendered="#{not catalogoBean.modoCategoriaMarca}">
+                        <i class="fa-solid fa-list"></i>&#160;Listar (F7)
+                    </h:commandLink>
+                    <!-- Reporte PDF: lista de precios de productos activos con JasperReports (ReporteProductosServlet) -->
+                    <h:outputLink id="btnReporteProductos" value="#{request.contextPath}/reportes/productos-activos.pdf"
+                                  target="_blank" styleClass="btn-toolbar btn-reporte"
+                                  title="Lista de precios en PDF de los productos activos (se abre en otra pestaña)"
+                                  rendered="#{not catalogoBean.modoCategoriaMarca}">
+                        <i class="fa-solid fa-file-pdf"></i>&#160;Reporte (F8)
+                    </h:outputLink>
+                </div>
+
+                <!-- Actualizar Categorías y Marcas: activa combos en las celdas de la grilla -->
+                <h:panelGroup layout="block" styleClass="barra-catmarca" rendered="#{not catalogoBean.modoCategoriaMarca and not empty catalogoBean.lista}">
+                    <h:commandLink id="btnActivarCatMarca" action="#{catalogoBean.activarCategoriaMarca}"
+                                   styleClass="btn-toolbar btn-catmarca"
+                                   title="Cambiar la categoría y la marca de varios productos a la vez">
+                        <i class="fa-solid fa-tags"></i>&#160;Actualizar Categorías y Marcas
+                    </h:commandLink>
+                </h:panelGroup>
+
+                <h:panelGroup layout="block" styleClass="barra-catmarca en-edicion" rendered="#{catalogoBean.modoCategoriaMarca}">
+                    <span class="catmarca-ayuda">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Elija la categoría y la marca en la grilla (puede cambiar de página) y pulse <strong>Guardar Cambios</strong>.
+                        <br /><strong>Enter</strong> o <strong>→</strong> celda siguiente · <strong>←</strong> anterior ·
+                        <strong>↑ ↓</strong> cambian la opción · <strong>Alt+↓</strong> abre la lista.
+                    </span>
+                    <span class="catmarca-contador" id="contadorCatMarca"
+                          data-total="#{catalogoBean.cambiosCategoriaMarca}">#{catalogoBean.cambiosCategoriaMarca} filas cambiadas</span>
+                    <h:commandLink id="btnGuardarCatMarca" action="#{catalogoBean.guardarCategoriaMarca}"
+                                   styleClass="btn-toolbar btn-guardar-catmarca"
+                                   onclick="return confirmarCatMarca();">
+                        <i class="fa-solid fa-floppy-disk"></i>&#160;Guardar Cambios (F4)
+                    </h:commandLink>
+                    <h:commandLink id="btnCancelarCatMarca" action="#{catalogoBean.cancelarCategoriaMarca}" immediate="true"
+                                   styleClass="btn-toolbar btn-cancelar-catmarca"
+                                   onclick="return confirm('¿Descartar los cambios de categoría y marca?');">
+                        <i class="fa-solid fa-xmark"></i>&#160;Cancelar (Esc)
+                    </h:commandLink>
+                </h:panelGroup>
+
+                <div class="tabla-scroll">
+                    <table class="tabla-movimientos tabla-productos">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Marca</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Estado</th>
+                                <th class="acciones-col">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="product-rows">
+                            <ui:repeat value="#{catalogoBean.listaPagina}" var="p">
+                                <tr>
+                                    <td>
+                                        <span class="mov-icon prod-icon prod-suplemento">
+                                            <i class="fa-solid #{p.tipoProd eq 'S' ? 'fa-dumbbell' : 'fa-box'}"></i>
+                                        </span>
+                                        <span class="mov-info">
+                                            <strong>#{p.nombreProducto}</strong>
+                                            <small>#{p.producto_ID}#{empty p.codigoBarra ? '' : ' · CB: '.concat(p.codigoBarra)} · #{p.unidadMedida}</small>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <h:outputText value="#{p.categoria}" rendered="#{not catalogoBean.modoCategoriaMarca}" />
+                                        <h:selectOneMenu value="#{catalogoBean.nuevaCategoria[p.producto_ID]}"
+                                                         rendered="#{catalogoBean.modoCategoriaMarca}"
+                                                         styleClass="combo-catmarca"
+                                                         pt:aria-label="Categoría de #{p.nombreProducto}"
+                                                         pt:data-original="#{catalogoBean.originalCategoria[p.producto_ID]}">
+                                            <f:converter converterId="jakarta.faces.Integer" />
+                                            <f:selectItem itemLabel="-- Seleccione --" itemValue="0" />
+                                            <f:selectItems value="#{catalogoBean.listaCategorias}" var="c"
+                                                           itemValue="#{c.categoria_ID}" itemLabel="#{c.nombre}" />
+                                        </h:selectOneMenu>
+                                    </td>
+                                    <td>
+                                        <h:outputText value="#{p.marca}" rendered="#{not catalogoBean.modoCategoriaMarca}" />
+                                        <h:selectOneMenu value="#{catalogoBean.nuevaMarca[p.producto_ID]}"
+                                                         rendered="#{catalogoBean.modoCategoriaMarca}"
+                                                         styleClass="combo-catmarca"
+                                                         pt:aria-label="Marca de #{p.nombreProducto}"
+                                                         pt:data-original="#{catalogoBean.originalMarca[p.producto_ID]}">
+                                            <f:converter converterId="jakarta.faces.Integer" />
+                                            <f:selectItem itemLabel="-- Seleccione --" itemValue="0" />
+                                            <f:selectItems value="#{catalogoBean.listaMarcas}" var="m"
+                                                           itemValue="#{m.marca_ID}" itemLabel="#{m.nombre}" />
+                                        </h:selectOneMenu>
+                                    </td>
+                                    <td class="precio-producto">
+                                        S/ <h:outputText value="#{p.precioVenta}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
+                                    </td>
+                                    <!-- Amarilla: stock igual o debajo del mínimo; roja: sin stock -->
+                                    <td class="celda-stock stock-#{p.nivelStock}"
+                                        title="Stock mínimo: #{p.stockMinimo}">
+                                        <h:outputText value="#{p.stockFinal}"><f:convertNumber maxFractionDigits="2" /></h:outputText>
+                                        #{p.stockFinal eq 1 ? 'unidad' : 'unidades'}
+                                        <small class="stock-minimo">Mín.: <h:outputText value="#{p.stockMinimo}"><f:convertNumber maxFractionDigits="2" /></h:outputText></small>
+                                    </td>
+                                    <td>
+                                        <span class="estado #{p.nivelStock eq 'agotado' ? 'estado-agotado' : (p.nivelStock eq 'bajo' ? 'estado-bajo' : 'estado-completado')}">
+                                            #{p.nivelStock eq 'agotado' ? 'Sin stock' : (p.nivelStock eq 'bajo' ? 'Stock bajo' : 'Disponible')}
+                                        </span>
+                                    </td>
+                                    <td class="acciones">
+                                        <h:panelGroup rendered="#{not catalogoBean.modoCategoriaMarca}">
+                                        <h:commandLink action="#{catalogoBean.editar(p)}" styleClass="accion-btn editar-btn"
+                                                       title="Editar producto">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </h:commandLink>
+                                        <h:commandLink action="#{catalogoBean.eliminar(p)}" styleClass="accion-btn eliminar-btn"
+                                                       title="Eliminar (queda Inactivo)"
+                                                       onclick="return confirm('¿Desea eliminar el artículo #{p.producto_ID}? Quedará Inactivo.');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </h:commandLink>
+                                        </h:panelGroup>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                        </tbody>
+                    </table>
+
+                    <h:panelGroup layout="block" styleClass="sin-resultados" rendered="#{empty catalogoBean.lista}">
+                        No se encontraron productos con esa condición.
+                    </h:panelGroup>
+                </div>
+
+                <!-- Paginación igual que ListaClientes; cambiar de página o de tamaño no vuelve a consultar la BD -->
+                <h:panelGroup layout="block" styleClass="clientes-paginacion" rendered="#{catalogoBean.conPaginacion}">
+                    <span class="pag-info">Mostrando <strong>#{catalogoBean.desde}</strong> a <strong>#{catalogoBean.hasta}</strong> de <strong>#{catalogoBean.totalItems}</strong> productos</span>
+
+                    <nav class="pag-botones" aria-label="Paginación de productos">
+                        <h:commandLink action="#{catalogoBean.irAPagina(1)}" title="Primera página"
+                                       styleClass="pag-btn #{catalogoBean.pagina eq 1 ? 'pag-deshabilitado' : ''}">
+                            <i class="fa-solid fa-angles-left"></i>
+                        </h:commandLink>
+                        <h:commandLink action="#{catalogoBean.irAPagina(catalogoBean.pagina - 1)}" title="Anterior"
+                                       styleClass="pag-btn #{catalogoBean.pagina eq 1 ? 'pag-deshabilitado' : ''}">
+                            <i class="fa-solid fa-angle-left"></i>
+                        </h:commandLink>
+                        <ui:repeat value="#{catalogoBean.paginasVisibles}" var="num">
+                            <h:commandLink action="#{catalogoBean.irAPagina(num)}" value="#{num}"
+                                           styleClass="pag-btn #{num eq catalogoBean.pagina ? 'pag-actual' : ''}" />
+                        </ui:repeat>
+                        <h:commandLink action="#{catalogoBean.irAPagina(catalogoBean.pagina + 1)}" title="Siguiente"
+                                       styleClass="pag-btn #{catalogoBean.pagina eq catalogoBean.totalPaginas ? 'pag-deshabilitado' : ''}">
+                            <i class="fa-solid fa-angle-right"></i>
+                        </h:commandLink>
+                        <h:commandLink action="#{catalogoBean.irAPagina(catalogoBean.totalPaginas)}" title="Última página"
+                                       styleClass="pag-btn #{catalogoBean.pagina eq catalogoBean.totalPaginas ? 'pag-deshabilitado' : ''}">
+                            <i class="fa-solid fa-angles-right"></i>
+                        </h:commandLink>
+                    </nav>
+
+                    <div class="pag-tamano">
+                        <label for="tamPagina">Mostrar</label>
+                        <h:selectOneMenu id="tamPagina" value="#{catalogoBean.tamPagina}" onchange="this.form.submit()">
+                            <f:selectItems value="#{catalogoBean.tamanosPagina}" var="t" itemValue="#{t}" itemLabel="#{t}" />
+                        </h:selectOneMenu>
+                        <span>por página</span>
+                    </div>
+                </h:panelGroup>
+            </h:form>
+        </section>
+
+    </main>
+    </ui:define>
+    <ui:define name="scripts">
+<script type="text/javascript">
+//<![CDATA[
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const cajaTexto = document.getElementById("busquedaTexto");
+    const cajaCategoria = document.getElementById("busquedaCategoria");
+    const cajaMarca = document.getElementById("busquedaMarca");
+    const texto = document.getElementById("textoBusqueda");
+    const criterios = document.querySelectorAll('input[name="criterioBusqueda"]');
+
+    // Muestra el campo que corresponde a la condición marcada
+    function aplicarCriterio(valor) {
+        const esTexto = valor === "NOMBRE" || valor === "BARRA";
+        cajaTexto.style.display = esTexto ? "" : "none";
+        cajaCategoria.style.display = valor === "CATEGORIA" ? "" : "none";
+        cajaMarca.style.display = valor === "MARCA" ? "" : "none";
+
+        if (esTexto) {
+            texto.placeholder = valor === "BARRA"
+                ? "Escanee o escriba el código de barra..."
+                : "Buscar por nombre o descripción...";
+            texto.focus();
+        }
+    }
+
+    criterios.forEach(function (radio) {
+        radio.addEventListener("change", function () {
+            if (radio.checked) aplicarCriterio(radio.value);
+        });
+    });
+
+    // Enter en el texto ejecuta Buscar
+    if (texto) {
+        texto.addEventListener("keydown", function (evento) {
+            if (evento.key === "Enter") {
+                evento.preventDefault();
+                document.getElementById("btnBuscarProducto").click();
+            }
+        });
+    }
+
+    // ---------- Actualizar Categorías y Marcas: marca las filas cambiadas y cuenta los cambios ----------
+    const combos = document.querySelectorAll("select.combo-catmarca");
+    const contador = document.getElementById("contadorCatMarca");
+    // Cambios de otras páginas (los calcula el bean) menos los de esta página al cargar
+    let cambiosOtrasPaginas = 0;
+
+    function marcarFila(fila) {
+        let cambiada = false;
+        fila.querySelectorAll("select.combo-catmarca").forEach(function (combo) {
+            const distinto = combo.value !== combo.dataset.original;
+            combo.classList.toggle("combo-cambiado", distinto);
+            if (distinto) cambiada = true;
+        });
+        fila.classList.toggle("fila-cambiada", cambiada);
+        return cambiada;
+    }
+
+    function contarPagina() {
+        let n = 0;
+        document.querySelectorAll("#product-rows tr").forEach(function (fila) {
+            if (marcarFila(fila)) n++;
+        });
+        return n;
+    }
+
+    function mostrarContador() {
+        if (!contador) return;
+        const total = cambiosOtrasPaginas + contarPagina();
+        contador.textContent = total + (total === 1 ? " fila cambiada" : " filas cambiadas");
+        contador.dataset.actual = total;
+    }
+
+    if (combos.length) {
+        cambiosOtrasPaginas = Number(contador ? contador.dataset.total : 0) - contarPagina();
+        mostrarContador();
+        combos.forEach(function (combo, indice) {
+            combo.addEventListener("change", mostrarContador);
+            combo.addEventListener("keydown", function (evento) {
+                moverConTeclado(evento, indice);
+            });
+        });
+        // Al activar la edición el cursor queda en la primera celda
+        combos[0].focus();
+    }
+
+    /*
+     * Navegación con teclado entre los combos (orden: Categoría, Marca, Categoría de la fila siguiente...):
+     *   Enter o flecha derecha      -> celda siguiente (desde la última pasa a Guardar Cambios)
+     *   Shift+Enter o flecha izq.   -> celda anterior
+     *   Flecha arriba / abajo       -> cambian la opción del combo (comportamiento normal)
+     *   Alt+flecha abajo o Espacio  -> abre la lista del combo
+     * Con la lista abierta las teclas las maneja el navegador: Enter elige la opción y cierra la lista;
+     * un segundo Enter pasa a la celda siguiente.
+     */
+    function moverConTeclado(evento, indice) {
+        if (evento.altKey || evento.ctrlKey) return;
+        let destino = null;
+        if ((evento.key === "Enter" && !evento.shiftKey) || evento.key === "ArrowRight") {
+            destino = indice + 1;
+        } else if ((evento.key === "Enter" && evento.shiftKey) || evento.key === "ArrowLeft") {
+            destino = indice - 1;
+        }
+        if (destino === null) return;
+        // preventDefault: en Windows las flechas izq./der. cambiarían la opción y Enter enviaría el formulario
+        evento.preventDefault();
+        if (destino < 0) return;
+        const siguiente = destino < combos.length ? combos[destino] : document.getElementById("btnGuardarCatMarca");
+        if (siguiente) {
+            siguiente.focus();
+            siguiente.scrollIntoView({ block: "nearest" });
+        }
+    }
+
+    window.confirmarCatMarca = function () {
+        const total = contador ? Number(contador.dataset.actual || 0) : 0;
+        if (total === 0) {
+            alert("No ha cambiado la categoría ni la marca de ningún producto.");
+            return false;
+        }
+        return confirm("¿Guardar la categoría y marca de " + total + (total === 1 ? " producto?" : " productos?"));
+    };
+
+    // F5 Buscar, F7 Listar (como frm_Productos); en edición de categorías y marcas: F4 Guardar, Esc Cancelar
+    document.addEventListener("keydown", function (evento) {
+        let id = null;
+        if (evento.key === "F5") id = "btnBuscarProducto";
+        if (evento.key === "F7") id = "btnListarProductos";
+        if (evento.key === "F8") id = "btnReporteProductos";   // abre el PDF en otra pestaña
+        if (evento.key === "F4") id = "btnGuardarCatMarca";
+        if (evento.key === "Escape") id = "btnCancelarCatMarca";
+        const boton = id ? document.getElementById(id) : null;
+        if (evento.key === "F5" || evento.key === "F4") evento.preventDefault();   // F5 no recarga la página
+        if (boton) {
+            evento.preventDefault();
+            boton.click();
+        }
+    });
+});
+//]]>
+</script>
+    </ui:define>
+</ui:composition>

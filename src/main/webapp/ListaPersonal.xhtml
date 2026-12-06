@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="listarPersonal" />
+    <ui:param name="menuSubmenu" value="" />
+    <ui:define name="title">Personal | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+        <link rel="stylesheet" href="#{request.contextPath}/css/listaclientes.css" />
+        <style type="text/css">
+            .acciones-personal{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+            .link-editar,.btn-eliminar{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px;padding:7px 10px;border-radius:6px;border:0;text-decoration:none;cursor:pointer}
+            .link-editar{color:#2864f0;background:#eaf0ff}.link-editar:hover{background:#2864f0;color:#fff}
+            .btn-eliminar{color:#dc2626;background:#fee2e2}.btn-eliminar:hover{background:#dc2626;color:#fff}
+            .estado-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+            .estado-activo{background:#dcfce7;color:#15803d}.estado-inactivo{background:#f1f5f9;color:#64748b}
+            .sin-acceso{color:#94a3b8;font-style:italic}.mensaje-ok{display:block;padding:11px 14px;border-radius:8px;margin-bottom:16px;background:#dcfce7;color:#166534;font-size:13px}
+            @media(max-width:800px){.tabla-clientes{min-width:950px}}
+        </style>
+    </ui:define>
+    <ui:define name="content">
+        <main class="dashboard-main">
+            <section class="panel panel-listaclientes">
+                <header class="clientes-header">
+                    <div class="clientes-titulo"><div class="clientes-icono"><i class="fa-solid fa-id-badge"></i></div><div><h1>Personal</h1><p>Trabajadores del gimnasio y sus usuarios de acceso al sistema</p></div></div>
+                    <h:form prependId="false"><h:commandLink action="#{personalBean.nuevo}" styleClass="btn-nuevo-socio"><i class="fa-solid fa-user-plus"></i> Registrar Personal</h:commandLink></h:form>
+                </header>
+                <h:messages globalOnly="true" layout="list" />
+                <h:panelGroup layout="block" rendered="#{not empty flash.mensajePersonalJSF}" styleClass="mensaje-ok"><i class="fa-solid fa-circle-check"></i> <h:outputText value="#{flash.mensajePersonalJSF}" /></h:panelGroup>
+                <div class="clientes-resumen"><div><i class="fa-solid fa-address-book"></i><span>Listado de personal</span></div><span class="clientes-total">Registros: <strong>#{personalBean.listaPersonal.size()}</strong></span></div>
+                <div class="clientes-tabla-scroll" data-paginar="trabajadores">
+                    <h:dataTable value="#{personalBean.listaPersonal}" var="p" styleClass="tabla-clientes" rendered="#{not empty personalBean.listaPersonal}">
+                        <h:column><f:facet name="header">Código</f:facet><h:outputText value="#{p.personal_ID}" /></h:column>
+                        <h:column><f:facet name="header">Apellidos y Nombres</f:facet><span class="cliente-razon"><h:outputText value="#{p.apellidoPaterno} #{p.apellidoMaterno}, #{p.nombres}" /></span></h:column>
+                        <h:column><f:facet name="header">DNI / RUC</f:facet><h:outputText value="#{p.rucDNI}" /></h:column>
+                        <h:column><f:facet name="header">Área</f:facet><h:outputText value="#{p.area}" /></h:column>
+                        <h:column><f:facet name="header">Teléfono</f:facet><h:outputText value="#{p.telefono1}" /></h:column>
+                        <h:column><f:facet name="header">Usuario</f:facet><h:outputText value="#{empty p.usuario ? 'Sin acceso' : p.usuario}" styleClass="#{empty p.usuario ? 'sin-acceso' : ''}" /></h:column>
+                        <h:column><f:facet name="header">Rol</f:facet><h:outputText value="#{p.rol}" /></h:column>
+                        <h:column><f:facet name="header">Estado</f:facet><span class="estado-badge #{p.estadoGene eq 'Activo' ? 'estado-activo' : 'estado-inactivo'}"><h:outputText value="#{p.estadoGene}" /></span></h:column>
+                        <h:column><f:facet name="header">Opciones</f:facet><div class="acciones-personal">
+                            <h:form prependId="false"><h:commandLink action="#{personalBean.editar(p.personal_ID)}" styleClass="link-editar" title="#{personalBean.esProtegido(p.personal_ID) ? 'Personal del sistema: solo consulta' : 'Editar'}"><i class="fa-solid #{personalBean.esProtegido(p.personal_ID) ? 'fa-eye' : 'fa-pen-to-square'}"></i> #{personalBean.esProtegido(p.personal_ID) ? 'Ver' : 'Editar'}</h:commandLink></h:form>
+                            <h:form prependId="false" rendered="#{p.personal_ID ne sessionScope.usuarioAutenticado.personal_ID and not personalBean.esProtegido(p.personal_ID)}">
+                                <h:commandButton action="#{personalBean.eliminar(p.personal_ID)}" value="Eliminar" styleClass="btn-eliminar" onclick="return confirm('¿Eliminar este registro? Si tiene movimientos, se marcará como inactivo.');" />
+                            </h:form>
+                        </div></h:column>
+                    </h:dataTable>
+                    <h:panelGroup layout="block" rendered="#{empty personalBean.listaPersonal}" styleClass="clientes-sin-datos"><i class="fa-solid fa-circle-info"></i> No hay personal para mostrar.</h:panelGroup>
+                </div>
+            </section>
+        </main>
+    </ui:define>
+</ui:composition>

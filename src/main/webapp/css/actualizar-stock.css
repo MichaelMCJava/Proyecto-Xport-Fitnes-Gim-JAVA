@@ -136,14 +136,23 @@
     vertical-align: middle;
 }
 
-.stock-main .tabla-stock .col-codigo {
-    width: 90px;
+/* Código angosto: min-width 0 anula el "td:first-child { min-width: 220px }" de gastos.css (solo aquí) */
+.stock-main .tabla-stock th.col-codigo,
+.stock-main .tabla-stock td.col-codigo {
+    width: 70px;
+    min-width: 0;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
+/* Descripción: toma el espacio libre */
+.stock-main .tabla-stock .col-descripcion {
+    width: 34%;
+    min-width: 240px;
+}
+
 .stock-main .tabla-stock .col-unidad {
-    width: 100px;
+    width: 80px;
     white-space: nowrap;
 }
 
@@ -271,3 +280,7 @@
     .stock-main .stock-cambios { width: 100%; }
     .stock-main .reporte-barra { justify-content: stretch; }
 }
+
+/* Después de Actualizar [F4]: la Diferencia muestra el ajuste que se grabó (con check) */
+.stock-main .tabla-stock td.dif-grabada { background: #F0FDF4; font-weight: 800; }
+.stock-main .tabla-stock td.dif-grabada i { margin-left: 2px; color: #16A34A; font-size: 11px; }

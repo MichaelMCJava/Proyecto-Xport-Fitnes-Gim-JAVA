@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Usuarios conectados (Configuraciones > Usuarios conectados).
+    Quién está usando la aplicación web ahora y desde dónde: Red local (IP privada del gimnasio o del
+    mismo servidor) o Internet (IP pública). Datos en memoria: SesionesActivas, que llena y
+    vacía SesionActivaListener (en cada página, y al cerrar o vencer la sesión).
+    Solo Administración, Sistemas o acceso total (UsuariosConectadosBean.permitido). Se actualiza cada 30 s.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    template="/WEB-INF/templates/principal.xhtml">
+    <ui:param name="menuOpcion" value="usuariosConectados" />
+    <ui:param name="menuSubmenu" value="configuracion" />
+    <ui:param name="b" value="#{usuariosConectadosBean}" />
+    <ui:define name="title">Usuarios conectados | Xport Fitness Gym</ui:define>
+    <ui:define name="styles">
+        <link rel="stylesheet" href="#{request.contextPath}/css/consulta-rango.css?v=1" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/usuarios-conectados.css?v=1" />
+    </ui:define>
+    <ui:define name="content">
+        <main class="cr-main uc-main">
+            <header class="cr-header">
+                <div>
+                    <p class="cr-eyebrow">CONFIGURACIONES</p>
+                    <h1>Usuarios conectados</h1>
+                    <p>Quién está usando el sistema ahora, desde la red local del gimnasio o desde internet.</p>
+                </div>
+                <h:panelGroup rendered="#{b.permitido}">
+                    <span class="uc-actualizado"><i class="fa-solid fa-rotate"></i> Actualizado #{b.actualizado} · cada 30 s</span>
+                </h:panelGroup>
+            </header>
+
+            <h:panelGroup layout="block" styleClass="uc-sin-permiso" rendered="#{not b.permitido}">
+                <i class="fa-solid fa-lock"></i>
+                Solo las áreas de Administración y Sistemas pueden ver los usuarios conectados.
+            </h:panelGroup>
+
+            <ui:fragment rendered="#{b.permitido}">
+                <!-- Resumen -->
+                <div class="uc-tarjetas">
+                    <div class="uc-tarjeta"><span>Sesiones abiertas</span><strong>#{b.total}</strong><small>#{b.usuariosDistintos} usuario(s) distinto(s)</small></div>
+                    <div class="uc-tarjeta uc-activos"><span>Activos</span><strong>#{b.activos}</strong><small>con actividad en los últimos #{b.minutosInactivo} min</small></div>
+                    <div class="uc-tarjeta uc-local"><span><i class="fa-solid fa-house-signal"></i> Red local</span><strong>#{b.locales}</strong><small>dentro del gimnasio</small></div>
+                    <div class="uc-tarjeta uc-internet"><span><i class="fa-solid fa-globe"></i> Internet</span><strong>#{b.externos}</strong><small>conexión externa</small></div>
+                </div>
+
+                <section class="cr-card">
+                    <div class="cr-card-titulo">
+                        <strong><i class="fa-solid fa-users"></i> Conexiones</strong>
+                        <nav class="uc-filtro" aria-label="Filtrar por origen">
+                            <a href="#{request.contextPath}/UsuariosConectados.xhtml" class="#{empty b.origen ? 'uc-sel' : ''}">Todos</a>
+                            <a href="#{request.contextPath}/UsuariosConectados.xhtml?origen=local" class="#{b.origen eq 'local' ? 'uc-sel' : ''}">Red local</a>
+                            <a href="#{request.contextPath}/UsuariosConectados.xhtml?origen=internet" class="#{b.origen eq 'internet' ? 'uc-sel' : ''}">Internet</a>
+                        </nav>
+                    </div>
+                    <div class="cr-tabla-scroll">
+                        <table class="cr-tabla uc-tabla">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Área / Rol</th>
+                                    <th class="centro">Estado</th>
+                                    <th>Origen</th>
+                                    <th>IP</th>
+                                    <th>Navegador</th>
+                                    <th>Página actual</th>
+                                    <th class="centro">Ingresó</th>
+                                    <th class="centro">Conectado</th>
+                                    <th class="centro">Última actividad</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ui:fragment rendered="#{empty b.conexiones}">
+                                    <tr class="cr-vacio"><td colspan="10">No hay usuarios conectados#{empty b.origen ? '' : ' con este origen'}.</td></tr>
+                                </ui:fragment>
+                                <ui:repeat value="#{b.conexiones}" var="c">
+                                    <tr class="#{c.activo ? '' : 'uc-inactivo'} #{b.esMiSesion(c) ? 'uc-yo' : ''}">
+                                        <td class="ancha">
+                                            <strong class="uc-nombre">#{c.nombre}</strong>
+                                            <ui:fragment rendered="#{b.esMiSesion(c)}"><span class="uc-badge uc-badge-yo">Tú</span></ui:fragment>
+                                            <ui:fragment rendered="#{b.sesionesDe(c) gt 1}"><span class="uc-badge uc-badge-doble" title="Este usuario tiene #{b.sesionesDe(c)} sesiones abiertas (otro navegador o computadora)">#{b.sesionesDe(c)} sesiones</span></ui:fragment>
+                                            <small class="uc-usuario">#{c.usuario} · sesión #{c.sesionCorta}</small>
+                                        </td>
+                                        <td>#{c.area}<small class="uc-usuario">#{c.rol}</small></td>
+                                        <td class="centro"><span class="uc-estado #{c.activo ? 'uc-estado-activo' : 'uc-estado-inactivo'}">#{c.activo ? 'Activo' : 'Inactivo'}</span></td>
+                                        <td><span class="uc-origen #{c.externo ? 'uc-origen-internet' : 'uc-origen-local'}"><i class="fa-solid #{c.externo ? 'fa-globe' : 'fa-house-signal'}"></i> #{c.origen}</span></td>
+                                        <td class="uc-ip">#{c.ip}</td>
+                                        <td>#{c.navegador}</td>
+                                        <td>#{c.pagina}</td>
+                                        <td class="centro">#{b.hora(c.inicio)}</td>
+                                        <td class="centro">#{b.duracion(c.inicio)}</td>
+                                        <td class="centro">#{b.hace(c.ultimaActividad)}</td>
+                                    </tr>
+                                </ui:repeat>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <p class="uc-nota">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Un usuario deja de aparecer al cerrar sesión o cuando su sesión vence (30 minutos sin uso). Si cerró el
+                    navegador sin cerrar sesión, se verá "Inactivo" hasta que venza. Red local = IP privada, del servidor o una
+                    IP pública del gimnasio registrada en <code>gym.ips.locales</code> (gimnasio-bd.properties); Internet = cualquier
+                    otra IP. La lista se reinicia si se reinicia el servidor.
+                </p>
+            </ui:fragment>
+        </main>
+    </ui:define>
+    <ui:define name="scripts">
+        <script>
+            // Se actualiza sola cada 30 s (solo si la pestaña está a la vista)
+            setInterval(function () { if (document.visibilityState === "visible") window.location.reload(); }, 30000);
+        </script>
+    </ui:define>
+</ui:composition>

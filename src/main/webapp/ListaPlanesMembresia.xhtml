@@ -67,6 +67,20 @@
                 width: 100%;
             }
 
+            /* Código angosto (anula el min-width: 220px de gastos.css solo aquí); Nombre toma el espacio libre */
+            .planes-main .planes-tabla th:nth-child(1),
+            .planes-main .planes-tabla td:nth-child(1) {
+                width: 100px;
+                min-width: 0;
+                white-space: nowrap;
+            }
+
+            .planes-main .planes-tabla th:nth-child(2),
+            .planes-main .planes-tabla td:nth-child(2) {
+                width: 40%;
+                min-width: 260px;
+            }
+
             .planes-main .plan-codigo {
                 color: #275ef5;
             }

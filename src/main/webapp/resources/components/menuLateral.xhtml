@@ -100,6 +100,10 @@
                 </a>
                 <ul class="submenu" id="submenuConfiguracion">
                     <li class="#{cc.attrs.opcion eq 'tarjetasPago' ? 'submenu-activo' : ''}"><h:link outcome="/ManteTarjetasPago.xhtml"><i class="fa-solid fa-credit-card"></i><span>Tarjetas de Pago</span></h:link></li>
+                    <!-- Usuarios conectados ahora (red local / internet): solo Administración, Sistemas o acceso total -->
+                    <ui:fragment rendered="#{usuariosConectadosBean.permitido}">
+                        <li class="#{cc.attrs.opcion eq 'usuariosConectados' ? 'submenu-activo' : ''}"><h:link outcome="/UsuariosConectados.xhtml"><i class="fa-solid fa-signal"></i><span>Usuarios conectados</span></h:link></li>
+                    </ui:fragment>
                 </ul>
             </li>
         </ul>

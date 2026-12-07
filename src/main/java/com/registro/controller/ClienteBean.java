@@ -44,6 +44,8 @@ public class ClienteBean implements Serializable {
     // Orden del listado: por nombre (Razón Social) o por código (Cliente_ID), ascendente o descendente
     private String orden = "nombre";
     private String dir = "asc";
+    // Búsqueda de socios (?q=): código, nombre, RUC/DNI, correo, teléfono o contacto
+    private String buscar = "";
     private List<ClienteDTO> listaOrdenada;
     private String claveOrden;
 
@@ -64,19 +66,52 @@ public class ClienteBean implements Serializable {
         return listaClientes;
     }
 
-    /** Lista completa ya ordenada según orden/dir (se reordena solo si cambian). */
+    /** Socios que coinciden con la búsqueda, ordenados según orden/dir (se recalcula solo si algo cambia). */
     private List<ClienteDTO> getListaOrdenada() {
         List<ClienteDTO> base = getListaClientes();
-        String clave = orden + "|" + dir + "|" + System.identityHashCode(base);
+        String clave = orden + "|" + dir + "|" + buscar + "|" + System.identityHashCode(base);
         if (listaOrdenada == null || !clave.equals(claveOrden)) {
-            List<ClienteDTO> copia = new ArrayList<>(base);
-            Comparator<ClienteDTO> cmp = "codigo".equals(orden) ? POR_CODIGO : porNombre();
-            if ("desc".equals(dir)) cmp = cmp.reversed();
-            copia.sort(cmp);
-            listaOrdenada = copia;
+            listaOrdenada = filtrarYOrdenar(base, buscar, orden, dir);
             claveOrden = clave;
         }
         return listaOrdenada;
+    }
+
+    /**
+     * Filtra y ordena los socios igual que la página (lo usa también ReporteClientesServlet).
+     * La búsqueda no distingue mayúsculas ni tildes; con varias palabras, deben aparecer todas
+     * ("juan 4567" encuentra a JUAN PEREZ con teléfono 987654567).
+     */
+    public static List<ClienteDTO> filtrarYOrdenar(List<ClienteDTO> base, String buscar, String orden, String dir) {
+        String[] palabras = normalizar(buscar).split("\\s+");
+        List<ClienteDTO> copia = new ArrayList<>();
+        for (ClienteDTO c : base) if (coincide(c, palabras)) copia.add(c);
+        Comparator<ClienteDTO> cmp = "codigo".equals(orden) ? POR_CODIGO : porNombre();
+        if ("desc".equals(dir)) cmp = cmp.reversed();
+        copia.sort(cmp);
+        return copia;
+    }
+
+    private static boolean coincide(ClienteDTO c, String[] palabras) {
+        String todo = normalizar(String.join(" ", texto(c.getCliente_ID()), texto(c.getRazonSocial()),
+                texto(c.getRucDNI()), texto(c.getCorreo()), texto(c.getTelefono()), texto(c.getTelefono2()),
+                texto(c.getContacto()), texto(c.getTelefonoCont()), texto(c.getDireccion())));
+        for (String p : palabras) if (!p.isEmpty() && !todo.contains(p)) return false;
+        return true;
+    }
+
+    /** Minúsculas y sin tildes: "Peña Álvarez" -> "pena alvarez". */
+    static String normalizar(String v) {
+        if (v == null) return "";
+        return java.text.Normalizer.normalize(v.trim().toLowerCase(Locale.ROOT), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+    }
+
+    /** Búsqueda limpia: sin espacios de más y como máximo 60 caracteres. */
+    public static String limpiarBusqueda(String v) {
+        if (v == null) return "";
+        String t = v.replaceAll("\\s+", " ").trim();
+        return t.length() > 60 ? t.substring(0, 60).trim() : t;
     }
 
     /** Código: numérico si ambos son dígitos (000010 > 000009), si no alfabético. */
@@ -109,6 +144,30 @@ public class ClienteBean implements Serializable {
         }
     }
 
+    public String getBuscar() { return buscar; }
+    public void setBuscar(String buscar) {
+        String b = limpiarBusqueda(buscar);
+        if (!b.equals(this.buscar)) pagina = 1;   // nueva búsqueda: vuelve a la primera página
+        this.buscar = b;
+    }
+
+    /** true si hay una búsqueda aplicada. */
+    public boolean isFiltrando() { return !buscar.isEmpty(); }
+
+    /** Total de socios activos sin filtrar (para "12 de 340 socios"). */
+    public int getTotalSocios() { return getListaClientes().size(); }
+
+    /** "&amp;q=..." para conservar la búsqueda en los enlaces de orden y paginación. */
+    public String getParamBuscar() {
+        return buscar.isEmpty() ? "" : "&q=" + java.net.URLEncoder.encode(buscar, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** Reporte PDF con la misma búsqueda y orden de la grilla. */
+    public String getUrlReporte() {
+        return FacesContext.getCurrentInstance().getExternalContext().getRequestContextPath()
+                + "/reportes/clientes.pdf?orden=" + orden + "&dir=" + dir + getParamBuscar();
+    }
+
     public String getDir() { return dir; }
     public void setDir(String dir) {
         if ("asc".equals(dir) || "desc".equals(dir)) {
@@ -126,7 +185,8 @@ public class ClienteBean implements Serializable {
         return todos.subList(desde, hasta);
     }
 
-    public int getTotalRegistros() { return getListaClientes().size(); }
+    /** Socios que coinciden con la búsqueda (todos si no hay búsqueda). */
+    public int getTotalRegistros() { return getListaOrdenada().size(); }
 
     public int getTotalPaginas() {
         return Math.max(1, (getTotalRegistros() + tamPagina - 1) / tamPagina);

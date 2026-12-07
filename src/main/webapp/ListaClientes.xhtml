@@ -10,10 +10,11 @@
             <f:viewParam name="pagina" value="#{clienteBean.pagina}" />
             <f:viewParam name="orden" value="#{clienteBean.orden}" />
             <f:viewParam name="dir" value="#{clienteBean.dir}" />
+            <f:viewParam name="q" value="#{clienteBean.buscar}" />
         </f:metadata>
     </ui:define>
     <ui:define name="title">Ver Socios | Xport Fitness Gym</ui:define>
-    <ui:define name="styles"><link rel="stylesheet" href="#{request.contextPath}/css/listaclientes.css?v=3" /></ui:define>
+    <ui:define name="styles"><link rel="stylesheet" href="#{request.contextPath}/css/listaclientes.css?v=4" /></ui:define>
     <ui:define name="content">
         <main class="dashboard-main">
             <section class="panel panel-listaclientes">       
@@ -31,8 +32,9 @@
                     <div class="clientes-acciones">
 
                         <!-- Botón para generar el reporte PDF -->
-                        <a href="#{request.contextPath}/reportes/clientes.pdf"
+                        <a href="#{clienteBean.urlReporte}"
                            target="_blank"
+                           title="#{clienteBean.filtrando ? 'Reporte de los socios encontrados' : 'Reporte de todos los socios activos'}"
                            rel="noopener"
                            class="btn-reporte-pdf">
                             <i class="fa-solid fa-file-pdf"></i>
@@ -61,10 +63,30 @@
                     <h:outputText value="#{flash.mensajeSocios}" />
                 </h:panelGroup>
 
+                <!-- Búsqueda de socios (GET ?q=): se conserva al ordenar, paginar y en el reporte PDF -->
+                <form method="get" action="#{request.contextPath}/ListaClientes.xhtml" class="clientes-buscar" role="search">
+                    <input type="hidden" name="tam" value="#{clienteBean.tamPagina}" />
+                    <input type="hidden" name="orden" value="#{clienteBean.orden}" />
+                    <input type="hidden" name="dir" value="#{clienteBean.dir}" />
+                    <div class="buscar-caja">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="buscarSocio" name="q" value="#{clienteBean.buscar}" maxlength="60"
+                               placeholder="Buscar socio por nombre, código, DNI/RUC, correo, teléfono o contacto"
+                               aria-label="Buscar socio" autocomplete="off" spellcheck="false" />
+                        <h:panelGroup rendered="#{clienteBean.filtrando}">
+                            <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}"
+                               class="buscar-limpiar" title="Quitar búsqueda"><i class="fa-solid fa-xmark"></i></a>
+                        </h:panelGroup>
+                    </div>
+                    <button type="submit" class="btn-buscar"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+                </form>
+
                 <div class="clientes-resumen">
-                    <div><i class="fa-solid fa-address-book"></i><span>Listado de clientes</span></div>
+                    <div><i class="fa-solid fa-address-book"></i><span>#{clienteBean.filtrando ? 'Resultados de la búsqueda' : 'Listado de clientes'}</span>
+                        <h:panelGroup rendered="#{clienteBean.filtrando}"><span class="buscar-chip"><i class="fa-solid fa-filter"></i> "#{clienteBean.buscar}"</span></h:panelGroup></div>
                     <form method="get" action="#{request.contextPath}/ListaClientes.xhtml" class="clientes-orden">
                         <input type="hidden" name="tam" value="#{clienteBean.tamPagina}" />
+                        <h:panelGroup rendered="#{clienteBean.filtrando}"><input type="hidden" name="q" value="#{clienteBean.buscar}" /></h:panelGroup>
                         <label for="ordenCampo"><i class="fa-solid fa-arrow-down-wide-short"></i> Ordenar por</label>
                         <select id="ordenCampo" name="orden" onchange="this.form.submit()">
                             <option value="nombre" selected="#{clienteBean.orden eq 'nombre' ? 'selected' : null}">Nombre</option>
@@ -76,14 +98,14 @@
                         </select>
                         <noscript><button type="submit">Aplicar</button></noscript>
                     </form>
-                    <span class="clientes-total">Registros: <strong>#{clienteBean.totalRegistros}</strong></span>
+                    <span class="clientes-total">Registros: <strong>#{clienteBean.totalRegistros}</strong><h:outputText rendered="#{clienteBean.filtrando}" value=" de #{clienteBean.totalSocios}" /></span>
                 </div>
 
                 <div class="clientes-tabla-scroll">
                     <h:dataTable value="#{clienteBean.clientesPagina}" var="cliente" styleClass="tabla-clientes"
-                                 rendered="#{not empty clienteBean.listaClientes}">
-                        <h:column><f:facet name="header"><a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=codigo&amp;dir=#{clienteBean.orden eq 'codigo' and clienteBean.dir eq 'asc' ? 'desc' : 'asc'}" class="th-orden #{clienteBean.orden eq 'codigo' ? 'th-activo' : ''}" title="Ordenar por código">ID <i class="fa-solid #{clienteBean.orden ne 'codigo' ? 'fa-sort' : (clienteBean.dir eq 'asc' ? 'fa-sort-up' : 'fa-sort-down')}"></i></a></f:facet><h:outputText value="#{cliente.cliente_ID}" /></h:column>
-                        <h:column><f:facet name="header"><a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=nombre&amp;dir=#{clienteBean.orden eq 'nombre' and clienteBean.dir eq 'asc' ? 'desc' : 'asc'}" class="th-orden #{clienteBean.orden eq 'nombre' ? 'th-activo' : ''}" title="Ordenar por nombre">Razón Social <i class="fa-solid #{clienteBean.orden ne 'nombre' ? 'fa-sort' : (clienteBean.dir eq 'asc' ? 'fa-sort-up' : 'fa-sort-down')}"></i></a></f:facet><span class="cliente-razon"><h:outputText value="#{cliente.razonSocial}" /></span></h:column>
+                                 rendered="#{not empty clienteBean.clientesPagina}">
+                        <h:column><f:facet name="header"><a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=codigo&amp;dir=#{clienteBean.orden eq 'codigo' and clienteBean.dir eq 'asc' ? 'desc' : 'asc'}#{clienteBean.paramBuscar}" class="th-orden #{clienteBean.orden eq 'codigo' ? 'th-activo' : ''}" title="Ordenar por código">ID <i class="fa-solid #{clienteBean.orden ne 'codigo' ? 'fa-sort' : (clienteBean.dir eq 'asc' ? 'fa-sort-up' : 'fa-sort-down')}"></i></a></f:facet><h:outputText value="#{cliente.cliente_ID}" /></h:column>
+                        <h:column><f:facet name="header"><a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=nombre&amp;dir=#{clienteBean.orden eq 'nombre' and clienteBean.dir eq 'asc' ? 'desc' : 'asc'}#{clienteBean.paramBuscar}" class="th-orden #{clienteBean.orden eq 'nombre' ? 'th-activo' : ''}" title="Ordenar por nombre">Razón Social <i class="fa-solid #{clienteBean.orden ne 'nombre' ? 'fa-sort' : (clienteBean.dir eq 'asc' ? 'fa-sort-up' : 'fa-sort-down')}"></i></a></f:facet><span class="cliente-razon"><h:outputText value="#{cliente.razonSocial}" /></span></h:column>
                         <h:column><f:facet name="header">RUC / DNI</f:facet><h:outputText value="#{cliente.rucDNI}" /></h:column>
                         <h:column><f:facet name="header">Dirección</f:facet><h:outputText value="#{cliente.direccion}" /></h:column>
                         <h:column><f:facet name="header">Teléfono</f:facet><h:outputText value="#{cliente.telefono}" /></h:column>
@@ -98,8 +120,12 @@
                             </h:form>
                         </h:column>
                     </h:dataTable>
-                    <h:panelGroup layout="block" rendered="#{empty clienteBean.listaClientes}" styleClass="clientes-sin-datos">
+                    <h:panelGroup layout="block" rendered="#{empty clienteBean.clientesPagina and not clienteBean.filtrando}" styleClass="clientes-sin-datos">
                         <i class="fa-solid fa-circle-info"></i> No hay clientes para mostrar.
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{empty clienteBean.clientesPagina and clienteBean.filtrando}" styleClass="clientes-sin-datos">
+                        <i class="fa-solid fa-magnifying-glass"></i> No se encontraron socios para "<strong>#{clienteBean.buscar}</strong>".
+                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}">Ver todos</a>
                     </h:panelGroup>
                 </div>
 
@@ -107,18 +133,19 @@
                     <span class="pag-info">Mostrando <strong>#{clienteBean.desde}</strong> a <strong>#{clienteBean.hasta}</strong> de <strong>#{clienteBean.totalRegistros}</strong> socios</span>
 
                     <nav class="pag-botones" aria-label="Paginación de socios">
-                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}&amp;pagina=1" class="pag-btn #{clienteBean.pagina eq 1 ? 'pag-deshabilitado' : ''}" title="Primera página"><i class="fa-solid fa-angles-left"></i></a>
-                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}&amp;pagina=#{clienteBean.pagina - 1}" class="pag-btn #{clienteBean.pagina eq 1 ? 'pag-deshabilitado' : ''}" title="Anterior"><i class="fa-solid fa-angle-left"></i></a>
+                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}#{clienteBean.paramBuscar}&amp;pagina=1" class="pag-btn #{clienteBean.pagina eq 1 ? 'pag-deshabilitado' : ''}" title="Primera página"><i class="fa-solid fa-angles-left"></i></a>
+                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}#{clienteBean.paramBuscar}&amp;pagina=#{clienteBean.pagina - 1}" class="pag-btn #{clienteBean.pagina eq 1 ? 'pag-deshabilitado' : ''}" title="Anterior"><i class="fa-solid fa-angle-left"></i></a>
                         <ui:repeat value="#{clienteBean.paginasVisibles}" var="num">
-                            <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}&amp;pagina=#{num}" class="pag-btn #{num eq clienteBean.pagina ? 'pag-actual' : ''}">#{num}</a>
+                            <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}#{clienteBean.paramBuscar}&amp;pagina=#{num}" class="pag-btn #{num eq clienteBean.pagina ? 'pag-actual' : ''}">#{num}</a>
                         </ui:repeat>
-                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}&amp;pagina=#{clienteBean.pagina + 1}" class="pag-btn #{clienteBean.pagina eq clienteBean.totalPaginas ? 'pag-deshabilitado' : ''}" title="Siguiente"><i class="fa-solid fa-angle-right"></i></a>
-                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}&amp;pagina=#{clienteBean.totalPaginas}" class="pag-btn #{clienteBean.pagina eq clienteBean.totalPaginas ? 'pag-deshabilitado' : ''}" title="Última página"><i class="fa-solid fa-angles-right"></i></a>
+                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}#{clienteBean.paramBuscar}&amp;pagina=#{clienteBean.pagina + 1}" class="pag-btn #{clienteBean.pagina eq clienteBean.totalPaginas ? 'pag-deshabilitado' : ''}" title="Siguiente"><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="#{request.contextPath}/ListaClientes.xhtml?tam=#{clienteBean.tamPagina}&amp;orden=#{clienteBean.orden}&amp;dir=#{clienteBean.dir}#{clienteBean.paramBuscar}&amp;pagina=#{clienteBean.totalPaginas}" class="pag-btn #{clienteBean.pagina eq clienteBean.totalPaginas ? 'pag-deshabilitado' : ''}" title="Última página"><i class="fa-solid fa-angles-right"></i></a>
                     </nav>
 
                     <form method="get" action="#{request.contextPath}/ListaClientes.xhtml" class="pag-tamano">
                         <input type="hidden" name="orden" value="#{clienteBean.orden}" />
                         <input type="hidden" name="dir" value="#{clienteBean.dir}" />
+                        <h:panelGroup rendered="#{clienteBean.filtrando}"><input type="hidden" name="q" value="#{clienteBean.buscar}" /></h:panelGroup>
                         <label for="tamPagina">Mostrar</label>
                         <select id="tamPagina" name="tam" onchange="this.form.submit()">
                             <ui:repeat value="#{clienteBean.tamanosPagina}" var="t">

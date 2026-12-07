@@ -24,6 +24,8 @@
             </header>
 
             <h:form id="formCierre" prependId="false">
+                <!-- Pestaña dueña del proceso (js/bloqueo-proceso.js); CierreCajaBean la valida al grabar -->
+                <input type="hidden" name="bloqueoTab" value="" />
 
                 <h:messages globalOnly="true" layout="list" styleClass="cj-mensajes"
                             infoClass="cj-aviso cj-aviso-info" warnClass="cj-aviso cj-aviso-warn"
@@ -326,5 +328,8 @@
     </ui:define>
     <ui:define name="scripts">
         <script src="#{request.contextPath}/js/caja.js?v=1"></script>
+        <!-- Un solo usuario a la vez en el cierre de caja (BloqueoProcesoFilter / BloqueoProcesos) -->
+        <script src="#{request.contextPath}/js/bloqueo-proceso.js?v=3" data-pagina="/RegistrarCierreCaja.xhtml"
+                data-contexto="#{request.contextPath}"></script>
     </ui:define>
 </ui:composition>

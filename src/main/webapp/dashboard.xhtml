@@ -31,6 +31,15 @@
             .dashboard-main .tarjeta-inferior{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #dce5f1;border-radius:9px;background:#fff;color:#102653}
             .dashboard-main .tarjeta-inferior>i{font-size:22px;color:#2864f0}
             .dashboard-main .titulo-inferior{font-size:10px;color:#64748b;margin:0 0 6px}
+            .dashboard-main .lista-conectados{list-style:none;margin:6px 0 4px;padding:0;font-size:12px}
+            .dashboard-main .lista-conectados li{display:flex;align-items:center;gap:6px;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .dashboard-main .lista-conectados li.conectado-inactivo{color:#94a3b8}
+            .dashboard-main .conectado-local{color:#2864f0;font-size:11px}
+            .dashboard-main .conectado-internet{color:#b45309;font-size:11px}
+            .dashboard-main .conectado-tu{color:#2864f0;font-weight:700}
+            .dashboard-main .conectado-doble{color:#b42318;font-weight:700}
+            .dashboard-main .conectados-ver{display:inline-flex;align-items:center;gap:5px;color:#2864f0;font-size:12px;font-weight:700;text-decoration:none}
+            .dashboard-main .conectados-ver:hover{text-decoration:underline}
             .dashboard-main .tarjeta-inferior p{font-size:11px;margin:3px 0}
             .dashboard-main .select-estado{border:0;background:transparent;color:#102653;font-size:11px}
             .dashboard-main .punto{display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a}
@@ -55,6 +64,17 @@
             <div class="panel">
                
             
+            <!-- BloqueoProcesoFilter: otro usuario tiene abierto el proceso (p. ej. Registrar Cierre de Caja) -->
+            <ui:fragment rendered="#{param.aviso eq 'proceso-ocupado' and not empty sessionScope.avisoProcesoOcupado}">
+                <div class="aviso-dashboard" role="alert">
+                    <i class="fa-solid fa-user-lock"></i>
+                    <div>
+                        <strong>Proceso en uso.</strong>
+                        #{sessionScope.avisoProcesoOcupado}
+                    </div>
+                </div>
+            </ui:fragment>
+
             <ui:fragment rendered="#{param.aviso eq 'sin-suscripciones'}">
                 <div class="aviso-dashboard" role="alert">
                     <i class="fa-solid fa-triangle-exclamation"></i>
@@ -165,7 +185,28 @@
                 </div>
                 <section class="tarjetas-inferiores">
                     <article class="tarjeta-inferior"><i class="fa-solid fa-coins"></i><div><p class="titulo-inferior">TASAS DE CAMBIO DEL DÍA</p><p><strong>USD Compra:</strong> S/ 3.42</p><p><strong>USD Venta:</strong> S/ 3.45</p></div></article>
-                    <article class="tarjeta-inferior"><i class="fa-solid fa-chart-column"></i><div><p class="titulo-inferior">ENTRADAS POR USUARIOS</p><p><strong>35 entradas</strong> registradas</p></div></article>
+                    <!-- Usuarios conectados ahora (SesionesActivas). Nombres y origen solo para Administración,
+                         Sistemas o acceso total; los demás ven solo cuántos hay. Página completa: UsuariosConectados.xhtml -->
+                    <article class="tarjeta-inferior">
+                        <i class="fa-solid fa-signal"></i>
+                        <div class="conectados">
+                            <p class="titulo-inferior">USUARIOS CONECTADOS</p>
+                            <p><strong>#{usuariosConectadosBean.usuariosConectados} #{usuariosConectadosBean.usuariosConectados eq 1 ? 'usuario conectado' : 'usuarios conectados'}</strong> ahora</p>
+                            <ui:fragment rendered="#{usuariosConectadosBean.permitido}">
+                                <ul class="lista-conectados">
+                                    <ui:repeat value="#{usuariosConectadosBean.resumenDashboard}" var="c">
+                                        <li class="#{c.activo ? '' : 'conectado-inactivo'}" title="#{c.origen} · #{c.ip} · #{c.pagina} · #{usuariosConectadosBean.hace(c.ultimaActividad)}">
+                                            <i class="fa-solid #{c.externo ? 'fa-globe conectado-internet' : 'fa-house-signal conectado-local'}"></i>
+                                            #{c.nombre}<ui:fragment rendered="#{usuariosConectadosBean.esMiSesion(c)}"> <span class="conectado-tu">(tú)</span></ui:fragment><ui:fragment rendered="#{usuariosConectadosBean.sesionesDe(c) gt 1}"> <span class="conectado-doble">· #{usuariosConectadosBean.sesionesDe(c)} sesiones</span></ui:fragment>
+                                        </li>
+                                    </ui:repeat>
+                                </ul>
+                                <h:link outcome="/UsuariosConectados.xhtml" styleClass="conectados-ver">
+                                    #{usuariosConectadosBean.restoDashboard gt 0 ? 'y '.concat(usuariosConectadosBean.restoDashboard).concat(' más · ') : ''}Ver todos <i class="fa-solid fa-arrow-right"></i>
+                                </h:link>
+                            </ui:fragment>
+                        </div>
+                    </article>
                     <!-- Cumpleaños del día (sp_MuestraFechaCumpleañosActualSocio) -->
                     <article class="tarjeta-inferior">
                         <i class="fa-solid fa-cake-candles"></i>

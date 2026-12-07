@@ -1,0 +1,81 @@
+<!-- Reporte de Socios (ListaClientes.xhtml). Mismo diseño que creditos-pendientes.jrxml. JasperReports 7.0.8. -->
+<!-- Datos: ReporteClientesServlet entrega la lista de ClienteDTO ya filtrada (búsqueda) y ordenada como la grilla. CON_DNI, CON_RUC y CON_CORREO vienen calculados. Generado con gen_jrxml_clientes.py. -->
+<jasperReport name="Socios" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="NoDataSection" uuid="8251fb44-9d88-4d38-8b57-c01c3b98b5bb">
+	<parameter name="EMPRESA" class="java.lang.String"/>
+	<parameter name="USUARIO" class="java.lang.String"/>
+	<parameter name="FECHA" class="java.lang.String"/>
+	<parameter name="CRITERIO" class="java.lang.String"/>
+	<parameter name="CON_DNI" class="java.lang.Integer"/>
+	<parameter name="CON_RUC" class="java.lang.Integer"/>
+	<parameter name="CON_CORREO" class="java.lang.Integer"/>
+	<field name="cliente_ID" class="java.lang.String"/>
+	<field name="razonSocial" class="java.lang.String"/>
+	<field name="tipoId" class="java.lang.String"/>
+	<field name="rucDNI" class="java.lang.String"/>
+	<field name="direccion" class="java.lang.String"/>
+	<field name="telefono" class="java.lang.String"/>
+	<field name="telefono2" class="java.lang.String"/>
+	<field name="correo" class="java.lang.String"/>
+	<field name="contacto" class="java.lang.String"/>
+	<field name="telefonoCont" class="java.lang.String"/>
+	<background splitType="Stretch"/>
+	<title height="120" splitType="Stretch">
+		<element kind="rectangle" uuid="e3dfbea7-abd4-426f-9880-e2704859139d" x="0" y="0" width="802" height="58" mode="Opaque" backcolor="#102653" forecolor="#102653"></element>
+		<element kind="textField" uuid="f25ed6cb-393e-42c0-93ba-c582f0e8d081" x="14" y="6" width="500" height="16" forecolor="#BFD0F5" fontSize="9.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA[$P{EMPRESA} == null ? "XPORT FITNESS GYM" : $P{EMPRESA}.toUpperCase()]]></expression></element>
+		<element kind="staticText" uuid="795e9af8-c980-4142-ac59-4f537daf345e" x="14" y="22" width="520" height="30" forecolor="#FFFFFF" fontSize="18.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Reporte de Socios]]></text></element>
+		<element kind="textField" uuid="1c7ba80f-92a7-4977-8ff6-af5702b004e6" x="560" y="8" width="230" height="20" forecolor="#FFFFFF" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle"  blankWhenNull="true"><expression><![CDATA["Emitido: " + $P{FECHA}]]></expression></element>
+		<element kind="textField" uuid="fc8e18bd-e77c-4195-80de-3b607462ad7a" x="560" y="28" width="230" height="20" forecolor="#FFFFFF" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle"  blankWhenNull="true"><expression><![CDATA[$P{USUARIO} == null ? "" : "Usuario: " + $P{USUARIO}]]></expression></element>
+		<element kind="rectangle" uuid="56f09d23-68ee-4475-a309-ed6f4f032fde" x="0" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#F1F5FB" forecolor="#DCE5F1"></element>
+		<element kind="staticText" uuid="0eff5d51-ce92-4bb1-957d-cb825703a2d6" x="8" y="68" width="180" height="12" forecolor="#64748B" fontSize="7.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[SOCIOS EN EL REPORTE]]></text></element>
+		<element kind="textField" uuid="590fa915-e466-412f-bffb-c58796cbbaf7" x="8" y="80" width="180" height="18" forecolor="#102653" fontSize="13.0" vTextAlign="Middle" evaluationTime="Report" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA[$V{REPORT_COUNT}]]></expression></element>
+		<element kind="rectangle" uuid="f3cb6bbb-ddd7-497b-ac3f-5583c012a299" x="202" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#EAF1FF" forecolor="#C7D7FB"></element>
+		<element kind="staticText" uuid="4d805629-394d-404e-856e-c8aff60f4ca6" x="210" y="68" width="180" height="12" forecolor="#275EF5" fontSize="7.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[CON DNI]]></text></element>
+		<element kind="textField" uuid="925adf93-8239-4a1d-913d-3c7f6757ceee" x="210" y="80" width="180" height="18" forecolor="#275EF5" fontSize="13.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA[$P{CON_DNI} == null ? 0 : $P{CON_DNI}]]></expression></element>
+		<element kind="rectangle" uuid="5e07c99a-cfe1-4607-ac38-a3d691682c03" x="404" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#FFF7E6" forecolor="#FCD9A0"></element>
+		<element kind="staticText" uuid="d212b777-1791-4162-8e25-a077c03a662c" x="412" y="68" width="180" height="12" forecolor="#B45309" fontSize="7.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[CON RUC]]></text></element>
+		<element kind="textField" uuid="f7664818-3676-4356-acbb-ad0b78da09c2" x="412" y="80" width="180" height="18" forecolor="#B45309" fontSize="13.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA[$P{CON_RUC} == null ? 0 : $P{CON_RUC}]]></expression></element>
+		<element kind="rectangle" uuid="559e19b4-3ea0-469d-91a3-baa7e70937a2" x="606" y="66" width="196" height="34" radius="4" mode="Opaque" backcolor="#ECFDF3" forecolor="#A6E3BD"></element>
+		<element kind="staticText" uuid="2f543d0d-07a3-4688-9a3c-2f63f1ff79f5" x="614" y="68" width="180" height="12" forecolor="#067647" fontSize="7.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[CON CORREO REGISTRADO]]></text></element>
+		<element kind="textField" uuid="1289e532-2fa1-4a68-a8b9-a198c9a54f62" x="614" y="80" width="180" height="18" forecolor="#067647" fontSize="13.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA[$P{CON_CORREO} == null ? 0 : $P{CON_CORREO}]]></expression></element>
+		<element kind="textField" uuid="921dd290-6360-4c06-b544-736dd795c0c1" x="0" y="103" width="802" height="14" forecolor="#64748B" fontSize="8.0" vTextAlign="Middle"  italic="true" blankWhenNull="true"><expression><![CDATA[$P{CRITERIO}]]></expression></element>
+	</title>
+	<columnHeader height="22" splitType="Stretch">
+		<element kind="staticText" uuid="aee53f96-f89b-4102-a019-0dec8f0bec57" x="0" y="0" width="26" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[N°]]></text></element>
+		<element kind="staticText" uuid="f58b12fd-0f61-4b87-9176-e47f1f7cff48" x="26" y="0" width="52" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Código]]></text></element>
+		<element kind="staticText" uuid="ea35b7b0-7a06-4a7c-bf34-37c4c46615ed" x="78" y="0" width="168" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Socio / Razón social]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="cdff96f0-78fa-4d23-88be-8c6177a0bb7a" x="246" y="0" width="30" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Tipo]]></text></element>
+		<element kind="staticText" uuid="2ac1d134-e92d-48a6-8a53-ab8dd8a505b0" x="276" y="0" width="64" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[RUC / DNI]]></text></element>
+		<element kind="staticText" uuid="7439e18d-552a-42c4-925f-82ed77d117fa" x="340" y="0" width="152" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Dirección]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="367332c0-5611-4c57-afe0-fbee10fa9706" x="492" y="0" width="66" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Teléfono]]></text></element>
+		<element kind="staticText" uuid="46e25df0-7319-414e-bee5-87f0dd6861a3" x="558" y="0" width="134" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Correo]]></text><box leftPadding="4"/></element>
+		<element kind="staticText" uuid="5a9897ed-0b5d-45dd-8dd8-e9bfcce94b25" x="692" y="0" width="110" height="22" mode="Opaque" backcolor="#275EF5" forecolor="#FFFFFF" fontSize="7.5" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Contacto]]></text><box leftPadding="4"/></element>
+	</columnHeader>
+	<detail>
+		<band height="24" splitType="Stretch">
+			<element kind="rectangle" uuid="5bf365fa-b6ee-468f-943a-fa2ce664a2b0" x="0" y="0" width="802" height="24" mode="Opaque" backcolor="#F8FAFD" forecolor="#F8FAFD"><printWhenExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></printWhenExpression></element>
+			<element kind="textField" uuid="4d46aa2b-ce75-4d17-b3a0-78ad006182f9" x="0" y="0" width="26" height="24" forecolor="#94A3B8" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle"  blankWhenNull="true"><expression><![CDATA[$V{REPORT_COUNT}]]></expression></element>
+			<element kind="textField" uuid="76a3c71a-06cb-4ab7-abbf-a553c7395668" x="26" y="0" width="52" height="24" forecolor="#275EF5" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" textAdjust="ScaleFont" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA[$F{cliente_ID} == null ? "" : $F{cliente_ID}.trim()]]></expression></element>
+			<element kind="textField" uuid="15724afd-ed30-408d-8e5d-04c1a99767f3" x="78" y="0" width="168" height="24" forecolor="#102653" fontSize="7.5" vTextAlign="Middle" textAdjust="ScaleFont" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA[$F{razonSocial} == null ? "" : $F{razonSocial}.trim()]]></expression><box leftPadding="4"/></element>
+			<element kind="textField" uuid="0f88ab7b-f810-4c64-9c2c-f157877bdbb1" x="246" y="0" width="30" height="24" forecolor="#64748B" fontSize="6.5" hTextAlign="Center" vTextAlign="Middle" textAdjust="ScaleFont" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA[$F{tipoId} == null ? "" : $F{tipoId}.trim().toUpperCase()]]></expression></element>
+			<element kind="textField" uuid="8666c22e-093e-40e0-a7d4-cc2f5f7a0125" x="276" y="0" width="64" height="24" forecolor="#334155" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" textAdjust="ScaleFont"  blankWhenNull="true"><expression><![CDATA[$F{rucDNI} == null ? "" : $F{rucDNI}.trim()]]></expression></element>
+			<element kind="textField" uuid="1e777daf-1f78-4809-988d-b0bfc53a88d5" x="340" y="0" width="152" height="24" forecolor="#334155" fontSize="7.0" vTextAlign="Middle" textAdjust="ScaleFont"  blankWhenNull="true"><expression><![CDATA[$F{direccion} == null ? "" : $F{direccion}.trim()]]></expression><box leftPadding="4"/></element>
+			<element kind="textField" uuid="b87c798a-8d40-4a52-9165-8693eaa91283" x="492" y="0" width="66" height="24" forecolor="#334155" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" textAdjust="ScaleFont"  blankWhenNull="true"><expression><![CDATA[($F{telefono} == null ? "" : $F{telefono}.trim()) + (($F{telefono2} == null ? "" : $F{telefono2}.trim()).isEmpty() || ($F{telefono2} == null ? "" : $F{telefono2}.trim()).equals(($F{telefono} == null ? "" : $F{telefono}.trim())) ? "" : (($F{telefono} == null ? "" : $F{telefono}.trim()).isEmpty() ? "" : " / ") + ($F{telefono2} == null ? "" : $F{telefono2}.trim()))]]></expression></element>
+			<element kind="textField" uuid="3bc217c2-9ce9-4ff8-9764-d935e5f74436" x="558" y="0" width="134" height="24" forecolor="#275EF5" fontSize="7.0" vTextAlign="Middle" textAdjust="ScaleFont"  blankWhenNull="true"><expression><![CDATA[$F{correo} == null ? "" : $F{correo}.trim()]]></expression><box leftPadding="4"/></element>
+			<element kind="textField" uuid="5abca87a-1976-4287-a68c-81e3667bc7bb" x="692" y="0" width="110" height="24" forecolor="#334155" fontSize="7.0" vTextAlign="Middle" textAdjust="ScaleFont"  blankWhenNull="true"><expression><![CDATA[($F{contacto} == null ? "" : $F{contacto}.trim()) + ($F{telefonoCont} == null || $F{telefonoCont}.trim().isEmpty() ? "" : "  (" + $F{telefonoCont}.trim() + ")")]]></expression><box leftPadding="4"/></element>
+			<element kind="line" uuid="cd675975-b796-407e-8d72-84f68ecde11b" x="0" y="23" width="802" height="1" forecolor="#E2E8F0"/>
+		</band>
+	</detail>
+	<pageFooter height="22" splitType="Stretch">
+		<element kind="line" uuid="6836dd18-2a5e-4e9d-b6b7-6492a4c2f8a6" x="0" y="2" width="802" height="1" forecolor="#CBD5E1"/>
+		<element kind="staticText" uuid="e2bf299a-6c07-4544-9b6d-17508638e7a3" x="0" y="4" width="500" height="16" forecolor="#94A3B8" fontSize="7.0" vTextAlign="Middle" ><text><![CDATA[Xport Fitness Gym · Reporte de socios activos]]></text></element>
+		<element kind="textField" uuid="19b66d03-deba-4f98-9070-d57ae3a73741" x="647" y="4" width="120" height="16" forecolor="#64748B" fontSize="8.0" hTextAlign="Right" vTextAlign="Middle"  blankWhenNull="true"><expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression></element>
+		<element kind="textField" uuid="d09fe9e1-abb6-40ec-9269-38aaf6dedea1" x="767" y="4" width="35" height="16" forecolor="#64748B" fontSize="8.0" vTextAlign="Middle" evaluationTime="Report"  blankWhenNull="true"><expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression></element>
+	</pageFooter>
+	<summary height="40" splitType="Prevent">
+		<element kind="rectangle" uuid="3e9889f0-afee-408c-95b2-f7681bf7321c" x="0" y="10" width="802" height="24" mode="Opaque" backcolor="#102653" forecolor="#102653"></element>
+		<element kind="textField" uuid="73e14c86-007d-4d8e-bbb7-91afbc2d3c08" x="10" y="10" width="780" height="24" forecolor="#FFFFFF" fontSize="9.0" vTextAlign="Middle" bold="true" pdfFontName="Helvetica-Bold" blankWhenNull="true"><expression><![CDATA["TOTAL: " + $V{REPORT_COUNT} + ($V{REPORT_COUNT} == 1 ? " socio" : " socios") + "  ·  " + $P{CON_DNI} + " con DNI  ·  " + $P{CON_RUC} + " con RUC  ·  " + $P{CON_CORREO} + " con correo"]]></expression></element>
+	</summary>
+	<noData height="60" splitType="Stretch">
+		<element kind="staticText" uuid="245378c0-9223-45af-a34b-083487d67a49" x="0" y="20" width="802" height="24" forecolor="#64748B" fontSize="11.0" hTextAlign="Center" vTextAlign="Middle" ><text><![CDATA[No se encontraron socios con la búsqueda indicada.]]></text></element>
+	</noData>
+</jasperReport>

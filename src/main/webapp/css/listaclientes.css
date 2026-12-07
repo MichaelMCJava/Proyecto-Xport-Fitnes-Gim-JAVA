@@ -622,3 +622,104 @@
         flex: 1;
     }
 }
+
+/* ===== Búsqueda de socios ===== */
+.clientes-buscar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.buscar-caja {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.buscar-caja > i {
+    position: absolute;
+    left: 14px;
+    color: #8a97ad;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.buscar-caja input[type="search"] {
+    width: 100%;
+    height: 42px;
+    padding: 0 40px 0 40px;
+    border: 1px solid #cfd9ea;
+    border-radius: 10px;
+    background: #fff;
+    color: #0d214f;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.buscar-caja input[type="search"]::-webkit-search-cancel-button { display: none; }
+
+.buscar-caja input[type="search"]:focus {
+    outline: none;
+    border-color: #2864f0;
+    box-shadow: 0 0 0 4px rgba(40, 100, 240, .12);
+}
+
+.buscar-limpiar {
+    position: absolute;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: #75829a;
+    text-decoration: none;
+}
+
+.buscar-limpiar:hover { background: #eef2f8; color: #b42318; }
+
+.btn-buscar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #102653;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-buscar:hover { background: #1b3a7a; }
+
+.buscar-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eaf1ff;
+    color: #2864f0;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.clientes-sin-datos a {
+    margin-left: 6px;
+    color: #2864f0;
+    font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    .clientes-buscar { flex-direction: column; align-items: stretch; }
+    .btn-buscar { justify-content: center; }
+}

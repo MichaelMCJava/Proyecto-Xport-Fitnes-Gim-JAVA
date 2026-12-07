@@ -45,6 +45,8 @@ public class ActualizarStockBean implements Serializable {
         private final String unidadMedida;
         private double stockSistema;
         private Double stockReal;
+        /** Diferencia que se grabó con Actualizar [F4] (null si aún no se grabó en esta lista). */
+        private Double ajusteGrabado;
 
         /** Fila desde sp_ReporteExistenciasProductos (AlmacenFACADE.ReporteExistenciasProductosF). */
         Fila(AlmacenDTO p) {
@@ -74,6 +76,26 @@ public class ActualizarStockBean implements Serializable {
 
         boolean cambio() {
             return stockReal != null && Math.abs(stockReal - stockSistema) > 0.0001;
+        }
+
+        /**
+         * Después de Actualizar, Stock Sistema ya es igual al Stock Real y la diferencia pendiente es 0;
+         * la columna Diferencia muestra entonces el ajuste que se grabó (hasta que se vuelva a editar la fila).
+         */
+        public Double getAjusteGrabado() { return ajusteGrabado; }
+
+        /** true si la columna Diferencia debe mostrar el ajuste grabado en lugar de la diferencia pendiente. */
+        public boolean isMostrarAjuste() { return ajusteGrabado != null && !cambio(); }
+
+        /** Valor que se muestra en la columna Diferencia. */
+        public double getDiferenciaMostrada() { return isMostrarAjuste() ? ajusteGrabado : getDiferencia(); }
+
+        /** "+3", "-2.5" o "0" (mismo formato que calcula la página al escribir). */
+        public String getDiferenciaTexto() {
+            double v = Math.round(getDiferenciaMostrada() * 100) / 100.0;
+            if (v == 0) return "0";
+            String t = v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
+            return v > 0 ? "+" + t : t;
         }
     }
 
@@ -219,8 +241,12 @@ public class ActualizarStockBean implements Serializable {
             return;
         }
 
+        // Stock Sistema pasa a ser el stock grabado; la Diferencia sigue mostrando el ajuste aplicado
         for (Fila f : filas) {
-            if (f.cambio()) f.stockSistema = f.getStockReal();
+            if (f.cambio()) {
+                f.ajusteGrabado = f.getDiferencia();
+                f.stockSistema = f.getStockReal();
+            }
         }
 
         info("Se hicieron los cambios correctamente: " + cambios.size()

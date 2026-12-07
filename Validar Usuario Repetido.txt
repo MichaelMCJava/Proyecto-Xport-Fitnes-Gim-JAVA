@@ -1,0 +1,33 @@
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Named;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Named
+@ApplicationScoped
+public class FormularioLockBean {
+    // Clave: codigoUsuario | Valor: sessionId que tiene abierto el formulario
+    private final ConcurrentHashMap<String, String> bloqueosFormulario = new ConcurrentHashMap<>();
+
+    public synchronized boolean intentarBloquear(String codigoUsuario, String sessionId) {
+        String sesionDueña = bloqueosFormulario.get(codigoUsuario);
+
+        // Libre o ya pertenece a esta misma sesión (ej. al recargar la página)
+        if (sesionDueña == null || sesionDueña.equals(sessionId)) {
+            bloqueosFormulario.put(codigoUsuario, sessionId);
+            return true;
+        }
+        return false; // Ocupado por otro usuario con el mismo código
+    }
+
+    public synchronized void liberar(String codigoUsuario, String sessionId) {
+        if (codigoUsuario != null && sessionId != null) {
+            bloqueosFormulario.remove(codigoUsuario, sessionId);
+        }
+    }
+
+    public synchronized void liberarPorSesion(String sessionId) {
+        if (sessionId != null) {
+            bloqueosFormulario.values().removeIf(id -> id.equals(sessionId));
+        }
+    }
+}

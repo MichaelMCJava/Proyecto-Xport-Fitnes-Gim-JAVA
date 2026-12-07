@@ -17,7 +17,7 @@
     <ui:define name="styles">
         <link rel="stylesheet" href="#{request.contextPath}/css/gastos.css" />
         <link rel="stylesheet" href="#{request.contextPath}/css/productos-dashboard.css" />
-        <link rel="stylesheet" href="#{request.contextPath}/css/actualizar-stock.css?v=2" />
+        <link rel="stylesheet" href="#{request.contextPath}/css/actualizar-stock.css?v=4" />
     </ui:define>
     <ui:define name="content">
     <main class="gastos-main productos-main stock-main">
@@ -112,7 +112,7 @@
                         <thead>
                             <tr>
                                 <th class="col-codigo">Código</th>
-                                <th>Descripción</th>
+                                <th class="col-descripcion">Descripción</th>
                                 <th>Marca</th>
                                 <th>Categoría</th>
                                 <th class="col-unidad">U. Medida</th>
@@ -125,7 +125,7 @@
                             <ui:repeat value="#{actualizarStockBean.filas}" var="f">
                                 <tr data-busqueda="#{f.codigo} #{f.descripcion} #{f.marca} #{f.categoria}">
                                     <td class="col-codigo">#{f.codigo}</td>
-                                    <td>#{f.descripcion}</td>
+                                    <td class="col-descripcion">#{f.descripcion}</td>
                                     <td>#{f.marca}</td>
                                     <td>#{f.categoria}</td>
                                     <td class="col-unidad">#{f.unidadMedida}</td>
@@ -144,10 +144,11 @@
                                             <f:validateDoubleRange minimum="0" />
                                         </h:inputText>
                                     </td>
-                                    <td class="col-stock col-diferencia #{f.diferencia lt 0 ? 'dif-negativa' : (f.diferencia gt 0 ? 'dif-positiva' : '')}">
-                                        <h:outputText value="#{f.diferencia}">
-                                            <f:convertNumber maxFractionDigits="2" locale="en-US" groupingUsed="false" />
-                                        </h:outputText>
+                                    <!-- Diferencia pendiente (Real - Sistema) o, después de Actualizar, el ajuste grabado -->
+                                    <td class="col-stock col-diferencia #{f.diferenciaMostrada lt 0 ? 'dif-negativa' : (f.diferenciaMostrada gt 0 ? 'dif-positiva' : '')} #{f.mostrarAjuste ? 'dif-grabada' : ''}"
+                                        data-ajuste="#{f.ajusteGrabado}" title="#{f.mostrarAjuste ? 'Ajuste grabado en el inventario' : ''}">
+                                        #{f.diferenciaTexto}
+                                        <ui:fragment rendered="#{f.mostrarAjuste}"> <i class="fa-solid fa-circle-check"></i></ui:fragment>
                                     </td>
                                 </tr>
                             </ui:repeat>
@@ -252,7 +253,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Stock Real: calcula la Diferencia (Real - Sistema), resalta las filas con diferencia y las cuenta
     function formato(v) {
-        return (Math.round(v * 100) / 100).toString();
+        var r = Math.round(v * 100) / 100;
+        return (r > 0 ? "+" : "") + r.toString();
     }
 
     function actualizarContador() {
@@ -265,9 +267,21 @@ document.addEventListener("DOMContentLoaded", function () {
             var vacio = inp.value.trim() === "" || isNaN(real);
             var dif = vacio ? 0 : real - sistema;
             if (Math.abs(dif) < 0.0001) dif = 0;
-            celda.textContent = vacio ? "-" : formato(dif);
-            celda.classList.toggle("dif-negativa", dif < 0);
-            celda.classList.toggle("dif-positiva", dif > 0);
+            // Sin cambios pendientes y con un ajuste ya grabado (después de Actualizar): se muestra ese ajuste
+            var ajuste = parseFloat(celda.dataset.ajuste);
+            var grabado = !vacio && dif === 0 && !isNaN(ajuste) && Math.abs(ajuste) >= 0.0001;
+            var mostrado = grabado ? ajuste : dif;
+            celda.textContent = vacio ? "-" : formato(mostrado);
+            if (grabado) {
+                var ok = document.createElement("i");
+                ok.className = "fa-solid fa-circle-check";
+                celda.appendChild(document.createTextNode(" "));
+                celda.appendChild(ok);
+            }
+            celda.classList.toggle("dif-grabada", grabado);
+            celda.title = grabado ? "Ajuste grabado en el inventario" : "";
+            celda.classList.toggle("dif-negativa", mostrado < 0);
+            celda.classList.toggle("dif-positiva", mostrado > 0);
             var cambio = vacio || dif !== 0;
             tr.classList.toggle("fila-modificada", cambio);
             if (cambio) n++;

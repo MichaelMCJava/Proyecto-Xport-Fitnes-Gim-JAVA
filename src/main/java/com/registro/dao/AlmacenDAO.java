@@ -235,7 +235,7 @@ public class AlmacenDAO {
         try (CallableStatement cs = cn.prepareCall("{call sp_Update_Stock_ArticulosXAlmacenes(?,?,?)}")) {
             cs.setString(1, String.valueOf(a.getCodAlmacen()));
             cs.setString(2, a.getCodProd());
-            cs.setDouble(3, a.getStockReal());
+            cs.setDouble(3, a.getDiferencia());
             cs.execute();
         }
     }

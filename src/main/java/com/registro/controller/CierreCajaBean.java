@@ -194,6 +194,13 @@ public class CierreCajaBean implements Serializable {
     /** btnCerrarCaja_Click (la confirmación se pide en la página). */
     public void cerrarCaja() {
         if (caja == null || cerrado || !calculado) return;
+        // Un solo usuario a la vez (BloqueoProcesoFilter): si mientras tanto otra sesión tomó el
+        // proceso, no se graba para no cerrar el turno dos veces.
+        if (!tieneElProceso()) {
+            CajaBean.mensaje(FacesMessage.SEVERITY_ERROR, "Otro usuario está registrando el cierre de caja en este momento."
+                    + " No se grabó nada para evitar un cierre duplicado.");
+            return;
+        }
         try {
             CajaDTO a = new CajaDTO();
             a.setidAperturaCierre(caja.getidAperturaCierre());
@@ -233,6 +240,20 @@ public class CierreCajaBean implements Serializable {
         } catch (RuntimeException ex) {
             CajaBean.mensaje(FacesMessage.SEVERITY_ERROR, ex.getMessage());
         }
+    }
+
+    /**
+     * Renueva (o recupera si quedó libre) el bloqueo de "cierre-caja" para esta sesión y esta pestaña.
+     * La pestaña llega en el campo oculto "bloqueoTab" que llena js/bloqueo-proceso.js.
+     */
+    private boolean tieneElProceso() {
+        UsuarioDTO u = MembresiaBean.usuarioEnSesion();
+        jakarta.faces.context.ExternalContext ec = FacesContext.getCurrentInstance().getExternalContext();
+        String sesion = ec.getSessionId(false);
+        if (u == null || sesion == null) return false;
+        String tab = ec.getRequestParameterMap().get("bloqueoTab");
+        return com.registro.config.BloqueoProcesos.tomar(com.registro.config.BloqueoProcesos.clave("cierre-caja", codEmp()),
+                sesion, tab, BloqueoProcesoFilter.nombre(u)) == null;
     }
 
     /** btnReporte_Click: ticket de cierre (sp_Reporte_TicketCierreCaja). */
